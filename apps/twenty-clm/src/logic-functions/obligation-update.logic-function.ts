@@ -1,0 +1,34 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { obligationId?: string; status?: 'OPEN' | 'DONE' | 'CANCELLED'; note?: string };
+const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
+
+/** Mark an ordinary obligation (payment, deliverable, report) done or cancelled, or reopen it. */
+const handler = async (event: RoutePayload) => {
+  const { obligationId, status, note } = routeBody<Input>(event);
+  if (!obligationId || !status) return bad('obligationId and status are required');
+  const client = new CoreApiClient({ runAs: 'application' });
+  const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
+  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, description: true } });
+  if (!obligation) return bad('Obligation not found', 404);
+  await client.mutation({
+    updateObligation: {
+      __args: { id: obligationId, data: { status, outcome, decidedAt: status === 'OPEN' ? null : new Date().toISOString(), ...(note ? { description: `${obligation.description ?? ''}\n${note}`.trim() } : {}) } },
+      id: true,
+    },
+  });
+  return { obligationId, status, outcome };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '199611e6-8d54-4a5a-8281-ca362c85a912',
+  name: 'obligation-update',
+  description: 'Mark an obligation done, cancelled or open again',
+  timeoutSeconds: 15,
+  handler,
+  httpRouteTriggerSettings: { path: '/obligations/update', httpMethod: 'POST', isAuthRequired: true },
+});

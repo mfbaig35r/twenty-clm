@@ -9,6 +9,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
 const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
+const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER = 'a55d76f0-ab91-485e-958f-66978df8f46e';
 const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
 
 export default definePageLayout({
@@ -86,6 +87,22 @@ export default definePageLayout({
           type: 'FRONT_COMPONENT',
           heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER },
+        },
+      ],
+    },
+    {
+      universalIdentifier: '39b12cb8-5f0b-44f2-bbf7-49b5411fb21d',
+      title: 'Obligations',
+      position: 18,
+      icon: 'IconChecklist',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: '2c5b3a74-754e-4cbe-a2b6-12d1d2997178',
+          title: 'Obligations',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER },
         },
       ],
     },
