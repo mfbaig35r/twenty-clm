@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+await page.goto('http://localhost:2020/objects/contracts', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1000);
+await page.getByText('All contracts', { exact: false }).locator('visible=true').first().click();
+await page.waitForTimeout(800);
+await page.getByText('By status', { exact: true }).locator('visible=true').first().click();
+await page.waitForTimeout(3000);
+await page.screenshot({ path: 'screenshots/38-kanban-seeded.png' });
+console.log(page.url());
+await browser.close();
