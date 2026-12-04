@@ -8,4 +8,5 @@ export const CLM_OBJECT = {
   approval: '8fa0b7f7-7d67-4099-be95-2056da4f9b35',
   signatureRequest: '82dd19a6-ac67-4872-a678-337f57f45478',
   matter: '0a6fb6cb-6fc7-4284-adcf-1e6c18a018a6',
+  routingRule: '0742ac2a-3e52-430f-b6b4-4efc3a1ac4f2',
 } as const;

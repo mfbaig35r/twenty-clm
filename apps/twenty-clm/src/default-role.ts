@@ -25,6 +25,7 @@ export default defineApplicationRole({
       { objectUniversalIdentifier: CLM_OBJECT.approval, canUpdateAllRecords: true, canCreateAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.signatureRequest, canUpdateAllRecords: true, canCreateAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.template, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.routingRule, canUpdateAllRecords: true, canCreateAllRecords: true },
     ],
   },
   canBeAssignedToUsers: false,

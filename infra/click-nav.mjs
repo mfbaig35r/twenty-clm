@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const [, , navText, out] = process.argv;
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage(); const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
+await page.goto('http://localhost:2020/', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1000);
+await page.getByText(navText, { exact: true }).locator('visible=true').first().click();
+await page.waitForTimeout(3500);
+await page.screenshot({ path: out });
+console.log(JSON.stringify({ url: page.url(), out, errors: errors.slice(0, 5), hasFrontComponentError: /FrontComponent error/i.test(await page.locator('body').innerText()) }, null, 1));
+await browser.close();
