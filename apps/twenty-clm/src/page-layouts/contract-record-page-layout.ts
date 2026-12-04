@@ -1,10 +1,19 @@
-import { definePageLayout, PageLayoutTabLayoutMode, PageLayoutType } from 'twenty-sdk/define';
+import {
+  definePageLayout,
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
+  PageLayoutWidgetVerticalListHeightBehavior,
+} from 'twenty-sdk/define';
+
+import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+
+const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
   name: 'Default Contract Layout',
   type: PageLayoutType.RECORD_PAGE,
-  objectUniversalIdentifier: 'dc0e565f-b6f0-44ba-a66c-4640d1fe4e2b',
+  objectUniversalIdentifier: CLM_OBJECT.contract,
   tabs: [
     {
       universalIdentifier: '23bff8a0-861c-42fa-96ee-28ded020f25c',
@@ -20,6 +29,25 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FIELDS',
             viewUniversalIdentifier: '81adabf1-e090-4465-8c58-e27faf172a86',
+          },
+        },
+      ],
+    },
+    {
+      universalIdentifier: 'cd284fd2-168c-4d71-ae99-c9f83aa22ade',
+      title: 'Versions',
+      position: 15,
+      icon: 'IconVersions',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: '75dc7c7b-178b-4b20-a944-805f8f1dff07',
+          title: 'Versions',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier: CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

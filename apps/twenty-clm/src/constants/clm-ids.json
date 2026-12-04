@@ -94,6 +94,8 @@
   "field.workspaceMember.obligations": "20ba1864-733b-4586-959f-e51d2035f782",
   "field.workspaceMember.ownedContracts": "a560b898-828f-4779-8c96-ae3137f21fc3",
   "field.workspaceMember.uploadedDocumentVersions": "8c4c4f4b-8f41-40f2-ad38-17c29f641e58",
+  "layout.contract.tab.versions": "cd284fd2-168c-4d71-ae99-c9f83aa22ade",
+  "layout.contract.widget.versions": "75dc7c7b-178b-4b20-a944-805f8f1dff07",
   "lf.storage-sign-download": "d9b416c8-18a9-43e4-9b28-6ded4a9b31bd",
   "lf.storage-sign-upload": "65e75364-ce58-4ed5-a414-d531288411cb",
   "lf.version-create": "6778eed9-03ce-4527-8c20-b2d4fc4d1819",
