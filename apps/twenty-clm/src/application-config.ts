@@ -80,6 +80,13 @@ export default defineApplication({
       type: 'TEXT',
       value: 'http://host.docker.internal:2020',
     },
+    ALERT_LEAD_DAYS: {
+      universalIdentifier: '963fd11c-b20a-4ae3-a222-33003b135831',
+      label: 'Renewal alert lead time (days)',
+      description: 'How many days before a notice deadline or expiry the daily sweep creates an Obligation and marks the contract Expiring.',
+      type: 'NUMBER',
+      value: 90,
+    },
     S3_ACCESS_KEY_ID: {
       universalIdentifier: 'e772b376-207b-4fea-b83a-bf053e754b3d',
       label: 'S3 access key id',

@@ -15,3 +15,5 @@ infra/onlyoffice/data/
 infra/.pw-state.json
 infra/node_modules/
 infra/screenshots/*.png
+apps/word-addin/node_modules/
+apps/word-addin/dist/
