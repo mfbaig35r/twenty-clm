@@ -14,7 +14,7 @@ page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
 await page.waitForTimeout(1500);
-if (tabName !== '-') await page.getByText(tabName, { exact: true }).first().click();
+if (tabName !== '-') await page.getByText(tabName, { exact: true }).locator('visible=true').last().click();
 await page.waitForTimeout(3000);
 const requests = [];
 page.on('request', (r) => { if (/\/s\/|:9000/.test(r.url())) requests.push(`${r.method()} ${r.url().slice(0, 90)}`); });

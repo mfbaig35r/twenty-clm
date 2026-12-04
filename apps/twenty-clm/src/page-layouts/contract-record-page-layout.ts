@@ -9,6 +9,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
 const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
+const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
@@ -69,6 +70,22 @@ export default definePageLayout({
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier: CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER,
           },
+        },
+      ],
+    },
+    {
+      universalIdentifier: '60b18df1-8c27-4e6a-bfb9-65871b22cc8d',
+      title: 'Approvals',
+      position: 17,
+      icon: 'IconCircleCheck',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: 'c431cf74-1381-4460-b0c2-495494e8c0ab',
+          title: 'Approvals',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER },
         },
       ],
     },

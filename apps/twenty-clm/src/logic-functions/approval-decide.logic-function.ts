@@ -1,0 +1,53 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { routeBody } from 'src/utils/route-body.util';
+import { resolveContractApprovalStatus } from 'src/utils/resolve-contract-approval-status.util';
+
+type Input = { approvalId?: string; decision?: 'APPROVED' | 'REJECTED'; comment?: string };
+const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
+
+/**
+ * Record a decision on an approval step, then derive the contract's status from all of its steps:
+ * any rejection → In negotiation; all approved → Approved; otherwise still Pending approval.
+ */
+const handler = async (event: RoutePayload) => {
+  const { approvalId, decision, comment } = routeBody<Input>(event);
+  if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED')) return bad('approvalId and decision (APPROVED or REJECTED) are required');
+
+  const client = new CoreApiClient({ runAs: 'application' });
+  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true } });
+  if (!approval?.contractId) return bad('Approval not found', 404);
+  if (approval.decision !== 'PENDING') return bad(`Approval already ${approval.decision}`, 409);
+
+  await client.mutation({
+    updateApproval: { __args: { id: approvalId, data: { decision, comment: comment ?? '', decidedAt: new Date().toISOString() } }, id: true },
+  });
+
+  const { approvals } = await client.query({
+    approvals: { __args: { filter: { contractId: { eq: approval.contractId } }, orderBy: [{ step: 'AscNullsLast' }], first: 100 }, edges: { node: { decision: true } } },
+  });
+  const contractStatus = resolveContractApprovalStatus((approvals?.edges ?? []).map((e) => e.node.decision as 'PENDING' | 'APPROVED' | 'REJECTED' | null));
+  await client.mutation({ updateContract: { __args: { id: approval.contractId, data: { status: contractStatus } }, id: true } });
+
+  return { approvalId, decision, contractId: approval.contractId, contractStatus };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: 'dcebefff-8982-41ed-af75-eda8f3349191',
+  name: 'approval-decide',
+  description: 'Approve or reject an approval step and recompute the contract status from all steps',
+  timeoutSeconds: 30,
+  handler,
+  httpRouteTriggerSettings: { path: '/approvals/decide', httpMethod: 'POST', isAuthRequired: true },
+  workflowActionTriggerSettings: {
+    label: 'Decide approval',
+    icon: 'IconGavel',
+    inputSchema: [
+      { type: 'string', label: 'Approval id' },
+      { type: 'string', label: 'Decision', enum: ['APPROVED', 'REJECTED'] },
+      { type: 'string', label: 'Comment', multiline: true },
+    ],
+  },
+});
