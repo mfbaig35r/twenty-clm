@@ -36,7 +36,8 @@ export class TwentyClient {
     const data = await this.request<{ data: { documentVersions: VersionSummary[] } }>(
       `/rest/documentVersions?limit=50&filter=contractId[eq]:${contractId}&orderBy=versionNumber[DescNullsLast]`,
     );
-    return data.data.documentVersions;
+    // Twenty's REST orderBy is best-effort; the newest version must always be first in the pane.
+    return [...data.data.documentVersions].sort((a, b) => (b.versionNumber ?? 0) - (a.versionNumber ?? 0));
   }
 
   async downloadVersion(documentVersionId: string): Promise<{ bytes: Uint8Array; fileName: string }> {
