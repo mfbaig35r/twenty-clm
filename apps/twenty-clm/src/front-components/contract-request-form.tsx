@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { AppPath, enqueueSnackbar, navigate } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconSend } from 'twenty-ui/icon';
 import { Button, Input, Textarea } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -81,10 +82,7 @@ const ContractRequestForm = () => {
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: theme.spacing['6'], display: 'flex', flexDirection: 'column', gap: theme.spacing['5'] }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['1'] }}>
-        <Text size="lg" weight="medium">Request a contract</Text>
-        <Text color="light">Tell legal what you need. The request is routed to the right attorney automatically.</Text>
-      </div>
+      <Section.Header title="Request a contract" description="Tell legal what you need. The request is routed to the right attorney automatically." />
 
       <FormField label="Title">
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. NDA with Acme for the data pilot" />

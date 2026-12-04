@@ -4,9 +4,11 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconDownload, IconLock, IconRefresh, IconShield, IconUpload, IconWand } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -164,39 +166,27 @@ const ContractVersionsPanel = () => {
     }
   };
 
-  const row: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing['2'],
-    padding: `${theme.spacing['2']} 0`,
-    borderBottom: `1px solid ${theme.border.color.light}`,
-    flexWrap: 'wrap',
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'], containerType: 'inline-size' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-        <Text weight="medium">Document versions</Text>
-        <div style={{ flex: 1 }} />
-        <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>
-          Refresh
-        </Button>
-        <Button size="sm" variant="outline" startIcon={<IconUpload size={14} />} onClick={() => pickFile('COUNTERPARTY')} disabled={busy !== null}>
-          Upload counterparty paper
-        </Button>
-        <Button size="sm" variant="solid" color="accent" startIcon={<IconUpload size={14} />} loading={busy === 'upload'} onClick={() => pickFile('INTERNAL')} disabled={busy !== null}>
-          Upload new version
-        </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          aria-label="Choose a document to upload as a new version"
-          accept=".docx,.doc,.pdf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
-          style={{ display: 'none' }}
-          onChange={(event) => void onFileChosen(event)}
-        />
-      </div>
-
+      <Section.Header
+        title="Document versions"
+        description="Every upload, generated draft, editor save and signed copy is a new immutable version with its own SHA-256."
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+            <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
+            <Button size="sm" variant="outline" startIcon={<IconUpload size={14} />} onClick={() => pickFile('COUNTERPARTY')} disabled={busy !== null}>Upload counterparty paper</Button>
+            <Button size="sm" variant="solid" color="accent" startIcon={<IconUpload size={14} />} loading={busy === 'upload'} onClick={() => pickFile('INTERNAL')} disabled={busy !== null}>Upload new version</Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              aria-label="Choose a document to upload as a new version"
+              accept=".docx,.doc,.pdf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+              style={{ display: 'none' }}
+              onChange={(event) => void onFileChosen(event)}
+            />
+          </div>
+        }
+      />
       {templates.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
           <Text size="xs" color="light">Generate a draft from a template</Text>
@@ -228,9 +218,9 @@ const ContractVersionsPanel = () => {
       )}
 
       {versions !== null && versions.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <Card.Root fullWidth>
           {versions.map((version) => (
-            <div key={version.id} style={row}>
+            <Card.Content key={version.id} divider style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
               <Tag color="gray">{`v${version.versionNumber ?? '?'}`}</Tag>
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
                 <Text truncate>{version.fileName || version.name}</Text>
@@ -256,9 +246,9 @@ const ContractVersionsPanel = () => {
               <Button size="sm" variant="outline" startIcon={<IconShield size={14} />} loading={busy === `verify:${version.id}`} disabled={busy !== null} onClick={() => void verify(version)}>
                 Verify
               </Button>
-            </div>
+            </Card.Content>
           ))}
-        </div>
+        </Card.Root>
       )}
     </div>
   );

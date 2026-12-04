@@ -4,6 +4,7 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { copyToClipboard, enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconCopy, IconEdit, IconRefresh } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
@@ -83,26 +84,31 @@ const ContractEditor = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], padding: theme.spacing['3'], flexWrap: 'wrap', borderBottom: `1px solid ${theme.border.color.light}` }}>
-        <Text weight="medium">Browser editor</Text>
-        <SelectField
-          ariaLabel="Version to open"
-          size="sm"
-          width={320}
-          value={selectedId}
-          onValueChange={(v) => { setSelectedId(v); setSession(null); }}
-          items={(versions ?? []).map((version) => ({ value: version.id, label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}` }))}
-          placeholder={versions && versions.length === 0 ? 'No versions yet' : 'Choose a version'}
-          disabled={!versions || versions.length === 0}
+      <div style={{ padding: theme.spacing['3'] }}>
+        <Section.Header
+          title="Browser editor"
+          description="Opens the chosen version in OnlyOffice with Track Changes on. Every save there becomes a new version here."
+          actions={
+            <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+              <SelectField
+                ariaLabel="Version to open"
+                size="sm"
+                width={300}
+                value={selectedId}
+                onValueChange={(v) => { setSelectedId(v); setSession(null); }}
+                items={(versions ?? []).map((version) => ({ value: version.id, label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}` }))}
+                placeholder={versions && versions.length === 0 ? 'No versions yet' : 'Choose a version'}
+                disabled={!versions || versions.length === 0}
+              />
+              {selected?.isLocked && <Tag color="green">Read-only</Tag>}
+              <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>Refresh versions</Button>
+              <Button size="sm" variant="solid" color="accent" startIcon={<IconEdit size={14} />} loading={opening} disabled={!selectedId} onClick={() => void open()}>
+                {session ? 'New editor link' : 'Open in editor'}
+              </Button>
+            </div>
+          }
         />
-        {selected?.isLocked && <Tag color="green">Read-only</Tag>}
-        <div style={{ flex: 1 }} />
-        <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>Refresh versions</Button>
-        <Button size="sm" variant="solid" color="accent" startIcon={<IconEdit size={14} />} loading={opening} disabled={!selectedId} onClick={() => void open()}>
-          {session ? 'New editor link' : 'Open in editor'}
-        </Button>
       </div>
-
       {error && <div style={{ padding: theme.spacing['3'] }}><Callout status="error" title="Could not load versions" description={error} fullWidth /></div>}
 
       {versions !== null && versions.length === 0 && (

@@ -4,9 +4,11 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconCheck, IconCircleCheck, IconRefresh, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button, Input } from 'twenty-ui/primitives/input';
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -74,28 +76,32 @@ const ContractApprovalsPanel = () => {
     } catch (e) { await enqueueSnackbar({ message: 'Could not record the decision', detailedMessage: (e as Error).message, variant: 'error' }); } finally { setBusy(null); }
   };
 
-  const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: theme.spacing['2'], padding: theme.spacing['2'], border: `1px solid ${theme.border.color.light}`, borderRadius: 8 };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-        <Text weight="medium">Approvals</Text>
-        <div style={{ flex: 1 }} />
-        <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
-        <SelectField
-          ariaLabel="Approver"
-          size="sm"
-          width={220}
-          value={approverId || '__none__'}
-          onValueChange={(v) => setApproverId(!v || v === '__none__' ? '' : v)}
-          items={[{ value: '__none__', label: 'Approver: unassigned' }, ...members.map((m) => ({ value: m.id, label: memberName(m) }))]}
-        />
-        <Button size="sm" variant="solid" color="accent" startIcon={<IconCircleCheck size={14} />} loading={busy === 'request'} disabled={busy !== null} onClick={() => void request()}>Request approval</Button>
-      </div>
+      <Section.Header
+        title="Approvals"
+        description="Each step is decided by its approver. A rejection sends the contract back to negotiation; the next round starts fresh."
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+            <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
+            <SelectField
+              ariaLabel="Approver"
+              size="sm"
+              width={220}
+              value={approverId || '__none__'}
+              onValueChange={(v) => setApproverId(!v || v === '__none__' ? '' : v)}
+              items={[{ value: '__none__', label: 'Approver: unassigned' }, ...members.map((m) => ({ value: m.id, label: memberName(m) }))]}
+            />
+            <Button size="sm" variant="solid" color="accent" startIcon={<IconCircleCheck size={14} />} loading={busy === 'request'} disabled={busy !== null} onClick={() => void request()}>Request approval</Button>
+          </div>
+        }
+      />
       {error && <Callout status="error" title="Could not load approvals" description={error} fullWidth />}
       {rows !== null && rows.length === 0 && <Callout status="info" title="No approval steps yet" description="Request one here, or run the Request approval workflow from the contract menu. Legal ops can duplicate that workflow in the builder to add value or type conditions." fullWidth />}
       {(rows ?? []).map((row) => (
-        <div key={row.id} style={card}>
+        <Card.Root key={row.id} fullWidth>
+          <Card.Content style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['2'] }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
             <Tag color="gray">{`Step ${row.step ?? '?'}`}</Tag>
             <Text weight="medium">{memberName(row.approver)}</Text>
@@ -111,7 +117,8 @@ const ContractApprovalsPanel = () => {
               <Button size="sm" variant="outline" color="danger" startIcon={<IconX size={14} />} loading={busy === `REJECTED:${row.id}`} disabled={busy !== null} onClick={() => void decide(row, 'REJECTED')}>Reject</Button>
             </div>
           ) : row.comment ? <Text size="xs">{row.comment}</Text> : null}
-        </div>
+          </Card.Content>
+        </Card.Root>
       ))}
     </div>
   );

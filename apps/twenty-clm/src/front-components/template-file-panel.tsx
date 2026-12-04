@@ -4,6 +4,7 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconUpload } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
@@ -57,18 +58,21 @@ const TemplateFilePanel = () => {
   };
 
   const placeholders = file?.variables?.placeholders ?? [];
-  const unknown = placeholders.filter((p) => !KNOWN.includes(p));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-        <Text weight="medium">Template file</Text>
-        <div style={{ flex: 1 }} />
-        <Button size="sm" variant="solid" color="accent" startIcon={<IconUpload size={14} />} loading={busy} onClick={() => input.current?.click()}>
-          {file?.storageKey ? 'Replace .docx' : 'Upload .docx'}
-        </Button>
-        <input ref={input} type="file" accept=".docx" aria-label="Choose the template .docx" style={{ display: 'none' }} onChange={(e) => void onChosen(e)} />
-      </div>
+      <Section.Header
+        title="Template file"
+        description="A Word document with {placeholder} tags. Green tags are filled from the contract; orange ones render empty."
+        actions={
+          <>
+            <Button size="sm" variant="solid" color="accent" startIcon={<IconUpload size={14} />} loading={busy} onClick={() => input.current?.click()}>
+              {file?.storageKey ? 'Replace .docx' : 'Upload .docx'}
+            </Button>
+            <input ref={input} type="file" accept=".docx" aria-label="Choose the template .docx" style={{ display: 'none' }} onChange={(e) => void onChosen(e)} />
+          </>
+        }
+      />
       {error && <Callout status="error" title="Could not load the template" description={error} fullWidth />}
       {!file?.storageKey && !error && (
         <Callout status="info" title="No file yet" description={`Upload a Word document that uses {placeholder} tags. The app fills: ${KNOWN.join(', ')}.`} fullWidth />
@@ -80,7 +84,6 @@ const TemplateFilePanel = () => {
             {placeholders.length === 0 && <Text color="light">No placeholders found. Add tags like {'{counterparty}'} to the document.</Text>}
             {placeholders.map((p) => <Tag key={p} color={KNOWN.includes(p) ? 'green' : 'orange'}>{`{${p}}`}</Tag>)}
           </div>
-          {unknown.length > 0 && <Text size="xs" color="light">Orange tags are not filled by the app yet and will render empty.</Text>}
         </>
       )}
     </div>
