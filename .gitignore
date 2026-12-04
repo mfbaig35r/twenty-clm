@@ -12,3 +12,6 @@ infra/minio/data/
 infra/onlyoffice/data/
 .twenty-local-api-key
 .twenty-test-api-key
+infra/.pw-state.json
+infra/node_modules/
+infra/screenshots/*.png

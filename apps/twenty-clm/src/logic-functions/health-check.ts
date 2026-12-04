@@ -1,11 +1,44 @@
+import { GetBucketVersioningCommand, GetObjectLockConfigurationCommand, HeadBucketCommand } from '@aws-sdk/client-s3';
 import { defineHealthCheck } from 'twenty-sdk/define';
 
 import { HEALTH_CHECK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { createS3Client } from 'src/s3-client/create-s3-client';
+import { readStorageConfig } from 'src/utils/read-storage-config.util';
 
+/** Storage is the one thing only the app can check: reachable buckets, versioning on, object lock on signed copies. */
 export default defineHealthCheck({
   universalIdentifier: HEALTH_CHECK_UNIVERSAL_IDENTIFIER,
   name: 'health-check',
   handler: async () => {
+    let config;
+    try {
+      config = readStorageConfig();
+    } catch (error) {
+      return { status: 'ERROR', title: 'Storage is not configured', description: (error as Error).message, action: { label: 'Open variables', location: '#variables' } };
+    }
+
+    const s3 = createS3Client(config, 'internal');
+    try {
+      await s3.send(new HeadBucketCommand({ Bucket: config.bucketVersions }));
+      await s3.send(new HeadBucketCommand({ Bucket: config.bucketSigned }));
+    } catch (error) {
+      return { status: 'ERROR', title: 'Storage buckets are not reachable', description: (error as Error).message, action: { label: 'Open variables', location: '#variables' } };
+    }
+
+    const versioning = await s3.send(new GetBucketVersioningCommand({ Bucket: config.bucketVersions }));
+    if (versioning.Status !== 'Enabled') {
+      return { status: 'WARNING', title: `Versioning is off on ${config.bucketVersions}`, description: 'Overwrites would destroy history. Enable bucket versioning.' };
+    }
+
+    try {
+      const lock = await s3.send(new GetObjectLockConfigurationCommand({ Bucket: config.bucketSigned }));
+      if (lock.ObjectLockConfiguration?.ObjectLockEnabled !== 'Enabled') {
+        return { status: 'WARNING', title: `Object lock is off on ${config.bucketSigned}`, description: 'Signed copies would not be write-once.' };
+      }
+    } catch {
+      return { status: 'WARNING', title: `Object lock is off on ${config.bucketSigned}`, description: 'Signed copies would not be write-once.' };
+    }
+
     return { status: 'OK' };
   },
 });

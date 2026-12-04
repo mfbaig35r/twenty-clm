@@ -6,8 +6,64 @@ import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
+/**
+ * Storage settings. Defaults point at the local MinIO from infra/minio-init.mjs.
+ * A workspace operator overrides them under Settings > Apps > Twenty CLM > Variables.
+ * Two endpoints because logic functions run inside Twenty's container (internal)
+ * while browsers follow presigned URLs (public). Both hosts must be in allowedOutboundHosts.
+ */
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
+  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com'],
+  applicationVariables: {
+    S3_ENDPOINT_INTERNAL: {
+      universalIdentifier: 'c162c5c8-f7c6-47f0-9270-ac4c6cf83309',
+      label: 'S3 endpoint (server side)',
+      description: 'Endpoint logic functions use to read and write files. Leave empty for AWS.',
+      type: 'TEXT',
+      value: 'http://host.docker.internal:9000',
+    },
+    S3_ENDPOINT_PUBLIC: {
+      universalIdentifier: '0bff23ed-765d-4fb0-a6dc-6adc4e998ed3',
+      label: 'S3 endpoint (presigned URLs)',
+      description: 'Endpoint browsers reach when following presigned upload and download links. Leave empty for AWS.',
+      type: 'TEXT',
+      value: 'http://localhost:9000',
+    },
+    S3_REGION: {
+      universalIdentifier: '80d38eae-bc12-45a4-b1d8-02db18f12d2b',
+      label: 'S3 region',
+      type: 'TEXT',
+      value: 'us-east-1',
+    },
+    S3_BUCKET_VERSIONS: {
+      universalIdentifier: '2e6d3ffb-f679-4adc-b07c-c7a9ae5629e3',
+      label: 'Versions bucket',
+      description: 'Bucket with versioning on. Every document version is a new object here; nothing is overwritten.',
+      type: 'TEXT',
+      value: 'clm-versions',
+    },
+    S3_BUCKET_SIGNED: {
+      universalIdentifier: '1a82c72d-b6e7-4ac8-991d-b02eca0cebc6',
+      label: 'Signed copies bucket',
+      description: 'Object-locked (WORM) bucket for executed contracts.',
+      type: 'TEXT',
+      value: 'clm-signed',
+    },
+    S3_ACCESS_KEY_ID: {
+      universalIdentifier: 'e772b376-207b-4fea-b83a-bf053e754b3d',
+      label: 'S3 access key id',
+      type: 'TEXT',
+      value: 'minioadmin',
+    },
+    S3_SECRET_ACCESS_KEY: {
+      universalIdentifier: 'c4c25423-73eb-4037-a226-d23f165adb0b',
+      label: 'S3 secret access key',
+      description: 'Dev default is the local MinIO root password. Set a real secret before any customer data.',
+      type: 'TEXT',
+      isSecret: true,
+    },
+  },
 });

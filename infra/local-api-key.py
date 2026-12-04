@@ -1,13 +1,16 @@
 """Mint a Twenty API key for a local twenty-app-dev instance (seeded Apple workspace).
 
 Usage: python3 infra/local-api-key.py [http://localhost:2020] > .twenty-local-api-key
+       python3 infra/local-api-key.py [base] --access-token   # 30-minute user token, for calling /s/ routes
 Dev-only: uses the image's seeded user. Never point this at a real workspace.
 """
 import json
 import sys
 import urllib.request
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:2020"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+BASE = ARGS[0] if ARGS else "http://localhost:2020"
+WANT_ACCESS_TOKEN = "--access-token" in sys.argv
 SEEDED_API_KEY_ID = "20202020-f401-4d8a-a731-64d007c27bad"
 
 
@@ -29,6 +32,9 @@ login = gql(
 access = gql(
     f'mutation {{ getAuthTokensFromLoginToken(loginToken:"{login}", origin:"{BASE}") {{ tokens {{ accessOrWorkspaceAgnosticToken {{ token }} }} }} }}'
 )["getAuthTokensFromLoginToken"]["tokens"]["accessOrWorkspaceAgnosticToken"]["token"]
+if WANT_ACCESS_TOKEN:
+    sys.stdout.write(access)
+    raise SystemExit(0)
 key = gql(
     f'mutation {{ generateApiKeyToken(apiKeyId:"{SEEDED_API_KEY_ID}", expiresAt:"2126-11-10T05:01:48.397Z") {{ token }} }}',
     access,

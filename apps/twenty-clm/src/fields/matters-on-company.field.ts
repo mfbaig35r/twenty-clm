@@ -8,7 +8,7 @@ export default defineField({
   type: FieldType.RELATION,
   name: 'matters',
   label: 'Matters',
-  icon: 'IconFolderLock',
+  icon: 'IconFolder',
   relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.matter,
   relationTargetFieldMetadataUniversalIdentifier: '0a560fe2-928b-4436-bd0d-3f46438705ee',
   universalSettings: { relationType: RelationType.ONE_TO_MANY },

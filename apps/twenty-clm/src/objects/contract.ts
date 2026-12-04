@@ -188,7 +188,7 @@ export default defineObject({
       type: FieldType.RELATION,
       name: 'matter',
       label: 'Matter',
-      icon: 'IconFolderLock',
+      icon: 'IconFolder',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.matter,
       relationTargetFieldMetadataUniversalIdentifier: '159e5f38-767f-429c-9b4a-c39a4691a919',
       universalSettings: {

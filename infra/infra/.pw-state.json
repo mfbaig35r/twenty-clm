@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "analyticsCookie",
+      "value": "7a165ead-85ee-4f5d-97f1-596c3acdd2a2",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1796401896.826515,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:2020",
+      "localStorage": [
+        {
+          "name": "persistedColorSchemeState",
+          "value": "\"System\""
+        }
+      ]
+    }
+  ]
+}

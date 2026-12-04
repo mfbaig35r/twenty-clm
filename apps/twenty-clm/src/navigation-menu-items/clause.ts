@@ -1,10 +1,13 @@
 import { defineNavigationMenuItem, NavigationMenuItemType } from 'twenty-sdk/define';
 
+import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+
 export default defineNavigationMenuItem({
   universalIdentifier: 'eb157999-127a-486c-9a10-5354483316e0',
   name: 'clause',
-  icon: 'IconCompass',
-  position: 0,
+  icon: 'IconArticle',
+  color: 'iris',
+  position: 7,
   type: NavigationMenuItemType.OBJECT,
-  targetObjectUniversalIdentifier: '76e4d1b3-5e67-477b-869f-fb8d14270354',
+  targetObjectUniversalIdentifier: CLM_OBJECT.clause,
 });

@@ -15,7 +15,7 @@ export default defineObject({
   labelSingular: 'Matter',
   labelPlural: 'Matters',
   description: 'A matter or client engagement. Scopes ethical walls over contracts (row-level permissions, Twenty Organization tier).',
-  icon: 'IconFolderLock',
+  icon: 'IconFolder',
   labelIdentifierFieldMetadataUniversalIdentifier: '258ef216-03bf-4edb-83bd-78913218fc27',
   fields: [
     {

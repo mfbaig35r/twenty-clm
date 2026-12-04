@@ -1,19 +1,30 @@
 import { defineApplicationRole } from 'twenty-sdk/define';
 
-import {
-  APP_DISPLAY_NAME,
-  DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { APP_DISPLAY_NAME, DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
+/**
+ * What the app's own logic functions and front components may do.
+ * Read everything; write only the objects the app manages; never delete.
+ * Document Version is app-write-only, so this role is the only writer of versions.
+ */
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
-  label: `${APP_DISPLAY_NAME} default function role`,
-  description: `${APP_DISPLAY_NAME} default function role`,
+  label: `${APP_DISPLAY_NAME} function role`,
+  description: `${APP_DISPLAY_NAME}: read records, write contracts, versions, obligations, approvals and signature requests, no deletes`,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: true,
-    canSoftDeleteAllRecords: true,
+    canCreateAllRecords: false,
+    canUpdateAllRecords: false,
+    canSoftDeleteAllRecords: false,
     canDestroyAllRecords: false,
+    objects: [
+      { objectUniversalIdentifier: CLM_OBJECT.contract, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.documentVersion, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.obligation, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.approval, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.signatureRequest, canUpdateAllRecords: true, canCreateAllRecords: true },
+    ],
   },
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
