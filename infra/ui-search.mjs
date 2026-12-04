@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const [, , term, out] = process.argv;
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+await page.goto('http://localhost:2020/objects/contracts', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1000);
+await page.locator('[data-testid="search-button"], button[aria-label*="Search" i]').first().click().catch(async () => page.keyboard.press('Meta+K'));
+await page.waitForTimeout(800);
+await page.keyboard.type(term, { delay: 20 });
+await page.waitForTimeout(3000);
+await page.screenshot({ path: out });
+const text = await page.locator('body').innerText();
+const idx = text.indexOf(term);
+console.log(JSON.stringify({ term, mentionsDocumentVersion: /Document version|v[0-9] ·/.test(text), snippet: text.slice(Math.max(0, idx - 200), idx + 600).replace(/\n+/g, ' | ') }, null, 1));
+await browser.close();

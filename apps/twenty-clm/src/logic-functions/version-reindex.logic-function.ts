@@ -1,0 +1,59 @@
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { createS3Client } from 'src/s3-client/create-s3-client';
+import { extractDocumentText } from 'src/utils/extract-document-text.util';
+import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { contractId?: string; force?: boolean };
+
+/**
+ * Extract search text for versions stored before extraction existed (or for all with force).
+ * Optionally scoped to one contract. Safe to re-run.
+ */
+const handler = async (event: RoutePayload) => {
+  const { contractId, force } = routeBody<Input>(event);
+  const client = new CoreApiClient({ runAs: 'application' });
+  const storage = readStorageConfig();
+  const s3 = createS3Client(storage, 'internal');
+  const summary = { scanned: 0, indexed: 0, empty: 0, failed: 0 };
+
+  let after: string | undefined;
+  for (;;) {
+    const page = await client.query({
+      documentVersions: {
+        __args: { ...(contractId ? { filter: { contractId: { eq: contractId } } } : {}), first: 50, ...(after ? { after } : {}) },
+        edges: { node: { id: true, storageKey: true, fileName: true, fileType: true, extractedText: true, isLocked: true } },
+        pageInfo: { hasNextPage: true, endCursor: true },
+      },
+    });
+    for (const { node } of page.documentVersions?.edges ?? []) {
+      summary.scanned += 1;
+      if (!node.storageKey || (!force && node.extractedText)) continue;
+      try {
+        const object = await s3.send(new GetObjectCommand({ Bucket: node.isLocked ? storage.bucketSigned : storage.bucketVersions, Key: node.storageKey }));
+        const text = extractDocumentText(Buffer.from(await object.Body!.transformToByteArray()), node.fileType ?? '', node.fileName ?? '');
+        if (!text) { summary.empty += 1; continue; }
+        await client.mutation({ updateDocumentVersion: { __args: { id: node.id, data: { extractedText: text } }, id: true } });
+        summary.indexed += 1;
+      } catch {
+        summary.failed += 1;
+      }
+    }
+    if (!page.documentVersions?.pageInfo?.hasNextPage || !page.documentVersions.pageInfo.endCursor) break;
+    after = page.documentVersions.pageInfo.endCursor;
+  }
+  return summary;
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '535e7e53-c517-45aa-8d64-1c5e1ac9e71f',
+  name: 'version-reindex',
+  description: 'Extract search text for stored document versions that do not have it yet',
+  timeoutSeconds: 600,
+  handler,
+  httpRouteTriggerSettings: { path: '/versions/reindex', httpMethod: 'POST', isAuthRequired: true },
+});

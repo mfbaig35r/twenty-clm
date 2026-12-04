@@ -1,9 +1,9 @@
 import { GetObjectCommand, type S3Client } from '@aws-sdk/client-s3';
-import { type Readable } from 'node:stream';
+import { createHash } from 'node:crypto';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type StorageConfig } from 'src/types/storage-config';
-import { hashStream } from 'src/utils/hash-stream.util';
+import { extractDocumentText } from 'src/utils/extract-document-text.util';
 import { versionLabel } from 'src/utils/version-label.util';
 
 type StoreInput = {
@@ -20,13 +20,17 @@ type StoredVersion = { id: string; name: string; versionNumber: number; sha256: 
 
 /**
  * The one way a Document Version comes into being: read the stored object back, hash it,
- * take the next number for the contract, write the record as the app.
+ * extract its text for search, take the next number for the contract, write the record as the app.
  */
 export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, input: StoreInput): Promise<StoredVersion> => {
   const object = await s3.send(new GetObjectCommand({ Bucket: config.bucketVersions, Key: input.storageKey }));
   if (!object.Body) throw new Error('Uploaded object not found in the versions bucket');
 
-  const { sha256, sizeBytes } = await hashStream(object.Body as Readable);
+  // Buffer once: contracts are small, and the same bytes feed the hash and the search text.
+  const bytes = Buffer.from(await object.Body.transformToByteArray());
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const sizeBytes = bytes.length;
+  const extractedText = extractDocumentText(bytes, input.contentType, input.fileName);
   const client = new CoreApiClient({ runAs: 'application' });
   const existing = await client.query({
     documentVersions: {
@@ -50,6 +54,7 @@ export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, 
           source: input.source,
           authoringSurface: input.authoringSurface,
           note: input.note,
+          extractedText,
           contractId: input.contractId,
         },
       },

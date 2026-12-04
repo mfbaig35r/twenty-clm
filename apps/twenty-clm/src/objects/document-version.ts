@@ -116,6 +116,16 @@ export default defineObject({
       universalSettings: { displayedMaxRows: 4 },
     },
     {
+      universalIdentifier: '9cff8577-9fdb-4cb4-9345-bdd2ec2ba21d',
+      type: FieldType.TEXT,
+      name: 'extractedText',
+      label: 'Extracted text',
+      description: 'Plain text of the document (first 100,000 characters), extracted when the version is stored. Feeds workspace search; not shown on the record page.',
+      icon: 'IconSearch',
+      isSearchable: true,
+      universalSettings: { displayedMaxRows: 4 },
+    },
+    {
       universalIdentifier: 'e8686b70-7a9c-4999-a0d4-8431464a2b8f',
       type: FieldType.BOOLEAN,
       name: 'isLocked',

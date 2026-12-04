@@ -125,6 +125,7 @@ export default defineObject({
       name: 'summary',
       label: 'Summary',
       icon: 'IconNotes',
+      isSearchable: true,
       universalSettings: { displayedMaxRows: 6 },
     },
     {
