@@ -1,0 +1,60 @@
+# Overnight report, 3 to 4 December 2026
+
+Scope agreed before you went to bed: stand up the Twenty app (Phase 0 S1 and the Twenty-app half of Phase 1) plus the OnlyOffice stretch (S2). Both are done and verified. Nothing left this machine. No git remote, no push.
+
+## What works, verified
+
+| Area | Verified by |
+| --- | --- |
+| Local Twenty (2020) and isolated test instance (2021), CLI authenticated with a minted API key | `twenty app plan` reports zero drift after each apply |
+| Eight objects with fields, relations to Company, Person and WorkspaceMember, three validation rules | Applied cleanly (737 creates); records created and read over REST |
+| Document Version is app-write-only | REST write as an API key returns 403 "not writable through the API" |
+| Table views, record-page field views, Kanban by status, sidebar entries | Screenshots `infra/screenshots/01`, `02` |
+| MinIO with a versioned bucket and a 7-year COMPLIANCE object-locked bucket | `infra/minio-init.mjs` output |
+| Routes: sign-upload, sign-download, versions/create, versions/verify; health check | Curl smoke test: PUT via presigned URL, version recorded with SHA-256, download fetched, verify ok |
+| Versions panel on the Contract page: list, upload, download link, verify | Playwright drove a real browser upload through the native file chooser; v2's hash equals the local file's (screenshots `03` to `05`) |
+| OnlyOffice round trip: open v2, type, force-save, new version | v3 and v4 created with surface BROWSER_EDITOR; `word/document.xml` contains the typed text inside `<w:ins>` with the original text intact (screenshots `10`, `11`) |
+| Unit tests 19, integration suite on 2021 (install, schema, CRUD, uninstall), lint, typecheck | All green at the final commit |
+
+Commits, oldest first: scaffold; data model; storage layer and views; Versions panel; browser upload verified; OnlyOffice editor. Six in total, all local.
+
+## The one thing that did not go to plan
+
+The browser editor cannot be framed inside Twenty today. Three measurements:
+
+- Front-component iframes are rendered with `sandbox="allow-scripts"` only, and links opened from them inherit that, so anything they open has a `null` origin. OnlyOffice's editor then fails its own same-origin requests.
+- Pages served from app routes under `/s/` carry a CSP `sandbox` header, so the shell route is sandboxed too. A validated custom domain removes that, per Twenty's docs, but still gives no way to reach the editor from a record.
+- Page-layout IFRAME widgets are not sandboxed (`allow-same-origin` present) but take a static URL. The templating candidates `{{currentRecord.id}}`, `{{record.id}}`, `{{recordId}}`, `{{id}}` are passed through literally.
+
+What ships instead: the Editor tab picks a version, mints a signed session, and shows a "Copy editor link" button. The link opens `services/editor-shell/shell.html` on the OnlyOffice origin with the signed config in the URL fragment. Every save there becomes a new version in Twenty. This is a hand-off, not an embed, and the Word add-in remains the primary redlining surface in the plan.
+
+Two upstream asks for Félix's team would close it properly: templated IFRAME widget URLs, or `allow-popups-to-escape-sandbox` on front-component iframes.
+
+## Defaults I chose for you
+
+- Field name `type` on Contract is reserved by Twenty; it is `contractType`.
+- Contract status and type option sets, clause categories, obligation kinds and the version source and surface enums are my first cut; change them in `infra/gen-model.py` and regenerate.
+- Matter uses `IconFolder`; `IconFolderLock` does not exist in Tabler.
+- App role: read everything, create and update only the CLM objects, never delete. Workspace user roles (Attorney, Approver, Legal Ops) are not written yet.
+- Dev secrets: the OnlyOffice JWT secret and MinIO root password are set on the installed app through the metadata API, not in the manifest. They are the obvious dev values and must change before any customer data.
+- OnlyOffice runs with `JWT_IN_BODY=true` and `JWT_HEADER=X-OnlyOffice-Token`. The second one is load-bearing: with the default `Authorization` header, OnlyOffice's presigned downloads from MinIO fail with 400.
+- Validation rules did not fire on REST writes on the local image (an empty title and an end date before the effective date were both accepted). I did not get to check the UI path. Treat the three rules as unverified.
+- The committed `yarn.lock` was briefly rewritten in Yarn 1 format by a parallel process around 09:31; `yarn install` restored the Yarn 4 format and the final commit has the correct one.
+
+## Things I left alone
+
+- Two containers named `vigilant_lovelace` and `wizardly_davinci` started with Docker; they are your ASI and supplier MCP servers, not mine.
+- The `twenty app exec` command needs a browser login, which cannot happen non-interactively. Routes were exercised over HTTP with a user token from `infra/local-api-key.py --access-token`.
+- The mailbox "sync lost" banner in screenshots is the seeded dev workspace, unrelated.
+
+## How to pick it up
+
+```
+cd ~/Projects/twenty-clm
+docker compose -f infra/docker-compose.yml up -d     # MinIO + OnlyOffice
+twenty local start                                   # Twenty on :2020
+cd apps/twenty-clm && twenty app plan                # should report no changes
+node ../../infra/shot.mjs /objects/contracts ../../infra/screenshots/check.png
+```
+
+Next, in order: the Word add-in spike (S3) with your desktop Word; a design partner for the corpus; a Twenty Organization trial for S5; the upstream conversation about iframes.

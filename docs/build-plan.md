@@ -215,3 +215,16 @@ Assumes one lead full time with AI coding agents, a design partner available for
 2. A design partner, or a shortlist, so the corpus and the spikes use their real documents.
 3. A LawVu or Lexion sample export for S6, even a small one.
 4. A Docusign developer account and a test identity provider (Okta or Entra developer tenant) for S5.
+
+## Phase 0 results (overnight build, 2026-12-04)
+
+| Spike | Result | Detail |
+| --- | --- | --- |
+| S1 Twenty app skeleton | Pass | Eight objects, relations to Company/Person/WorkspaceMember, validation rules, views, Kanban, record page tabs, two front components, all synced with `twenty app apply`. Front components handle file inputs, fetch to presigned URLs, and calls to app routes. |
+| S2 OnlyOffice round trip | Pass, with a caveat | A .docx opens, is edited with tracked changes on, force-saves, and lands as a new Document Version whose XML carries the edit as a tracked insertion. Caveat: the editor cannot be framed inside Twenty today (see the overnight report), so the Editor tab hands out a link. |
+| S3 Word add-in | Not run | Needs desktop Word and a sideloaded manifest; left for a daytime session. |
+| S4 Fidelity harness | Not run | Needs the design partner's corpus. |
+| S5 Twenty Organization trial | Not run | Needs a trial licence. |
+| S6 Migration dry run | Not run | Deferred on request. |
+
+Platform facts learned, which the plan now depends on: `twenty app exec` needs a signed-in user (API keys cannot run functions, so routes are exercised over HTTP with a user token); routes under `/s/` cannot forward the Authorization header; allowed outbound hosts must contain a dot; Document Version can be made app-write-only with `disabledObjectPermissionActions`, which the REST API honours; validation rules did not fire on REST writes on the local image (unverified whether they fire in the UI).

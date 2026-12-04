@@ -258,7 +258,7 @@ The two risks most likely to sink the product are .docx fidelity and buyer trust
 
 - The existing MIT-licensed LawVu and Lexion migration tool can be adapted to write into the data model above, and an exporter is a modest addition to it.
 - Twenty's custom objects, workflows and apps SDK can carry the Contract stages and approval rules without core changes.
-- Twenty's IFRAME page-layout widget can host the editor on the Contract page; front components cannot.
+- Twenty's IFRAME page-layout widget is not origin-sandboxed but takes a static URL with no record context; front-component iframes and their popups are sandboxed to a null origin. Spike S2 (2026-12-04) therefore opens the browser editor in its own tab from a link, until Twenty supports templated IFRAME URLs or popups that escape the sandbox. See docs/overnight-report-2026-12-04.md.
 - OnlyOffice is the default browser editor; Collabora stays the fallback if fidelity or licensing changes.
 
 ## Sources
