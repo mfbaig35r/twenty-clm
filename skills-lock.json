@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "develop-app": {
+      "commit": "862ab2569e5ebee56023abe33645dc255cc1f652",
+      "computedHash": "010ccde9979fceb1b3879d12629803de75b9f978bd1a9b114690e8784560326d",
+      "ref": "agent-skills",
+      "skillPath": "skills/develop-app/SKILL.md",
+      "source": "twentyhq/twenty",
+      "sourceType": "github"
+    },
+    "manage-app": {
+      "commit": "862ab2569e5ebee56023abe33645dc255cc1f652",
+      "computedHash": "93facd50ea2df2e2125c2adf3c738708fd06237745fb9ca7cf18a5a15deaf5ff",
+      "ref": "agent-skills",
+      "skillPath": "skills/manage-app/SKILL.md",
+      "source": "twentyhq/twenty",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

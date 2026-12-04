@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.twenty-local-start.log
+.DS_Store
+coverage/
+apps/*/node_modules/
+services/*/node_modules/
+infra/minio/data/
+infra/onlyoffice/data/
+.twenty-local-api-key
+.twenty-test-api-key
