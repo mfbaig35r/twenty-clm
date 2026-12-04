@@ -1,0 +1,11 @@
+/** Object identifiers for the CLM data model. Field identifiers are in clm-ids.json and inside each entity file. */
+export const CLM_OBJECT = {
+  contract: 'dc0e565f-b6f0-44ba-a66c-4640d1fe4e2b',
+  documentVersion: 'c3c8c225-7bd3-4e5d-b0f4-d7170255584a',
+  template: '4949c941-b077-4ac6-afc0-dae10024ad2b',
+  clause: '76e4d1b3-5e67-477b-869f-fb8d14270354',
+  obligation: 'e3f3babf-599c-4da0-be0a-ccf06aecca24',
+  approval: '8fa0b7f7-7d67-4099-be95-2056da4f9b35',
+  signatureRequest: '82dd19a6-ac67-4872-a678-337f57f45478',
+  matter: '0a6fb6cb-6fc7-4284-adcf-1e6c18a018a6',
+} as const;
