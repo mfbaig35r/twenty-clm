@@ -6,9 +6,11 @@ import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconCheck, IconCircleCheck, IconRefresh, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
-import { Button } from 'twenty-ui/primitives/input';
+import { Button, Input } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { SelectField } from 'src/front-components/ui/select-field';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
@@ -72,7 +74,6 @@ const ContractApprovalsPanel = () => {
     } catch (e) { await enqueueSnackbar({ message: 'Could not record the decision', detailedMessage: (e as Error).message, variant: 'error' }); } finally { setBusy(null); }
   };
 
-  const select: React.CSSProperties = { font: 'inherit', padding: '4px 8px', borderRadius: 4, border: `1px solid ${theme.border.color.medium}`, background: theme.background.primary, color: theme.font.color.primary, maxWidth: 240 };
   const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: theme.spacing['2'], padding: theme.spacing['2'], border: `1px solid ${theme.border.color.light}`, borderRadius: 8 };
 
   return (
@@ -81,10 +82,14 @@ const ContractApprovalsPanel = () => {
         <Text weight="medium">Approvals</Text>
         <div style={{ flex: 1 }} />
         <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
-        <select aria-label="Approver" value={approverId} onChange={(e) => setApproverId(e.target.value)} style={select}>
-          <option value="">Approver: unassigned</option>
-          {members.map((m) => <option key={m.id} value={m.id}>{memberName(m)}</option>)}
-        </select>
+        <SelectField
+          ariaLabel="Approver"
+          size="sm"
+          width={220}
+          value={approverId || '__none__'}
+          onValueChange={(v) => setApproverId(!v || v === '__none__' ? '' : v)}
+          items={[{ value: '__none__', label: 'Approver: unassigned' }, ...members.map((m) => ({ value: m.id, label: memberName(m) }))]}
+        />
         <Button size="sm" variant="solid" color="accent" startIcon={<IconCircleCheck size={14} />} loading={busy === 'request'} disabled={busy !== null} onClick={() => void request()}>Request approval</Button>
       </div>
       {error && <Callout status="error" title="Could not load approvals" description={error} fullWidth />}
@@ -99,7 +104,9 @@ const ContractApprovalsPanel = () => {
           </div>
           {row.decision === 'PENDING' ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-              <input aria-label={`Comment for step ${row.step}`} value={comments[row.id] ?? ''} onChange={(e) => setComments({ ...comments, [row.id]: e.target.value })} placeholder="Comment (optional)" style={{ ...select, maxWidth: 'none', flex: 1, minWidth: 160 }} />
+              <div style={{ flex: 1, minWidth: 160 }}>
+                <Input size="sm" aria-label={`Comment for step ${row.step}`} value={comments[row.id] ?? ''} onChange={(e) => setComments({ ...comments, [row.id]: e.target.value })} placeholder="Comment (optional)" />
+              </div>
               <Button size="sm" variant="solid" color="success" startIcon={<IconCheck size={14} />} loading={busy === `APPROVED:${row.id}`} disabled={busy !== null} onClick={() => void decide(row, 'APPROVED')}>Approve</Button>
               <Button size="sm" variant="outline" color="danger" startIcon={<IconX size={14} />} loading={busy === `REJECTED:${row.id}`} disabled={busy !== null} onClick={() => void decide(row, 'REJECTED')}>Reject</Button>
             </div>

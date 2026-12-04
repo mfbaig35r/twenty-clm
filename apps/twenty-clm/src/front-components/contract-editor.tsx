@@ -10,6 +10,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
+import { SelectField } from 'src/front-components/ui/select-field';
+
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 type VersionOption = { id: string; name: string; versionNumber: number | null; fileName: string; isLocked: boolean };
@@ -83,17 +85,16 @@ const ContractEditor = () => {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], padding: theme.spacing['3'], flexWrap: 'wrap', borderBottom: `1px solid ${theme.border.color.light}` }}>
         <Text weight="medium">Browser editor</Text>
-        <select
-          aria-label="Version to open"
-          value={selectedId ?? ''}
-          onChange={(event) => { setSelectedId(event.target.value); setSession(null); }}
+        <SelectField
+          ariaLabel="Version to open"
+          size="sm"
+          width={320}
+          value={selectedId}
+          onValueChange={(v) => { setSelectedId(v); setSession(null); }}
+          items={(versions ?? []).map((version) => ({ value: version.id, label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}` }))}
+          placeholder={versions && versions.length === 0 ? 'No versions yet' : 'Choose a version'}
           disabled={!versions || versions.length === 0}
-          style={{ font: 'inherit', padding: '4px 8px', borderRadius: 4, border: `1px solid ${theme.border.color.medium}`, background: theme.background.primary, color: theme.font.color.primary, maxWidth: 360 }}
-        >
-          {(versions ?? []).map((version) => (
-            <option key={version.id} value={version.id}>{version.name}{version.isLocked ? ' (signed, read-only)' : ''}</option>
-          ))}
-        </select>
+        />
         {selected?.isLocked && <Tag color="green">Read-only</Tag>}
         <div style={{ flex: 1 }} />
         <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>Refresh versions</Button>

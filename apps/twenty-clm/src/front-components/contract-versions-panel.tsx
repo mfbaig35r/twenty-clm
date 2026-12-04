@@ -10,6 +10,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
+import { SelectField } from 'src/front-components/ui/select-field';
+
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { formatBytes } from 'src/front-components/utils/format-bytes.util';
 import { uploadVersion } from 'src/front-components/utils/upload-version.util';
@@ -179,17 +181,6 @@ const ContractVersionsPanel = () => {
         <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>
           Refresh
         </Button>
-        {templates.length > 0 && (
-          <>
-            <select aria-label="Template" value={templateId} onChange={(event) => setTemplateId(event.target.value)} style={{ font: 'inherit', padding: '4px 8px', borderRadius: 4, border: `1px solid ${theme.border.color.medium}`, background: theme.background.primary, color: theme.font.color.primary, maxWidth: 220 }}>
-              <option value="">Template: match contract type</option>
-              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.contractType ? ` (${t.contractType})` : ''}</option>)}
-            </select>
-            <Button size="sm" variant="outline" startIcon={<IconWand size={14} />} loading={busy === 'generate'} disabled={busy !== null} onClick={() => void generateDraft()}>
-              Generate draft
-            </Button>
-          </>
-        )}
         <Button size="sm" variant="outline" startIcon={<IconUpload size={14} />} onClick={() => pickFile('COUNTERPARTY')} disabled={busy !== null}>
           Upload counterparty paper
         </Button>
@@ -205,6 +196,23 @@ const ContractVersionsPanel = () => {
           onChange={(event) => void onFileChosen(event)}
         />
       </div>
+
+      {templates.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+          <Text size="xs" color="light">Generate a draft from a template</Text>
+          <SelectField
+            ariaLabel="Template"
+            size="sm"
+            width={260}
+            value={templateId || '__auto__'}
+            onValueChange={(v) => setTemplateId(!v || v === '__auto__' ? '' : v)}
+            items={[{ value: '__auto__', label: 'Match the contract type' }, ...templates.map((t) => ({ value: t.id, label: t.contractType ? `${t.name} (${t.contractType})` : t.name }))]}
+          />
+          <Button size="sm" variant="outline" startIcon={<IconWand size={14} />} loading={busy === 'generate'} disabled={busy !== null} onClick={() => void generateDraft()}>
+            Generate draft
+          </Button>
+        </div>
+      )}
 
       {error && <Callout status="error" title="Could not load versions" description={error} fullWidth />}
 
