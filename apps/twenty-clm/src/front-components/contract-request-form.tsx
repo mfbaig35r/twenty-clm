@@ -8,6 +8,7 @@ import { Button, Input, Textarea } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
+import { DateField } from 'src/front-components/ui/date-field';
 import { FormField } from 'src/front-components/ui/form-field';
 import { SelectField } from 'src/front-components/ui/select-field';
 
@@ -111,10 +112,10 @@ const ContractRequestForm = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: theme.spacing['3'] }}>
         <FormField label="Needed from">
-          <Input type="date" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
+          <DateField ariaLabel="Needed from" value={effectiveDate || null} onValueChange={(d) => setEffectiveDate(d ?? '')} />
         </FormField>
         <FormField label="Until">
-          <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          <DateField ariaLabel="Until" value={endDate || null} onValueChange={(d) => setEndDate(d ?? '')} minDate={effectiveDate || null} />
         </FormField>
       </div>
 
