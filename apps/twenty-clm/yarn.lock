@@ -1060,6 +1060,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@xmldom/xmldom@npm:^0.9.12":
+  version: 0.9.12
+  resolution: "@xmldom/xmldom@npm:0.9.12"
+  checksum: 10c0/0a9ef38e203213717dde8d16c62743c26c37eb4195aeb4f286550a0aec2145c063a6c3633f253c29f75202f922d7c961d1acaad4dd93e5db1ef05c813354d178
+  languageName: node
+  linkType: hard
+
 "abbrev@npm:^5.0.0":
   version: 5.0.0
   resolution: "abbrev@npm:5.0.0"
@@ -1146,6 +1153,15 @@ __metadata:
   version: 2.1.2
   resolution: "detect-libc@npm:2.1.2"
   checksum: 10c0/acc675c29a5649fa1fb6e255f993b8ee829e510b6b56b0910666949c80c364738833417d0edb5f90e4e46be17228b0f2b66a010513984e18b15deeeac49369c4
+  languageName: node
+  linkType: hard
+
+"docxtemplater@npm:^3.71.1":
+  version: 3.71.1
+  resolution: "docxtemplater@npm:3.71.1"
+  dependencies:
+    "@xmldom/xmldom": "npm:^0.9.12"
+  checksum: 10c0/3da6075cadbe00abe20c45685732268eee0afcc59de88d94a982aea394c9620db49765404dacc4f9d4b68379340d32dd5bc3a1bdc80eb128ccc9e7686ed631ee
   languageName: node
   linkType: hard
 
@@ -1590,6 +1606,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pako@npm:^2.1.0":
+  version: 2.2.0
+  resolution: "pako@npm:2.2.0"
+  checksum: 10c0/e5d31de1940fdd13cc4014296b0026112483d0834bce4856ca29c8af8438d030c6416986a0f6df7d5372cae18d6dd6c57f48b24a49d6c207c0a4cc66af15c07d
+  languageName: node
+  linkType: hard
+
 "pathe@npm:^2.0.3":
   version: 2.0.3
   resolution: "pathe@npm:2.0.3"
@@ -1608,6 +1631,15 @@ __metadata:
   version: 4.0.7
   resolution: "picomatch@npm:4.0.7"
   checksum: 10c0/beb6ae02c43ae44e84883b90830196d9046b1726ead292adcf7f57945e0bb0d992d68563d87e03b484b6f3c9a5c6defda7523477f047d7f0e663f126cc01787f
+  languageName: node
+  linkType: hard
+
+"pizzip@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "pizzip@npm:3.3.0"
+  dependencies:
+    pako: "npm:^2.1.0"
+  checksum: 10c0/6295b8a0ada2bb392f8dda6a17917d433e76286e250fcd8762ce506cc64cfa48fa69e36bf930e59b8fb0c0adfccb3c774cdf672df250acb98125fd9011b1c662
   languageName: node
   linkType: hard
 
@@ -1892,8 +1924,10 @@ __metadata:
     "@types/react": "npm:^19.0.0"
     "@typescript/native-preview": "npm:^7.0.0-dev.20260116.1"
     adm-zip: "npm:^0.6.1"
+    docxtemplater: "npm:^3.71.1"
     jose: "npm:^6.2.19"
     oxlint: "npm:^0.16.0"
+    pizzip: "npm:^3.3.0"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
     twenty-client-sdk: "npm:2.66.0"

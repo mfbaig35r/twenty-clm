@@ -1,0 +1,38 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { createS3Client } from 'src/s3-client/create-s3-client';
+import { extractPlaceholders } from 'src/utils/extract-placeholders.util';
+import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { templateId?: string; storageKey?: string; fileName?: string };
+
+/** After the browser uploaded a template file: read it back, list its {placeholders}, and point the Template record at it. */
+const handler = async (event: RoutePayload) => {
+  const { templateId, storageKey, fileName } = routeBody<Input>(event);
+  if (!templateId || !storageKey || !fileName) {
+    return new Response(JSON.stringify({ error: 'templateId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+  }
+  const config = readStorageConfig();
+  const object = await createS3Client(config, 'internal').send(new GetObjectCommand({ Bucket: config.bucketVersions, Key: storageKey }));
+  const bytes = Buffer.from(await object.Body!.transformToByteArray());
+  const placeholders = extractPlaceholders(bytes);
+
+  await new CoreApiClient({ runAs: 'application' }).mutation({
+    updateTemplate: { __args: { id: templateId, data: { storageKey, variables: { fileName, placeholders, sizeBytes: bytes.length } } }, id: true },
+  });
+
+  return { templateId, storageKey, fileName, placeholders, sizeBytes: bytes.length };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '9ca800f2-4fc6-402e-a2ca-9436efbd0f11',
+  name: 'template-attach',
+  description: 'Attach an uploaded .docx to a Template and record the placeholders it uses',
+  timeoutSeconds: 60,
+  handler,
+  httpRouteTriggerSettings: { path: '/templates/attach', httpMethod: 'POST', isAuthRequired: true },
+});

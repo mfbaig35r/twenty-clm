@@ -1,4 +1,11 @@
-import { definePageLayout, PageLayoutTabLayoutMode, PageLayoutType } from 'twenty-sdk/define';
+import {
+  definePageLayout,
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
+  PageLayoutWidgetVerticalListHeightBehavior,
+} from 'twenty-sdk/define';
+
+const TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER = '93f55ad8-ff09-46fd-9f82-eb6e50fda149';
 
 export default definePageLayout({
   universalIdentifier: '8879f447-58ce-4521-9c0d-fdbb745b4808',
@@ -21,6 +28,22 @@ export default definePageLayout({
             configurationType: 'FIELDS',
             viewUniversalIdentifier: 'fbf2aa88-2583-4b62-a5b9-91bd1b741688',
           },
+        },
+      ],
+    },
+    {
+      universalIdentifier: '62f25958-3a8f-4abc-a73d-816a04afd268',
+      title: 'File',
+      position: 15,
+      icon: 'IconFileText',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: '556d5e4d-3279-441a-ae4b-b362b56fa125',
+          title: 'Template file',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER },
         },
       ],
     },

@@ -4,7 +4,7 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconDownload, IconLock, IconRefresh, IconShield, IconUpload } from 'twenty-ui/icon';
+import { IconDownload, IconLock, IconRefresh, IconShield, IconUpload, IconWand } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -66,6 +66,8 @@ const ContractVersionsPanel = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const [uploadSource, setUploadSource] = useState<'INTERNAL' | 'COUNTERPARTY'>('INTERNAL');
   const [downloadLinks, setDownloadLinks] = useState<Record<string, string>>({});
+  const [templates, setTemplates] = useState<{ id: string; name: string; contractType: string | null }[]>([]);
+  const [templateId, setTemplateId] = useState<string>('');
 
   const refresh = useCallback(async () => {
     if (!contractId) return;
@@ -80,6 +82,32 @@ const ContractVersionsPanel = () => {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const { templates: result } = await new CoreApiClient().query({
+          templates: { __args: { filter: { isActive: { eq: true } }, first: 50 }, edges: { node: { id: true, name: true, contractType: true, storageKey: true } } },
+        });
+        const ready = (result?.edges ?? []).map((e) => e.node).filter((t) => t.storageKey);
+        setTemplates(ready.map((t) => ({ id: t.id, name: t.name ?? 'Template', contractType: t.contractType ?? null })));
+      } catch { /* templates are optional */ }
+    })();
+  }, []);
+
+  const generateDraft = async () => {
+    if (!contractId) return;
+    setBusy('generate');
+    try {
+      const created = await new RestApiClient().post<{ name: string; templateName: string }>('/s/drafts/generate', { contractId, ...(templateId ? { templateId } : {}) });
+      await enqueueSnackbar({ message: `${created.name} generated from "${created.templateName}"`, variant: 'success' });
+      await refresh();
+    } catch (generateError) {
+      await enqueueSnackbar({ message: 'Could not generate a draft', detailedMessage: (generateError as Error).message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const pickFile = (source: 'INTERNAL' | 'COUNTERPARTY') => {
     setUploadSource(source);
@@ -151,6 +179,17 @@ const ContractVersionsPanel = () => {
         <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>
           Refresh
         </Button>
+        {templates.length > 0 && (
+          <>
+            <select aria-label="Template" value={templateId} onChange={(event) => setTemplateId(event.target.value)} style={{ font: 'inherit', padding: '4px 8px', borderRadius: 4, border: `1px solid ${theme.border.color.medium}`, background: theme.background.primary, color: theme.font.color.primary, maxWidth: 220 }}>
+              <option value="">Template: match contract type</option>
+              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.contractType ? ` (${t.contractType})` : ''}</option>)}
+            </select>
+            <Button size="sm" variant="outline" startIcon={<IconWand size={14} />} loading={busy === 'generate'} disabled={busy !== null} onClick={() => void generateDraft()}>
+              Generate draft
+            </Button>
+          </>
+        )}
         <Button size="sm" variant="outline" startIcon={<IconUpload size={14} />} onClick={() => pickFile('COUNTERPARTY')} disabled={busy !== null}>
           Upload counterparty paper
         </Button>
