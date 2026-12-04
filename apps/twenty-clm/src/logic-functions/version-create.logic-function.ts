@@ -1,14 +1,10 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
-import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { type Readable } from 'node:stream';
-import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
-import { hashStream } from 'src/utils/hash-stream.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { routeBody } from 'src/utils/route-body.util';
-import { versionLabel } from 'src/utils/version-label.util';
+import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 
 type Input = {
   contractId?: string;
@@ -20,65 +16,25 @@ type Input = {
   note?: string;
 };
 
-const bad = (message: string, status = 400) =>
-  new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
-
-/**
- * Turn an uploaded object into a Document Version record: hash the stored bytes, size them,
- * take the next version number for the contract, and write the record as the app.
- * Document Version is app-write-only (disabledObjectPermissionActions), so this is the only door.
- */
+/** Turn an object the browser just uploaded into the next Document Version of its contract. */
 const handler = async (event: RoutePayload) => {
   const input = routeBody<Input>(event);
 
   if (!input.contractId || !input.storageKey || !input.fileName) {
-    return bad('contractId, storageKey and fileName are required');
+    return new Response(JSON.stringify({ error: 'contractId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
   }
 
   const config = readStorageConfig();
-  const s3 = createS3Client(config, 'internal');
-  const object = await s3.send(new GetObjectCommand({ Bucket: config.bucketVersions, Key: input.storageKey }));
 
-  if (!object.Body) {
-    return bad('Uploaded object not found in the versions bucket', 404);
-  }
-
-  const { sha256, sizeBytes } = await hashStream(object.Body as Readable);
-  const client = new CoreApiClient({ runAs: 'application' });
-  const existing = await client.query({
-    documentVersions: {
-      __args: { filter: { contractId: { eq: input.contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 1 },
-      edges: { node: { versionNumber: true } },
-    },
+  return storeDocumentVersion(createS3Client(config, 'internal'), config, {
+    contractId: input.contractId,
+    storageKey: input.storageKey,
+    fileName: input.fileName,
+    contentType: input.contentType ?? 'application/octet-stream',
+    source: input.source ?? 'INTERNAL',
+    authoringSurface: input.authoringSurface ?? 'UPLOAD',
+    note: input.note ?? '',
   });
-  const versionNumber = (existing.documentVersions?.edges?.[0]?.node?.versionNumber ?? 0) + 1;
-
-  const created = await client.mutation({
-    createDocumentVersion: {
-      __args: {
-        data: {
-          name: versionLabel(versionNumber, input.fileName),
-          versionNumber,
-          fileName: input.fileName,
-          fileType: input.contentType ?? object.ContentType ?? 'application/octet-stream',
-          sizeBytes,
-          storageKey: input.storageKey,
-          sha256,
-          source: input.source ?? 'INTERNAL',
-          authoringSurface: input.authoringSurface ?? 'UPLOAD',
-          note: input.note ?? '',
-          contractId: input.contractId,
-        },
-      },
-      id: true,
-      name: true,
-      versionNumber: true,
-      sha256: true,
-      sizeBytes: true,
-    },
-  });
-
-  return created.createDocumentVersion;
 };
 
 export default defineLogicFunction({

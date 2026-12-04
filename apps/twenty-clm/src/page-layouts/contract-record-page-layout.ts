@@ -8,6 +8,7 @@ import {
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
+const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
@@ -48,6 +49,25 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier: CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER,
+          },
+        },
+      ],
+    },
+    {
+      universalIdentifier: '3ddd8e34-fefa-4ad9-b57e-d89c12942dd2',
+      title: 'Editor',
+      position: 16,
+      icon: 'IconEdit',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: '4bcac828-e16c-48b2-a362-eb397ba23d47',
+          title: 'Editor',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier: CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

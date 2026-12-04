@@ -1,0 +1,23 @@
+// In Twenty: open the contract, click the Editor tab, press "Open in editor", wait, screenshot.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const [, , path, out = 'screenshots/editor-tab.png'] = process.argv;
+const BASE = process.env.TWENTY_URL ?? 'http://localhost:2020';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+const logs = [];
+page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text().slice(0, 200)); });
+page.on('pageerror', (e) => logs.push(`pageerror: ${e.message.slice(0, 200)}`));
+await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.getByText('Editor', { exact: true }).locator('visible=true').first().click();
+await page.waitForTimeout(3000);
+await page.getByRole('button', { name: 'Open in editor' }).click();
+await page.waitForTimeout(25000);
+await page.screenshot({ path: out });
+const frames = page.frames().map((f) => f.url().slice(0, 100));
+console.log(JSON.stringify({ url: page.url(), out, frames, logs: logs.slice(0, 10) }, null, 1));
+await browser.close();

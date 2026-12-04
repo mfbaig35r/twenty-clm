@@ -1,0 +1,26 @@
+# Local supporting services for Twenty CLM. Twenty itself runs via `twenty local start` (port 2020).
+# Start: docker compose -f infra/docker-compose.yml up -d ; then: node infra/minio-init.mjs
+services:
+  minio:
+    image: minio/minio
+    container_name: clm-minio
+    command: server /data --console-address ':9001'
+    ports: ['9000:9000', '9001:9001']
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_API_CORS_ALLOW_ORIGIN: '*'
+    volumes: ['./minio/data:/data']
+
+  onlyoffice:
+    image: onlyoffice/documentserver:latest   # 9.4+ Community: no connection cap
+    container_name: clm-onlyoffice
+    ports: ['8080:80']
+    environment:
+      JWT_ENABLED: 'true'
+      JWT_SECRET: clm-dev-onlyoffice-secret    # must equal the app's ONLYOFFICE_JWT_SECRET variable
+      JWT_IN_BODY: 'true'                      # callbacks carry the token in the body; the app verifies body.token
+      JWT_HEADER: X-OnlyOffice-Token           # NOT "Authorization": MinIO/S3 reject presigned GETs that carry a Bearer header
+    volumes:
+      - './onlyoffice/data:/var/www/onlyoffice/Data'
+      - '../services/editor-shell/shell.html:/var/www/onlyoffice/documentserver/web-apps/apps/clm/shell.html:ro'

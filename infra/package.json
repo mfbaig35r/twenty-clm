@@ -12,6 +12,8 @@
   "type": "commonjs",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",
+    "adm-zip": "^0.6.1",
+    "jose": "^6.2.19",
     "playwright": "^1.65.2"
   }
 }

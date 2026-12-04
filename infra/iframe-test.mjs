@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+await page.goto('http://localhost:2020/object/contract/3247fa3e-5ee8-4ce6-956d-5202bc687eb5', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.getByText('Iframe test', { exact: true }).locator('visible=true').first().click();
+await page.waitForTimeout(3000);
+console.log(JSON.stringify(await page.locator('iframe').evaluateAll((els) => els.map((e) => ({ src: (e.getAttribute('src') || e.getAttribute('srcdoc') || '').slice(0, 160), sandbox: e.getAttribute('sandbox'), allow: e.getAttribute('allow') }))), null, 1));
+await page.screenshot({ path: 'screenshots/09-iframe-widget.png' });
+await browser.close();

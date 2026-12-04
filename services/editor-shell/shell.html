@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contract editor</title>
+<style>html,body{margin:0;height:100%;background:#f7f7f7;font:14px -apple-system,system-ui,sans-serif;color:#555}#placeholder{height:100%}#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}</style>
+</head>
+<body>
+<div id="status">Loading editor…</div>
+<div id="placeholder"></div>
+<script src="/web-apps/apps/api/documents/api.js"></script>
+<script>
+// Twenty CLM editor shell, served from the OnlyOffice origin. The signed editor config arrives in the URL fragment,
+// which browsers never send to any server. Produced by the app's editor-session route.
+(function () {
+  var status = document.getElementById('status');
+  var config;
+  try { config = JSON.parse(decodeURIComponent(atob(location.hash.slice(1)))); } catch (e) { status.textContent = 'No editor configuration in the link.'; return; }
+  config.events = {
+    onAppReady: function () { status.style.display = 'none'; document.title = (config.document && config.document.title) || document.title; },
+    onError: function (e) { status.textContent = 'Editor error: ' + JSON.stringify(e && e.data); status.style.display = 'flex'; },
+  };
+  if (!window.DocsAPI) { status.textContent = 'OnlyOffice DocsAPI did not load.'; return; }
+  window.editor = new DocsAPI.DocEditor('placeholder', config);
+})();
+</script>
+</body>
+</html>
