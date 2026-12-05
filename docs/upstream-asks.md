@@ -1,0 +1,86 @@
+# Upstream asks for Twenty
+
+Four changes to the apps platform that would remove the workarounds in this repository. Each is written as an
+issue, ready to open on the Twenty repository or to send to the team directly. Observed on `twenty-sdk` 2.66.0
+and the matching `twenty-app-dev` image, December 2026.
+
+---
+
+## 1. Let an app embed an external editor on a record page
+
+**Problem.** A front component's iframes and popups run with a `null` origin (`sandbox` without
+`allow-same-origin` and without `allow-popups-to-escape-sandbox`), and pages served from the app's `/s/`
+routes carry a sandboxing CSP. The `IFRAME` page-layout widget is not sandboxed but takes a static URL with no
+record context. So an app cannot show a document editor (OnlyOffice, Collabora, a PDF viewer) inside the
+record page for the record being viewed.
+
+**What we do today.** The Editor tab hands out a link; the editor opens in its own tab with its signed
+configuration in the URL fragment.
+
+**Ask.** Either of:
+
+- Templated URLs for the `IFRAME` widget, with the record id and selected field values available as
+  placeholders (`{{record.id}}`), so the widget can point at `https://docs.example.com/open?record={{record.id}}`.
+- `allow-popups-to-escape-sandbox` on front-component iframes, so a component can open an external page in a
+  normal top-level browsing context.
+
+The first is the better fit for a record page; the second is the smaller change.
+
+---
+
+## 2. Position front-component popups against the right box, and let them leave the widget
+
+**Problem.** The renderer wraps each widget in an element with `contain: layout`, which becomes the containing
+block for absolutely positioned descendants, while floating-ui inside the worker measures against the host's
+outer container. Every `twenty-ui` `Select` and `Dropdown` opened from a front component lands one
+widget-offset away from its trigger, off-screen in the record side panel. The wrapper also clips overflow, so
+a popup taller than the widget (a calendar) is cut off.
+
+**What we do today.** Each popup is portalled into a `position: relative` host beside its own trigger, and the
+date picker opens inline and grows the widget.
+
+**Ask.** A host-level portal target for front-component popups (the renderer owns the host document, so it can
+offer a positioned layer above all widgets), or at least a documented, stable containing block that
+floating-ui can measure. Reproduction: any `twenty-ui` `Select` in a `FRONT_COMPONENT` widget, opened from the
+record side panel.
+
+---
+
+## 3. Carry an API key's role into logic functions
+
+**Problem.** When an HTTP route is called with an API key, the run has no `userWorkspaceId` or
+`workspaceMemberId`, and the default `CoreApiClient` acts with the application's role rather than the key's.
+The docs say a person's call is "their role intersected with your application's"; a key's call is the
+application's role alone. Headers are not forwarded to the function, and Twenty strips its own tokens, so the
+function cannot re-check the key either. An app therefore cannot authorize API-key callers against workspace
+roles inside its routes.
+
+**What we do today.** Mutating routes refuse API keys unless the workspace sets a variable, and members are
+checked with an empty update in their own context.
+
+**Ask.** Treat an API key like a person for the default client: its role intersected with the app's. And expose
+the key's identity in the run context (`apiKeyId`, `roleId`) so audit events can name it.
+
+---
+
+## 4. Let navigation items point at dashboard layouts
+
+**Problem.** `definePageLayout` accepts `type: 'DASHBOARD'` and the chart widgets work beautifully over custom
+objects, but a `PAGE_LAYOUT` navigation menu item is rejected with "must reference a STANDALONE_PAGE page
+layout", and there is no way for an app to create the dashboard record that would list it under Dashboards.
+
+**What we do today.** A `STANDALONE_PAGE` with a `GRID` tab, which renders the same charts.
+
+**Ask.** Allow `PAGE_LAYOUT` navigation items to reference a `DASHBOARD` layout, or let an app ship a dashboard
+record bound to its layout so it appears in the Dashboards list.
+
+---
+
+## Smaller notes
+
+- Validation rules are "only enforced in workspaces where the feature is available", with no visible flag.
+  Which editions enforce them, and can a workspace see whether they are on?
+- Field names `field` and `events` are reserved on custom objects; the error says so at apply time, but a list
+  in the docs would save a round trip.
+- Marketplace apps cannot ship member-assignable roles, so every install needs a script. A role that the app
+  declares and the workspace admin can choose to make assignable would close that gap.
