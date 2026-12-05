@@ -26,7 +26,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { contract } = await client.query({
     contract: { __args: { filter: { id: { eq: input.contractId } } }, id: true, name: true, status: true, effectiveDate: true, endDate: true, noticePeriodDays: true },
-  });
+  }).catch(() => ({ contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
     await assertCallerCanUpdate(event, 'contract', contract.id);

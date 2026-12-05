@@ -29,7 +29,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       documentVersions: { __args: { orderBy: [{ versionNumber: 'DescNullsLast' }], first: 1 }, edges: { node: { id: true } } },
       approvals: { __args: { first: 100 }, edges: { node: { step: true } } },
     },
-  });
+  }).catch(() => ({ contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
     await assertCallerCanUpdate(event, 'contract', contract.id);

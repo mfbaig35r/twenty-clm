@@ -21,7 +21,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED')) return bad('approvalId and decision (APPROVED or REJECTED) are required');
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } });
+  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } }).catch(() => ({ approval: null }));
   if (!approval?.contractId) return bad('Approval not found', 404);
   try {
     await assertCallerCanUpdate(event, 'approval', approval.id);

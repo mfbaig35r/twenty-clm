@@ -24,7 +24,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 
   const { documentVersion } = await new CoreApiClient().query({
     documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, sha256: true, sizeBytes: true, isLocked: true, contractId: true, fileName: true },
-  });
+  }).catch(() => ({ documentVersion: null }));
 
   if (!documentVersion?.storageKey) {
     return new Response(JSON.stringify({ error: 'Document version not found' }), { status: 404, headers: { 'content-type': 'application/json' } });

@@ -1,10 +1,90 @@
 # Twenty CLM
 
-Contract lifecycle management built as an extension of [Twenty](https://twenty.com), the open-source CRM. MIT licensed.
+Contract lifecycle management built as an app for [Twenty](https://twenty.com), the open-source CRM.
+Request, triage, draft from a template, redline in Word or in the browser, approve, sign, renew, with an
+append-only audit log and immutable, hashed document versions. MIT licensed, every part of it.
 
-- `apps/twenty-clm` — the Twenty app: objects, roles, logic functions, page layouts, front components.
-- `services/` — anything the Twenty function runtime cannot host (search index, document log, exporter).
-- `infra/` — local compose files for MinIO and OnlyOffice; deployment notes.
-- `docs/` — requirements (v1, v2), build plan, spike reports, overnight reports.
+Status: pre-release. The core journeys run end to end on a local stack. Signature and AI extraction are
+built up to the point where an account or a key is needed. See `docs/build-plan.md` for the phases and
+`docs/overnight-report-2026-12-04.md` for what has been verified and how.
 
-Start with `docs/requirements-v2.md`, then `docs/build-plan.md`.
+## What is in the repo
+
+| Path | What |
+| --- | --- |
+| `apps/twenty-clm` | The Twenty app: nine objects, roles, logic functions (routes, cron, record triggers), page layouts, front components, workflows |
+| `apps/word-addin` | Office.js task pane: pull a version into Word, push it back, compare with an earlier one |
+| `services/editor-shell` | One static page that mounts OnlyOffice from a signed config, served from the document server |
+| `infra` | Local compose for MinIO and OnlyOffice, the dev API key, seed data, workspace roles, the security matrix, the fidelity harness, Playwright helpers |
+| `docs` | Requirements (v1, v2), build plan, roles, security matrix, fidelity harness, reports |
+
+## How it fits together
+
+Twenty holds the data model and the UI. Contracts, document versions, templates, clauses, obligations,
+approvals, signature requests, matters, routing rules and document events are Twenty objects, so every
+Twenty view, filter, workflow and permission applies to them. The app adds:
+
+- **Logic functions** behind `/s/` routes for everything that touches files or needs to run as the app:
+  presigned uploads and downloads, version creation with SHA-256 and text extraction, template filling,
+  the browser editor session and save callback, approvals, renewal decisions, the counterparty export,
+  the daily renewal sweep and the daily audit-log export.
+- **Front components** on the contract page: Versions, Editor, Approvals, Obligations, History, plus an
+  overview page and a request form.
+- **Storage** in any S3-compatible bucket: a versioned bucket for every file, an object-locked bucket for
+  signed copies and the audit-log exports. Nothing is ever overwritten; each save is a new version.
+- **An audit log** (`documentEvent`) that only the app can write, hash-chained in sequence, exported daily
+  as a signed file to the object-locked bucket.
+
+Authorization stays with Twenty's workspace roles. Before a route changes anything it asks Twenty whether
+the calling member may update the target record; see `docs/security-matrix.md`.
+
+## Run it locally
+
+Prerequisites: Node 24, Docker, the Twenty CLI (`npm i -g twenty-sdk`), Python 3 for two helper scripts.
+
+```sh
+# 1. Twenty itself (seeded dev workspace on :2020) and the supporting services
+twenty local start
+docker compose -f infra/docker-compose.yml up -d
+node infra/minio-init.mjs                      # buckets, versioning, object lock
+
+# 2. A dev API key for the seeded workspace, then install the app
+python3 infra/local-api-key.py > .twenty-local-api-key
+cd apps/twenty-clm && yarn && twenty app apply && cd ../..
+
+# 3. Variables the app needs (Settings > Apps > Twenty CLM > Variables, or the metadata API):
+#    S3_* for MinIO (minioadmin / minioadmin, endpoint http://host.docker.internal:9000 inside, http://localhost:9000 outside),
+#    ONLYOFFICE_JWT_SECRET = clm-dev-onlyoffice-secret, ROUTES_ACCEPT_API_KEYS = true (dev only)
+
+# 4. Roles, demo data
+node infra/setup-workspace-roles.mjs
+node infra/seed-demo.mjs
+```
+
+Open http://localhost:2020, sign in as the seeded user (`tim@apple.dev`), and look under Contracts.
+
+## Tests and checks
+
+```sh
+cd apps/twenty-clm
+yarn typecheck && yarn lint && yarn test:unit        # pure logic, fast
+twenty local start --test                            # a second Twenty on :2021 for integration tests
+TWENTY_API_URL=http://localhost:2021 TWENTY_API_KEY=$(cat ../../.twenty-test-api-key) yarn test
+cd ../..
+node infra/security-matrix.mjs                       # roles, routes, presigned URLs, object lock
+node --experimental-strip-types infra/fidelity-harness.mjs --browser   # redline fidelity across the three paths
+```
+
+## Known limits, honestly
+
+- Twenty sandboxes front-component iframes to a null origin, so the browser editor opens in its own tab
+  rather than inside the record page. Two small upstream changes would fix it; they are written up in
+  the overnight report.
+- A run triggered by an API key carries the app's role, not the key's, so routes refuse API keys unless
+  the workspace opts in. Members are checked properly.
+- Validation rules are not enforced on the dev image; the request form enforces the same rules client side.
+- Signature (Docusign) and AI extraction wait on an account and a key respectively.
+
+## Licence
+
+MIT. Twenty itself is AGPL and runs as a separate service; this repository contains no Twenty core code.

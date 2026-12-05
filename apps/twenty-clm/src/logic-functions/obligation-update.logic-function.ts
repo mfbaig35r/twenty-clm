@@ -17,7 +17,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!obligationId || !status) return bad('obligationId and status are required');
   const client = new CoreApiClient({ runAs: 'application' });
   const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
-  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true } });
+  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true } }).catch(() => ({ obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
   try {
     await assertCallerCanUpdate(event, 'obligation', obligation.id);

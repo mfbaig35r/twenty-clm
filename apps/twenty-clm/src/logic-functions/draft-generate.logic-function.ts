@@ -37,7 +37,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       value: { amountMicros: true, currencyCode: true }, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, summary: true,
       counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } }, owner: { name: { firstName: true, lastName: true } },
     },
-  });
+  }).catch(() => ({ contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
     await assertCallerCanUpdate(event, 'contract', contract.id);

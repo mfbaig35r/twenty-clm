@@ -28,7 +28,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { contract } = await client.query({
     contract: { __args: { filter: { id: { eq: contractId } } }, id: true, name: true, contractType: true, ownerId: true, value: { amountMicros: true } },
-  });
+  }).catch(() => ({ contract: null }));
   if (!contract) return json({ error: 'Contract not found' }, 404);
   if (!asEvent.recordId) {
     try {
