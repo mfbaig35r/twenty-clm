@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+await page.goto('http://localhost:2020/object/contract/e04c0a90-dc74-4a40-a3a9-1e84739c3c90', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(2000);
+await page.getByText('Versions', { exact: true }).locator('visible=true').last().click();
+await page.waitForTimeout(2500);
+const trigger = page.getByRole('combobox', { name: /template/i }).locator('visible=true').first();
+const tb = await trigger.boundingBox(); await trigger.click(); await page.waitForTimeout(800);
+const info = await page.evaluate(() => { const el = document.querySelector('[role="listbox"]'); if (!el) return null; const r = el.getBoundingClientRect(); const pos = el.parentElement; const chain = []; let n = el; while (n && n !== document.body) { const b = n.getBoundingClientRect(); chain.push(`${n.tagName.toLowerCase()} pos=${getComputedStyle(n).position} x=${Math.round(b.x)} w=${Math.round(b.width)}`); n = n.parentElement; } return { popup: { x: r.x, y: r.y, w: r.width }, transform: getComputedStyle(pos).transform, chain: chain.slice(0, 8) }; });
+console.log('full', JSON.stringify({ trigger: tb, ...info }));
+await page.screenshot({ path: 'screenshots/40-select-full.png' });
+await browser.close();

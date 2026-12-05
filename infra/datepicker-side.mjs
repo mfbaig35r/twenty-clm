@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const browser = await chromium.launch(); const context = await browser.newContext({ bypassCSP: true, viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage();
+await page.goto('http://localhost:2020/objects/contracts', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.getByText('SaaS subscription · Greenhouse Software', { exact: true }).first().click();
+await page.waitForTimeout(2500);
+await page.getByText(/More/).locator('visible=true').last().click(); await page.waitForTimeout(600);
+await page.getByText('Obligations', { exact: true }).locator('visible=true').last().click(); await page.waitForTimeout(2500);
+const t = page.getByRole('button', { name: /new end date/i }).locator('visible=true').first();
+const tb = await t.boundingBox(); await t.click(); await page.waitForTimeout(1000);
+const info = await page.evaluate(() => { const el = document.querySelector('[role="group"][aria-label="New end date"]'); if (!el) return null; const r = el.getBoundingClientRect(); const pos = el.parentElement; return { x: r.x, y: r.y, w: r.width, h: r.height, attrs: [...el.attributes].map(a => a.name + '=' + a.value.slice(0, 60)), posStyle: pos.getAttribute('style'), popupMaxH: getComputedStyle(el).maxHeight, overflowChain: (() => { const o = []; let n = el; while (n && n !== document.body) { const cs = getComputedStyle(n); if (cs.overflow !== 'visible' || cs.contain !== 'none') o.push(n.tagName.toLowerCase() + ' ov=' + cs.overflow + ' contain=' + cs.contain + ' h=' + Math.round(n.getBoundingClientRect().height)); n = n.parentElement; } return o; })() }; });
+console.log('datepicker side', JSON.stringify({ trigger: tb, popup: info }));
+await page.screenshot({ path: 'screenshots/40-datepicker-side.png' });
+await browser.close();

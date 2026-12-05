@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useLocale } from 'twenty-sdk/front-component';
 import { DatePicker } from 'twenty-ui/components/input';
-import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCalendar, IconX } from 'twenty-ui/icon';
+import { IconCalendar, IconChevronDown, IconChevronUp, IconX } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -24,24 +23,47 @@ const formatDate = (iso: string, locale: string): string =>
 /**
  * Twenty's calendar behind a button that sits at the same height as the other controls.
  * Values are YYYY-MM-DD, what the API stores; the label follows the workspace locale.
+ *
+ * The calendar opens inline, below the button, rather than in a popup: the widget renderer
+ * clips everything to the widget box, and a floating calendar is taller than most widgets.
+ * Inline, the widget grows to fit it.
  */
 export const DateField = ({ value, onValueChange, ariaLabel, placeholder = 'Pick a date', size = 'md', minDate }: DateFieldProps) => {
   const theme = useTheme();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [viewedMonth, setViewedMonth] = useState((value ?? today()).slice(0, 7));
+  const Chevron = open ? IconChevronUp : IconChevronDown;
 
   return (
-    <Dropdown.Root type="panel" open={open} onOpenChange={setOpen}>
-      <Dropdown.Trigger
-        render={
-          <Button variant="outline" size={size} fullWidth startIcon={<IconCalendar size={14} />} aria-label={ariaLabel} style={{ justifyContent: 'flex-start' }}>
-            <span style={{ color: value ? undefined : theme.font.color.light }}>{value ? formatDate(value, locale) : placeholder}</span>
-          </Button>
-        }
-      />
-      <Dropdown.Content aria-label={ariaLabel} width={300} align="start">
-        <div style={{ padding: theme.spacing['2'] }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['2'], minWidth: 0 }}>
+      <Button
+        variant="outline"
+        size={size}
+        fullWidth
+        startIcon={<IconCalendar size={14} />}
+        endIcon={<Chevron size={14} />}
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        style={{ justifyContent: 'flex-start' }}
+      >
+        <span style={{ flex: 1, textAlign: 'left', color: value ? undefined : theme.font.color.light }}>{value ? formatDate(value, locale) : placeholder}</span>
+      </Button>
+      {open && (
+        <div
+          role="group"
+          aria-label={ariaLabel}
+          style={{
+            alignSelf: 'flex-start',
+            width: 300,
+            maxWidth: '100%',
+            padding: theme.spacing['2'],
+            border: `1px solid ${theme.border.color.medium}`,
+            borderRadius: theme.border.radius.md,
+            background: theme.background.primary,
+          }}
+        >
           <DatePicker
             aria-label={ariaLabel}
             value={value}
@@ -58,11 +80,32 @@ export const DateField = ({ value, onValueChange, ariaLabel, placeholder = 'Pick
             isDateUnavailable={minDate ? (date) => date < minDate : undefined}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: theme.spacing['2'], paddingTop: theme.spacing['2'] }}>
-            <Button size="sm" variant="ghost" onClick={() => { onValueChange(today()); setViewedMonth(today().slice(0, 7)); setOpen(false); }}>Today</Button>
-            <Button size="sm" variant="ghost" startIcon={<IconX size={12} />} disabled={!value} onClick={() => { onValueChange(null); setOpen(false); }}>Clear</Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                onValueChange(today());
+                setViewedMonth(today().slice(0, 7));
+                setOpen(false);
+              }}
+            >
+              Today
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              startIcon={<IconX size={12} />}
+              disabled={!value}
+              onClick={() => {
+                onValueChange(null);
+                setOpen(false);
+              }}
+            >
+              Clear
+            </Button>
           </div>
         </div>
-      </Dropdown.Content>
-    </Dropdown.Root>
+      )}
+    </div>
   );
 };

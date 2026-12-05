@@ -30,6 +30,11 @@ What ships instead: the Editor tab picks a version, mints a signed session, and 
 
 Two upstream asks for Félix's team would close it properly: templated IFRAME widget URLs, or `allow-popups-to-escape-sandbox` on front-component iframes.
 
+Two more came out of the side-panel pass on 4 December, both in the front-component renderer:
+
+- Popups position against the wrong box. The renderer wraps each widget in an element with `contain: layout`, which becomes the containing block for absolutely positioned popups, while floating-ui inside the worker measures against the host's outer container. Every twenty-ui Select and Dropdown opened one widget-offset away from its trigger, off-screen in the record side panel. Our workaround portals each popup into a `position: relative` host beside its trigger.
+- Popups cannot leave the widget. The widget wrapper clips its overflow, so a calendar taller than the widget is cut off. Our date field opens inline and grows the widget instead. A host-level portal for front-component popups would fix both.
+
 ## Defaults I chose for you
 
 - Field name `type` on Contract is reserved by Twenty; it is `contractType`.

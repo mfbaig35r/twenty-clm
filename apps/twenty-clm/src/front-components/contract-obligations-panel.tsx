@@ -11,7 +11,8 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { NARROW_PANEL_WIDTH, PanelHeader } from 'src/front-components/ui/panel-header';
+import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { DateField } from 'src/front-components/ui/date-field';
@@ -31,6 +32,7 @@ const daysFromToday = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`
 const ContractObligationsPanel = () => {
   const theme = useTheme();
   const contractId = useRecordId();
+  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
   const [rows, setRows] = useState<Obligation[] | null>(null);
   const [contract, setContract] = useState<ContractDates | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +96,7 @@ const ContractObligationsPanel = () => {
           </Card.Header>
           <Card.Content style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'] }}>
             <Text size="xs" color="light">{openRenewal.description}</Text>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 240px) 1fr', gap: theme.spacing['2'], alignItems: 'end' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(180px, 300px) 1fr', gap: theme.spacing['2'], alignItems: 'end' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <Text size="xs" weight="medium">New end date if renewing</Text>
                 <DateField ariaLabel="New end date" size="sm" value={newEndDate} onValueChange={setNewEndDate} minDate={contract?.endDate ?? null} placeholder="Roll forward one term" />

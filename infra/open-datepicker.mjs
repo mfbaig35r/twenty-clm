@@ -7,7 +7,9 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.slice(0, 160)));
 await page.goto('http://localhost:2020/', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
-await page.getByText('Request a contract', { exact: true }).locator('visible=true').first().click();
+const requestItem = page.getByText('Request a contract', { exact: true }).locator('visible=true');
+if (!(await requestItem.count())) { await page.getByText('Contracts', { exact: true }).locator('visible=true').first().click(); await page.waitForTimeout(600); }
+await requestItem.first().click();
 await page.waitForTimeout(4000);
 await page.screenshot({ path: 'screenshots/28-form-datefield.png' });
 await page.getByRole('button', { name: 'Needed from' }).click();
