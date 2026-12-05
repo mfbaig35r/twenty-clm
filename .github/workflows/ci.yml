@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  app:
+    name: Twenty app (typecheck, lint, unit tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/twenty-clm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn test:unit
+
+  integration:
+    # Installs the app on a throwaway Twenty (twenty local start --test) and drives the routes. Needs Docker, so
+    # it runs on demand rather than on every push.
+    name: Integration tests against a local Twenty
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/twenty-clm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: npm i -g twenty-sdk@2.66.0
+      - run: twenty local start --test
+      - name: Wait for the test instance
+        run: for i in $(seq 1 60); do curl -sf http://localhost:2021/healthz && break; sleep 5; done
+      - name: Mint a test API key
+        run: python3 ../../infra/local-api-key.py http://localhost:2021 > ../../.twenty-test-api-key
+      - run: TWENTY_API_URL=http://localhost:2021 TWENTY_API_KEY=$(cat ../../.twenty-test-api-key) yarn test

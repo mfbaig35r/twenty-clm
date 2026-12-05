@@ -1,0 +1,26 @@
+// Open the Setup tab, change the renewal lead time, save, read it back over the API, restore it.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import { execSync } from 'node:child_process';
+const STATE = new URL('./.pw-state.json', import.meta.url).pathname;
+const admin = execSync('python3 /Users/fbaig/Projects/twenty-clm/infra/local-api-key.py --access-token').toString().trim();
+const readVar = async (key) => { const r = await (await fetch('http://localhost:2020/metadata', { method: 'POST', headers: { authorization: `Bearer ${admin}`, 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ findOneApplication(universalIdentifier: "58489a33-178c-4ca0-b8dc-2b3634545414") { applicationVariables { key value } } }' }) })).json(); return r.data.findOneApplication.applicationVariables.find((v) => v.key === key)?.value; };
+const browser = await chromium.launch(); const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2, storageState: fs.existsSync(STATE) ? STATE : undefined });
+const page = await context.newPage(); const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 120)); });
+await page.goto('http://localhost:2020/settings/applications/eda1cc54-89b0-4490-a486-81ccdeba3213#setup', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => document.body.innerText.includes('Renewal alert lead time'), null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.screenshot({ path: 'screenshots/48-setup-tab.png' });
+const before = await readVar('ALERT_LEAD_DAYS');
+const input = page.locator('input[type="number"]').locator('visible=true').first();
+await input.scrollIntoViewIfNeeded();
+await input.fill('91');
+await page.getByRole('button', { name: 'Save' }).locator('visible=true').nth(2).click();
+await page.waitForTimeout(2500);
+const after = await readVar('ALERT_LEAD_DAYS');
+await page.screenshot({ path: 'screenshots/49-setup-saved.png' });
+await browser.close();
+console.log(JSON.stringify({ before, after, errors: errors.slice(0, 3) }));
+await fetch('http://localhost:2020/metadata', { method: 'POST', headers: { authorization: `Bearer ${admin}`, 'content-type': 'application/json' }, body: JSON.stringify({ query: 'mutation { updateOneApplicationVariable(applicationId: "eda1cc54-89b0-4490-a486-81ccdeba3213", key: "ALERT_LEAD_DAYS", value: "90") }' }) });
+console.log('restored', await readVar('ALERT_LEAD_DAYS'));

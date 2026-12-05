@@ -72,8 +72,9 @@ cd apps/twenty-clm && yarn
 twenty app publish --private --remote production
 ```
 
-Then, as a workspace admin in Twenty, install it from the share link the publish prints, and set the variables
-under Settings > Apps > Twenty CLM > Variables.
+Then, as a workspace admin in Twenty, install it from the share link the publish prints, and fill in the
+**Setup** tab under Settings > Apps > Twenty CLM. It groups every variable below with its explanation; secrets
+are write-only. The admin's own role needs the Workspace Apps settings permission.
 
 ## Variables
 

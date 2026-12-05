@@ -52,7 +52,7 @@ node infra/minio-init.mjs                      # buckets, versioning, object loc
 python3 infra/local-api-key.py > .twenty-local-api-key
 cd apps/twenty-clm && yarn && twenty app apply && cd ../..
 
-# 3. Variables the app needs (Settings > Apps > Twenty CLM > Variables, or the metadata API):
+# 3. Variables the app needs (Settings > Apps > Twenty CLM > Setup, or the metadata API):
 #    S3_* for MinIO (minioadmin / minioadmin, endpoint http://host.docker.internal:9000 inside, http://localhost:9000 outside),
 #    ONLYOFFICE_JWT_SECRET = clm-dev-onlyoffice-secret, ROUTES_ACCEPT_API_KEYS = true (dev only)
 
