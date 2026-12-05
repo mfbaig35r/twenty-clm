@@ -3,7 +3,9 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { RENEWAL_DECISIONS, applyRenewalDecision } from 'src/utils/apply-renewal-decision.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { contractId?: string; obligationId?: string; decision?: 'RENEW' | 'RENEGOTIATE' | 'TERMINATE'; newEndDate?: string | null; note?: string };
 const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
@@ -47,6 +49,14 @@ const handler = async (event: RoutePayload) => {
       __args: { id: contract.id, data: { status: effect.contractStatus, ...(effect.newEndDate ? { effectiveDate: contract.endDate ?? contract.effectiveDate ?? null, endDate: effect.newEndDate } : {}) } },
       id: true,
     },
+  });
+
+  await recordDocumentEvent({
+    eventType: 'RENEWAL_DECIDED',
+    name: `${input.decision === 'RENEW' ? 'Renewed' : input.decision === 'RENEGOTIATE' ? 'Renegotiation opened' : 'Terminated'} · ${contract.name ?? 'contract'}`,
+    actor: actorFromEvent(event),
+    contractId: contract.id,
+    detail: { decision: input.decision, previousEndDate: contract.endDate ?? null, newEndDate: effect.newEndDate, obligationsClosed: toClose.length, note: input.note ?? '' },
   });
 
   return { contractId: contract.id, decision: input.decision, contractStatus: effect.contractStatus, newEndDate: effect.newEndDate, obligationsClosed: toClose.length };

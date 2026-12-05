@@ -238,5 +238,15 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: '9efb150f-177b-4ba9-8a93-3785d13adaca',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: '01ced4a6-ae82-4836-bb6d-fd0ed8927cb0',
+      type: FieldType.RELATION,
+      name: 'documentEvents',
+      label: 'Document events',
+      icon: 'IconHistory',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEvent,
+      relationTargetFieldMetadataUniversalIdentifier: '29552056-447d-4a99-b160-c3ecbfd636f1',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });

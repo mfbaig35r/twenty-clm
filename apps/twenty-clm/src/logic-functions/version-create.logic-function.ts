@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 
@@ -27,6 +28,7 @@ const handler = async (event: RoutePayload) => {
   const config = readStorageConfig();
 
   return storeDocumentVersion(createS3Client(config, 'internal'), config, {
+    actor: actorFromEvent(event),
     contractId: input.contractId,
     storageKey: input.storageKey,
     fileName: input.fileName,

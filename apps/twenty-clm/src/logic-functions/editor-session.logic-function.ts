@@ -5,7 +5,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { buildEditorShell } from 'src/utils/build-editor-shell.util';
 import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { signSessionToken } from 'src/utils/sign-session-token.util';
 
 type Input = { documentVersionId?: string };
@@ -37,6 +39,15 @@ const handler = async (event: RoutePayload) => {
 
   // standaloneUrl opens the editor on the OnlyOffice origin (not sandboxed). shellUrl is the /s/ route, usable once app routes run on a custom domain.
   const shell = await buildEditorShell(session, editor, readStorageConfig());
+
+  await recordDocumentEvent({
+    eventType: 'EDITOR_OPENED',
+    name: `Editor opened · ${session.fileName}`,
+    actor: actorFromEvent(event),
+    contractId: documentVersion.contractId,
+    documentVersionId,
+    detail: { readOnly: documentVersion.isLocked === true, documentKey: shell.config.document.key },
+  });
 
   return {
     standaloneUrl: shell.standaloneUrl,

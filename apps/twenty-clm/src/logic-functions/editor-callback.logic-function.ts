@@ -71,6 +71,7 @@ const handler = async (event: RoutePayload) => {
   await s3.send(new PutObjectCommand({ Bucket: storage.bucketVersions, Key: storageKey, Body: bytes, ContentType: contentType }));
 
   const stored = await storeDocumentVersion(s3, storage, {
+    actor: 'browser-editor',
     contractId: session.contractId,
     storageKey,
     fileName: session.fileName,

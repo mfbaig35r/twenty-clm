@@ -5,7 +5,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { type RoutingRuleCandidate } from 'src/types/routing-rule-candidate';
 import { matchRoutingRule } from 'src/utils/match-routing-rule.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type CreatedEvent = { recordId?: string; properties?: { after?: { id?: string } } };
 type RouteInput = { contractId?: string };
@@ -36,6 +38,14 @@ const handler = async (event: unknown) => {
   if (!rule?.assigneeId) return { contractId, routed: false, reason: 'no matching routing rule' };
 
   await client.mutation({ updateContract: { __args: { id: contractId, data: { ownerId: rule.assigneeId } }, id: true } });
+
+  await recordDocumentEvent({
+    eventType: 'INTAKE_ROUTED',
+    name: `Routed to owner · ${contract.name ?? 'contract'}`,
+    actor: actorFromEvent(event),
+    contractId,
+    detail: { ruleId: rule.id, ownerId: rule.assigneeId },
+  });
 
   return { contractId, routed: true, ruleId: rule.id, ownerId: rule.assigneeId };
 };

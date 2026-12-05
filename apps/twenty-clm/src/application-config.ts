@@ -73,6 +73,13 @@ export default defineApplication({
       type: 'TEXT',
       isSecret: true,
     },
+    EVENT_LOG_SIGNING_SECRET: {
+      universalIdentifier: '7a2c9e41-5d3b-4f8e-a6c1-2b9d8e7f6a50',
+      label: 'Event log signing secret',
+      description: 'Signs the daily audit-log exports. Leave empty to derive one from the OnlyOffice JWT secret.',
+      type: 'TEXT',
+      isSecret: true,
+    },
     EDITOR_CALLBACK_BASE_URL: {
       universalIdentifier: '9ebeee6c-befd-43af-9852-5554f6e526fc',
       label: 'Twenty URL as seen by OnlyOffice',

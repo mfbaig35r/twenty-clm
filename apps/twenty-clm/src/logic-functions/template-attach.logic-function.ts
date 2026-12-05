@@ -6,7 +6,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { extractPlaceholders } from 'src/utils/extract-placeholders.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { templateId?: string; storageKey?: string; fileName?: string };
 
@@ -23,6 +25,13 @@ const handler = async (event: RoutePayload) => {
 
   await new CoreApiClient({ runAs: 'application' }).mutation({
     updateTemplate: { __args: { id: templateId, data: { storageKey, variables: { fileName, placeholders, sizeBytes: bytes.length } } }, id: true },
+  });
+
+  await recordDocumentEvent({
+    eventType: 'TEMPLATE_ATTACHED',
+    name: `Template file attached · ${fileName}`,
+    actor: actorFromEvent(event),
+    detail: { templateId, fileName, sizeBytes: bytes.length, placeholders },
   });
 
   return { templateId, storageKey, fileName, placeholders, sizeBytes: bytes.length };

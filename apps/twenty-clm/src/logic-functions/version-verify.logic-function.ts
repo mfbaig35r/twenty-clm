@@ -7,7 +7,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { hashStream } from 'src/utils/hash-stream.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { documentVersionId?: string };
 
@@ -20,7 +22,7 @@ const handler = async (event: RoutePayload) => {
   }
 
   const { documentVersion } = await new CoreApiClient().query({
-    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, sha256: true, sizeBytes: true, isLocked: true },
+    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, sha256: true, sizeBytes: true, isLocked: true, contractId: true, fileName: true },
   });
 
   if (!documentVersion?.storageKey) {
@@ -32,9 +34,18 @@ const handler = async (event: RoutePayload) => {
     new GetObjectCommand({ Bucket: documentVersion.isLocked ? config.bucketSigned : config.bucketVersions, Key: documentVersion.storageKey }),
   );
   const computed = await hashStream(object.Body as Readable);
+  const ok = computed.sha256 === documentVersion.sha256 && computed.sizeBytes === documentVersion.sizeBytes;
+  await recordDocumentEvent({
+    eventType: 'VERSION_VERIFIED',
+    name: `${ok ? 'Verified' : 'VERIFY FAILED'} · ${documentVersion.fileName ?? 'document'}`,
+    actor: actorFromEvent(event),
+    contractId: documentVersion.contractId ?? null,
+    documentVersionId: documentVersion.id,
+    detail: { ok, recordedSha256: documentVersion.sha256, computedSha256: computed.sha256 },
+  });
 
   return {
-    ok: computed.sha256 === documentVersion.sha256 && computed.sizeBytes === documentVersion.sizeBytes,
+    ok,
     recorded: { sha256: documentVersion.sha256, sizeBytes: documentVersion.sizeBytes },
     computed,
   };

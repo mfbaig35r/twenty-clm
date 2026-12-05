@@ -5,7 +5,9 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { documentVersionId?: string };
@@ -22,7 +24,7 @@ const handler = async (event: RoutePayload) => {
 
   const client = new CoreApiClient();
   const { documentVersion } = await client.query({
-    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, fileName: true, fileType: true, isLocked: true },
+    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, fileName: true, fileType: true, isLocked: true, contractId: true },
   });
 
   if (!documentVersion?.storageKey) {
@@ -39,6 +41,15 @@ const handler = async (event: RoutePayload) => {
     }),
     { expiresIn: DOWNLOAD_URL_TTL_SECONDS },
   );
+
+  await recordDocumentEvent({
+    eventType: 'VERSION_DOWNLOADED',
+    name: `Downloaded · ${documentVersion.fileName ?? 'document'}`,
+    actor: actorFromEvent(event),
+    contractId: documentVersion.contractId ?? null,
+    documentVersionId: documentVersion.id,
+    detail: { fileName: documentVersion.fileName, locked: documentVersion.isLocked === true },
+  });
 
   return { downloadUrl, fileName: documentVersion.fileName, expiresInSeconds: DOWNLOAD_URL_TTL_SECONDS };
 };

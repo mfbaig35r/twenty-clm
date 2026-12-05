@@ -2,7 +2,9 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { contractId?: string; records?: { id: string }[]; approverId?: string; documentVersionId?: string; step?: number };
 const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
@@ -55,6 +57,14 @@ const handler = async (event: RoutePayload) => {
 
   const approval = created.createApproval;
   if (!approval) return bad('Approval could not be created', 500);
+  await recordDocumentEvent({
+    eventType: 'APPROVAL_REQUESTED',
+    name: `Approval ${step} requested · ${contract.name ?? 'contract'}`,
+    actor: actorFromEvent(event),
+    contractId: contract.id,
+    documentVersionId,
+    detail: { approvalId: approval.id, step, approverId: input.approverId ?? null },
+  });
 
   return { approvalId: approval.id, name: approval.name, step, contractId: contract.id, documentVersionId, contractStatus: 'PENDING_APPROVAL' };
 };

@@ -4,6 +4,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type StorageConfig } from 'src/types/storage-config';
 import { extractDocumentText } from 'src/utils/extract-document-text.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { versionLabel } from 'src/utils/version-label.util';
 
 type StoreInput = {
@@ -14,6 +15,8 @@ type StoreInput = {
   source: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED';
   authoringSurface: 'UPLOAD' | 'GENERATED' | 'WORD_ADDIN' | 'BROWSER_EDITOR' | 'SIGNATURE' | 'MIGRATION';
   note: string;
+  /** Who caused the version; defaults to the app itself. */
+  actor?: string;
 };
 
 type StoredVersion = { id: string; name: string; versionNumber: number; sha256: string; sizeBytes: number };
@@ -66,5 +69,15 @@ export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, 
     },
   });
 
-  return created.createDocumentVersion as StoredVersion;
+  const stored = created.createDocumentVersion as StoredVersion;
+  await recordDocumentEvent({
+    eventType: 'VERSION_CREATED',
+    name: `Version created · ${stored.name}`,
+    actor: input.actor,
+    contractId: input.contractId,
+    documentVersionId: stored.id,
+    detail: { versionNumber, fileName: input.fileName, sha256, sizeBytes, source: input.source, authoringSurface: input.authoringSurface },
+  });
+
+  return stored;
 };

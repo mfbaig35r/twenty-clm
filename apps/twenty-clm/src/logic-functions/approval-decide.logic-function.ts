@@ -2,7 +2,9 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { resolveContractApprovalStatus } from 'src/utils/resolve-contract-approval-status.util';
 
 type Input = { approvalId?: string; decision?: 'APPROVED' | 'REJECTED'; comment?: string };
@@ -17,7 +19,7 @@ const handler = async (event: RoutePayload) => {
   if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED')) return bad('approvalId and decision (APPROVED or REJECTED) are required');
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true } });
+  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } });
   if (!approval?.contractId) return bad('Approval not found', 404);
   if (approval.decision !== 'PENDING') return bad(`Approval already ${approval.decision}`, 409);
 
@@ -30,6 +32,13 @@ const handler = async (event: RoutePayload) => {
   });
   const contractStatus = resolveContractApprovalStatus((approvals?.edges ?? []).map((e) => e.node.decision as 'PENDING' | 'APPROVED' | 'REJECTED' | null));
   await client.mutation({ updateContract: { __args: { id: approval.contractId, data: { status: contractStatus } }, id: true } });
+  await recordDocumentEvent({
+    eventType: 'APPROVAL_DECIDED',
+    name: `Approval ${decision.toLowerCase()} · step ${approval.step ?? '?'}`,
+    actor: actorFromEvent(event),
+    contractId: approval.contractId,
+    detail: { approvalId, decision, comment: comment ?? '', contractStatus },
+  });
 
   return { approvalId, decision, contractId: approval.contractId, contractStatus };
 };

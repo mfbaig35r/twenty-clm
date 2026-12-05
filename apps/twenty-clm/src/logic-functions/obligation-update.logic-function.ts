@@ -2,7 +2,9 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { obligationId?: string; status?: 'OPEN' | 'DONE' | 'CANCELLED'; note?: string };
 const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
@@ -13,13 +15,20 @@ const handler = async (event: RoutePayload) => {
   if (!obligationId || !status) return bad('obligationId and status are required');
   const client = new CoreApiClient({ runAs: 'application' });
   const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
-  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, description: true } });
+  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true } });
   if (!obligation) return bad('Obligation not found', 404);
   await client.mutation({
     updateObligation: {
       __args: { id: obligationId, data: { status, outcome, decidedAt: status === 'OPEN' ? null : new Date().toISOString(), ...(note ? { description: `${obligation.description ?? ''}\n${note}`.trim() } : {}) } },
       id: true,
     },
+  });
+  await recordDocumentEvent({
+    eventType: 'OBLIGATION_UPDATED',
+    name: `Obligation ${status.toLowerCase()} · ${obligation.name ?? 'obligation'}`,
+    actor: actorFromEvent(event),
+    contractId: obligation.contractId ?? null,
+    detail: { obligationId, status, outcome, note: note ?? '' },
   });
   return { obligationId, status, outcome };
 };

@@ -9,7 +9,9 @@ import { buildStorageKey } from 'src/utils/build-storage-key.util';
 import { buildTemplateContext } from 'src/utils/build-template-context.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { renderDocxTemplate } from 'src/utils/render-docx-template.util';
+import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 
 type Input = { contractId?: string; templateId?: string };
@@ -59,12 +61,22 @@ const handler = async (event: RoutePayload) => {
   await s3.send(new PutObjectCommand({ Bucket: storage.bucketVersions, Key: storageKey, Body: rendered, ContentType: DOCX }));
 
   const version = await storeDocumentVersion(s3, storage, {
+    actor: actorFromEvent(event),
     contractId: contract.id, storageKey, fileName, contentType: DOCX, source: 'INTERNAL', authoringSurface: 'GENERATED',
     note: `Generated from template "${template.name}"`,
   });
 
   await client.mutation({
     updateContract: { __args: { id: contract.id, data: { templateId: template.id, ...(contract.status === 'REQUESTED' ? { status: 'DRAFT' } : {}) } }, id: true },
+  });
+
+  await recordDocumentEvent({
+    eventType: 'DRAFT_GENERATED',
+    name: `Draft generated from "${template.name}" · ${contract.name ?? 'contract'}`,
+    actor: actorFromEvent(event),
+    contractId: contract.id,
+    documentVersionId: version.id,
+    detail: { templateId: template.id, templateName: template.name, versionNumber: version.versionNumber },
   });
 
   return { documentVersionId: version.id, versionNumber: version.versionNumber, name: version.name, templateId: template.id, templateName: template.name };
