@@ -13,13 +13,36 @@
 <script>
 // Twenty CLM editor shell, served from the OnlyOffice origin. The signed editor config arrives in the URL fragment,
 // which browsers never send to any server. Produced by the app's editor-session route.
+// Fragment: base64(encodeURIComponent(JSON)) of { config, compareCandidates } (older links carry the bare config).
 (function () {
   var status = document.getElementById('status');
-  var config;
-  try { config = JSON.parse(decodeURIComponent(atob(location.hash.slice(1)))); } catch (e) { status.textContent = 'No editor configuration in the link.'; return; }
+  var envelope, config, candidates;
+  try { envelope = JSON.parse(decodeURIComponent(atob(location.hash.slice(1)))); } catch (e) { status.textContent = 'No editor configuration in the link.'; return; }
+  config = envelope.document ? envelope : envelope.config;
+  candidates = (envelope.compareCandidates || []);
+  if (!config) { status.textContent = 'No editor configuration in the link.'; return; }
+
+  // Compare (RED-4): the editor asks for a document from storage; we offer the contract's other versions.
+  function pick() {
+    if (!candidates.length) { window.alert('No other version of this contract to compare with.'); return null; }
+    var list = candidates.map(function (c, i) { return (i + 1) + '. ' + c.label; }).join('\n');
+    var answer = window.prompt('Compare with which version?\n' + list, '1');
+    if (answer === null) return null;
+    return candidates[parseInt(answer, 10) - 1] || null;
+  }
+  function compareWith(c) {
+    if (!c || !window.editor) return false;
+    if (typeof window.editor.setRequestedDocument === 'function') { window.editor.setRequestedDocument({ c: 'compare', fileType: c.fileType, url: c.url, title: c.title, token: c.tokenCompare }); return true; }
+    if (typeof window.editor.setRevisedFile === 'function') { window.editor.setRevisedFile({ fileType: c.fileType, url: c.url, title: c.title, token: c.tokenRevised }); return true; }
+    return false;
+  }
+  window.clmCompare = { candidates: candidates, compareWith: function (index) { return compareWith(candidates[index]); } };
+
   config.events = {
     onAppReady: function () { status.style.display = 'none'; document.title = (config.document && config.document.title) || document.title; },
     onError: function (e) { status.textContent = 'Editor error: ' + JSON.stringify(e && e.data); status.style.display = 'flex'; },
+    onRequestSelectDocument: function (e) { if (e && e.data && e.data.c && e.data.c !== 'compare') return; compareWith(pick()); },
+    onRequestCompareFile: function () { compareWith(pick()); },
   };
   if (!window.DocsAPI) { status.textContent = 'OnlyOffice DocsAPI did not load.'; return; }
   window.editor = new DocsAPI.DocEditor('placeholder', config);

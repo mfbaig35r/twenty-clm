@@ -63,3 +63,10 @@ node ../../infra/shot.mjs /objects/contracts ../../infra/screenshots/check.png
 ```
 
 Next, in order: the Word add-in spike (S3) with your desktop Word; a design partner for the corpus; a Twenty Organization trial for S5; the upstream conversation about iframes.
+
+## Evening of 4 December: audit log, counterparty export, compare
+
+- **Document event log (ADM-3, ADM-4).** Append-only object the app alone writes, hash-chained on a unique sequence, with an Audit log view. Every audited action writes one: versions created, downloaded, verified, editor opened, drafts, template files, routing, approvals, renewals, obligations, counterparty copies, and every contract status change through a record-event trigger. A daily cron (also `POST /s/events/export`) writes the events since the last export to the object-locked bucket as a signed JSON file whose chain check starts from the previous export's head. Verified: six simultaneous status changes gave six distinct sequences; the file sits in COMPLIANCE lock until 2033.
+- **Counterparty copy (RED-5).** `POST /s/versions/export-external` and a "Counterparty copy" button on each version. Removes comments whose author carries the internal prefix (`[Internal]` by default) or that the add-in's custom XML part lists, removes that part, keeps the redline, and stores the result as its own version with source Exported. Verified on a generated three-comment fixture: two internal removed, one external kept, tracked insertion and deletion intact, parts and relationships cleaned.
+- **Compare in the browser (RED-4).** The editor session now carries the contract's other versions, presigned and signed as compare requests. In OnlyOffice, Collaboration → Compare → Document from storage offers them, and the editor runs its own compare. Verified by driving the hook from Playwright: the editor accepted the earlier version and raised its compare confirmation.
+- Deployment lesson: the document server's nginx serves a precompressed `shell.html.gz` and redirects to an immutable versioned path, so a changed shell needs the `.gz` removed or the container recreated. Written up in `services/editor-shell/README.md`.

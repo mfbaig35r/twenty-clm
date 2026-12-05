@@ -55,6 +55,7 @@ const handler = async (event: RoutePayload) => {
     shellUrl: `${base}/s/editor/shell?session=${encodeURIComponent(sessionToken)}`,
     expiresInSeconds: SESSION_TTL_SECONDS,
     readOnly: documentVersion.isLocked === true,
+    compareCandidates: shell.compareCandidates.map((c) => c.label),
   };
 };
 

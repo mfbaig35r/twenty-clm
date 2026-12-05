@@ -21,11 +21,41 @@ const CALLBACK_TTL_SECONDS = 24 * 60 * 60;
  * and the whole config signed with the OnlyOffice secret. Runs as the app.
  * Throws 'NOT_FOUND' when the version has no stored file.
  */
-type EditorShell = { html: string; config: OnlyofficeEditorConfig; standaloneUrl: string };
+export type CompareCandidate = { label: string; title: string; fileType: string; url: string; tokenCompare: string; tokenRevised: string };
+type EditorShell = { html: string; config: OnlyofficeEditorConfig; standaloneUrl: string; compareCandidates: CompareCandidate[] };
 
 /** Standalone page on the OnlyOffice origin (services/editor-shell/shell.html) that reads the signed config from the URL fragment. */
-const standaloneUrl = (onlyofficePublicUrl: string, config: OnlyofficeEditorConfig): string =>
-  `${onlyofficePublicUrl}/web-apps/apps/clm/shell.html#${Buffer.from(encodeURIComponent(JSON.stringify(config))).toString('base64')}`;
+const standaloneUrl = (onlyofficePublicUrl: string, config: OnlyofficeEditorConfig, compareCandidates: CompareCandidate[]): string =>
+  `${onlyofficePublicUrl}/web-apps/apps/clm/shell.html#${Buffer.from(encodeURIComponent(JSON.stringify({ config, compareCandidates }))).toString('base64')}`;
+
+/**
+ * RED-4 in the browser: the other versions of the same contract, each presigned for the OnlyOffice server and
+ * signed as a compare request, so the shell can answer the editor's "compare with a document from storage" prompt.
+ */
+const buildCompareCandidates = async (contractId: string, currentVersionId: string, editor: EditorConfig, storage: StorageConfig): Promise<CompareCandidate[]> => {
+  const { documentVersions } = await new CoreApiClient({ runAs: 'application' }).query({
+    documentVersions: {
+      __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 25 },
+      edges: { node: { id: true, versionNumber: true, fileName: true, storageKey: true, isLocked: true, source: true } },
+    },
+  });
+  const s3 = createS3Client(storage, 'internal');
+  const candidates: CompareCandidate[] = [];
+  for (const { node } of documentVersions?.edges ?? []) {
+    if (node.id === currentVersionId || !node.storageKey || !(node.fileName ?? '').toLowerCase().endsWith('.docx')) continue;
+    const url = await getSignedUrl(s3, new GetObjectCommand({ Bucket: node.isLocked ? storage.bucketSigned : storage.bucketVersions, Key: node.storageKey }), { expiresIn: DOCUMENT_URL_TTL_SECONDS });
+    const title = node.fileName ?? 'document.docx';
+    candidates.push({
+      label: `v${node.versionNumber ?? '?'} · ${title}${node.source ? ` (${node.source.toLowerCase()})` : ''}`,
+      title,
+      fileType: 'docx',
+      url,
+      tokenCompare: await signOnlyofficeToken({ c: 'compare', fileType: 'docx', url, title }, editor.onlyofficeJwtSecret),
+      tokenRevised: await signOnlyofficeToken({ fileType: 'docx', url, title }, editor.onlyofficeJwtSecret),
+    });
+  }
+  return candidates;
+};
 
 export const buildEditorShell = async (session: EditorSession, editor: EditorConfig, storage: StorageConfig): Promise<EditorShell> => {
   const { documentVersion } = await new CoreApiClient({ runAs: 'application' }).query({
@@ -53,6 +83,7 @@ export const buildEditorShell = async (session: EditorSession, editor: EditorCon
     config.document.permissions.edit = false;
   }
   config.token = await signOnlyofficeToken(config as unknown as Record<string, unknown>, editor.onlyofficeJwtSecret);
+  const compareCandidates = await buildCompareCandidates(session.contractId, documentVersion.id, editor, storage);
 
-  return { html: renderEditorShellHtml(editor.onlyofficePublicUrl, JSON.stringify(config)), config, standaloneUrl: standaloneUrl(editor.onlyofficePublicUrl, config) };
+  return { html: renderEditorShellHtml(editor.onlyofficePublicUrl, JSON.stringify(config)), config, standaloneUrl: standaloneUrl(editor.onlyofficePublicUrl, config, compareCandidates), compareCandidates };
 };

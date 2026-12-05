@@ -4,7 +4,7 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconDownload, IconLock, IconRefresh, IconShield, IconUpload, IconWand } from 'twenty-ui/icon';
+import { IconDownload, IconLock, IconRefresh, IconSend, IconShield, IconUpload, IconWand } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -151,6 +151,19 @@ const ContractVersionsPanel = () => {
     }
   };
 
+  const exportForCounterparty = async (version: DocumentVersionSummary) => {
+    setBusy(`export:${version.id}`);
+    try {
+      const result = await new RestApiClient().post<{ name: string; removed: unknown[]; kept: number }>('/s/versions/export-external', { documentVersionId: version.id });
+      await enqueueSnackbar({ message: `${result.name}: ${result.removed.length} internal comment${result.removed.length === 1 ? '' : 's'} removed, ${result.kept} kept`, variant: 'success' });
+      await refresh();
+    } catch (exportError) {
+      await enqueueSnackbar({ message: 'Could not create the counterparty copy', detailedMessage: (exportError as Error).message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const verify = async (version: DocumentVersionSummary) => {
     setBusy(`verify:${version.id}`);
     try {
@@ -249,6 +262,11 @@ const ContractVersionsPanel = () => {
               <Button size="sm" variant="outline" startIcon={<IconShield size={14} />} loading={busy === `verify:${version.id}`} disabled={busy !== null} onClick={() => void verify(version)}>
                 Verify
               </Button>
+              {version.fileName.toLowerCase().endsWith('.docx') && version.source !== 'EXPORTED' && version.source !== 'SIGNED' && (
+                <Button size="sm" variant="outline" startIcon={<IconSend size={14} />} loading={busy === `export:${version.id}`} disabled={busy !== null} onClick={() => void exportForCounterparty(version)} title="New version with internal comments removed and the redline kept">
+                  Counterparty copy
+                </Button>
+              )}
             </Card.Content>
           ))}
         </Card.Root>

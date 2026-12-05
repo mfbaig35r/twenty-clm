@@ -18,7 +18,7 @@ import { SelectField } from 'src/front-components/ui/select-field';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 type VersionOption = { id: string; name: string; versionNumber: number | null; fileName: string; isLocked: boolean };
-type Session = { standaloneUrl: string; shellUrl: string; readOnly: boolean };
+type Session = { standaloneUrl: string; shellUrl: string; readOnly: boolean; compareCandidates?: string[] };
 
 const loadVersionOptions = async (contractId: string): Promise<VersionOption[]> => {
   const { documentVersions } = await new CoreApiClient().query({
@@ -134,6 +134,11 @@ const ContractEditor = () => {
             }
           />
           <Text size="xs" color="light" truncate>{session.standaloneUrl}</Text>
+          {session.compareCandidates && session.compareCandidates.length > 0 && (
+            <Text size="xs" color="light">
+              Compare inside the editor: Collaboration → Compare → Document from storage, then pick one of {session.compareCandidates.length} earlier version{session.compareCandidates.length === 1 ? '' : 's'}.
+            </Text>
+          )}
         </div>
       )}
 
