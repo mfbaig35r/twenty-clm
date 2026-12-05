@@ -108,6 +108,20 @@ export default defineApplication({
       type: 'TEXT',
       isSecret: true,
     },
+    INTAKE_WEBHOOK_SECRET: {
+      universalIdentifier: '9c4d5e6f-7081-4293-9dae-2f3a4b5c6d7e',
+      label: 'Inbound email webhook secret',
+      description: 'Shared secret the email provider (or your adapter) uses to sign inbound email webhooks: HMAC-SHA256 of the raw body in the X-CLM-Signature header.',
+      type: 'TEXT',
+      isSecret: true,
+    },
+    NDA_SELF_SERVICE_MAX_VALUE: {
+      universalIdentifier: 'ad5e6f70-8192-43a4-8ebf-3a4b5c6d7e8f',
+      label: 'NDA self-service cap',
+      description: 'New NDA requests at or under this value (major units) get a draft and an approval step opened automatically. 25000 by default.',
+      type: 'NUMBER',
+      value: 25000,
+    },
     ROUTES_ACCEPT_API_KEYS: {
       universalIdentifier: '3e6b1f2a-8c4d-4e5f-9a0b-7c6d5e4f3a2b',
       label: 'Routes accept API keys',

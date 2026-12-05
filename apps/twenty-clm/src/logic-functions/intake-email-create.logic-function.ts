@@ -1,0 +1,61 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { cleanSubject, guessContractType } from 'src/utils/guess-contract-type.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+
+type Payload = { from?: string; subject?: string; text?: string };
+
+/**
+ * Creates the contract request an inbound email asked for. Routing to an owner and, for NDAs under the cap,
+ * drafting and approval follow from the record-created triggers like any other request.
+ */
+const handler = async (event: unknown) => {
+  const payload = ((event as { body?: Payload }).body ?? event ?? {}) as Payload;
+  const subject = cleanSubject(payload.subject ?? '');
+  const from = payload.from ?? 'unknown sender';
+  const client = new CoreApiClient({ runAs: 'application' });
+
+  // Match the sender's company by domain when the workspace already knows it.
+  const domain = from.match(/@([a-z0-9.-]+)/i)?.[1]?.toLowerCase();
+  let counterpartyId: string | null = null;
+  if (domain) {
+    const { companies } = await client
+      .query({ companies: { __args: { filter: { domainName: { primaryLinkUrl: { ilike: `%${domain}%` } } }, first: 1 }, edges: { node: { id: true } } } })
+      .catch(() => ({ companies: null }));
+    counterpartyId = companies?.edges?.[0]?.node?.id ?? null;
+  }
+
+  const created = await client.mutation({
+    createContract: {
+      __args: {
+        data: {
+          name: subject,
+          contractType: guessContractType(`${subject}\n${payload.text ?? ''}`),
+          status: 'REQUESTED',
+          summary: `Requested by email from ${from}.\n\n${(payload.text ?? '').slice(0, 4000)}`.trim(),
+          ...(counterpartyId ? { counterpartyId } : {}),
+        },
+      },
+      id: true, name: true, contractType: true,
+    },
+  });
+  const contract = created.createContract;
+  if (!contract) throw new Error('Contract could not be created');
+  await recordDocumentEvent({
+    eventType: 'REQUEST_RECEIVED',
+    name: `Request received by email · ${contract.name ?? subject}`,
+    actor: 'Email intake',
+    contractId: contract.id,
+    detail: { from, subject: payload.subject ?? '', guessedType: contract.contractType, counterpartyMatched: Boolean(counterpartyId) },
+  });
+  return { contractId: contract.id, name: contract.name, contractType: contract.contractType, counterpartyMatched: Boolean(counterpartyId) };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: 'f2a3b4c5-d6e7-4f8a-8b9c-0d1e2f3a4b5c',
+  name: 'intake-email-create',
+  description: 'Create a contract request from a verified inbound email',
+  timeoutSeconds: 30,
+  handler,
+});

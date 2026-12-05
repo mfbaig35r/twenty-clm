@@ -89,7 +89,24 @@ under Settings > Apps > Twenty CLM > Variables.
 | `EVENT_LOG_SIGNING_SECRET` | a long random secret of its own (it falls back to the OnlyOffice secret if empty) |
 | `ALERT_LEAD_DAYS` | how far ahead the renewal sweep looks; 90 by default |
 | `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` | `off` until the customer has chosen a provider; see the security overview |
+| `INTAKE_WEBHOOK_SECRET` | a long random secret shared with the inbound email provider or adapter; see Email intake below |
+| `NDA_SELF_SERVICE_MAX_VALUE` | the value at or under which a new NDA request is drafted and sent for approval automatically; 25000 by default |
 | `ROUTES_ACCEPT_API_KEYS` | leave empty in production |
+
+## Email intake
+
+Point the inbound email provider (Postmark, SendGrid Inbound Parse, Mailgun, or a small adapter in front of
+your mail system) at
+
+```
+POST https://twenty.example.com/webhooks/server/<application registration id>/a3b4c5d6-e7f8-4a9b-9c0d-1e2f3a4b5c6d?workspaceId=<workspace id>
+```
+
+with a JSON body of `{ "from", "subject", "text" }` (or `html`) and an `X-CLM-Signature` header holding the
+HMAC-SHA256 hex digest of the raw body under `INTAKE_WEBHOOK_SECRET`. The registration id is on the app in
+`findManyApplications`; the workspace id on `currentWorkspace`. Each email becomes a contract request named
+after the subject, typed by its words, with the sender's company matched by domain when the workspace knows
+it. Routing, and for NDAs under the cap drafting and approval, follow automatically.
 
 ## After install
 
