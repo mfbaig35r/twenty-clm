@@ -9,6 +9,7 @@ import { actorFromEvent } from 'src/utils/actor-from-event.util';
 import { buildStorageKey } from 'src/utils/build-storage-key.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 import { stripInternalComments } from 'src/utils/strip-internal-comments.util';
@@ -35,6 +36,12 @@ const handler = async (event: RoutePayload) => {
     .then((result) => result.documentVersion)
     .catch(() => null);
   if (!documentVersion?.storageKey || !documentVersion.contractId) return bad('Document version not found', 404);
+  try {
+    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   const fileName = documentVersion.fileName ?? 'document.docx';
   if (!(documentVersion.fileType === DOCX || fileName.toLowerCase().endsWith('.docx'))) return bad('Only .docx versions can be exported for a counterparty', 422);
 

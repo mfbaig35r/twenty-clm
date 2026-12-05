@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { buildStorageKey } from 'src/utils/build-storage-key.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { contractId?: string; fileName?: string; contentType?: string };
@@ -19,6 +20,12 @@ const handler = async (event: RoutePayload) => {
 
   if (!contractId || !fileName) {
     return new Response(JSON.stringify({ error: 'contractId and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+  }
+  try {
+    await assertCallerCanUpdate(event, 'contract', contractId);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
   }
 
   const config = readStorageConfig();

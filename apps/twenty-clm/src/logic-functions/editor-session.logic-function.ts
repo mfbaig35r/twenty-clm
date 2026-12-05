@@ -6,6 +6,7 @@ import { buildEditorShell } from 'src/utils/build-editor-shell.util';
 import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { signSessionToken } from 'src/utils/sign-session-token.util';
@@ -30,6 +31,12 @@ const handler = async (event: RoutePayload) => {
   });
   if (!documentVersion?.contractId) {
     return new Response(JSON.stringify({ error: 'Document version not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+  }
+  try {
+    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
   }
 
   const editor = readEditorConfig();

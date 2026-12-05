@@ -4,6 +4,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { RENEWAL_DECISIONS, applyRenewalDecision } from 'src/utils/apply-renewal-decision.util';
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -26,6 +27,12 @@ const handler = async (event: RoutePayload) => {
     contract: { __args: { filter: { id: { eq: input.contractId } } }, id: true, name: true, status: true, effectiveDate: true, endDate: true, noticePeriodDays: true },
   });
   if (!contract) return bad('Contract not found', 404);
+  try {
+    await assertCallerCanUpdate(event, 'contract', contract.id);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
 
   const effect = applyRenewalDecision(input.decision, { endDate: contract.endDate ?? null, effectiveDate: contract.effectiveDate ?? null, noticePeriodDays: contract.noticePeriodDays ?? null }, input.newEndDate ?? null);
   const now = new Date().toISOString();

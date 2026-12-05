@@ -7,6 +7,7 @@ import { createS3Client } from 'src/s3-client/create-s3-client';
 import { extractPlaceholders } from 'src/utils/extract-placeholders.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -17,6 +18,12 @@ const handler = async (event: RoutePayload) => {
   const { templateId, storageKey, fileName } = routeBody<Input>(event);
   if (!templateId || !storageKey || !fileName) {
     return new Response(JSON.stringify({ error: 'templateId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+  }
+  try {
+    await assertCallerCanUpdate(event, 'template', templateId);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
   }
   const config = readStorageConfig();
   const object = await createS3Client(config, 'internal').send(new GetObjectCommand({ Bucket: config.bucketVersions, Key: storageKey }));

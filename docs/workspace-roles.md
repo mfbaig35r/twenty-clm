@@ -16,6 +16,10 @@ TWENTY_URL=https://your-twenty TWENTY_TOKEN=<admin token> node infra/setup-works
 | Legal Ops | everything | every CLM object including routing rules and matters | soft delete on CLM objects |
 | Contract viewer | everything | nothing | no |
 
+Soft delete is the GraphQL `delete<Object>` mutation; REST `DELETE` is a destroy, which no CLM role gets.
+The app's routes check the caller's role before acting (`docs/security-matrix.md`): a member who cannot update a
+contract cannot upload to it, generate a draft, request approval or decide its renewal, whatever the UI shows.
+
 Document Versions are app-write-only whatever the role grants (`disabledObjectPermissionActions` on the object);
 people create them only through the Versions panel, the Word add-in, the editor and the template generator.
 

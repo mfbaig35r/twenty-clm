@@ -4,6 +4,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 
@@ -23,6 +24,12 @@ const handler = async (event: RoutePayload) => {
 
   if (!input.contractId || !input.storageKey || !input.fileName) {
     return new Response(JSON.stringify({ error: 'contractId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+  }
+  try {
+    await assertCallerCanUpdate(event, 'contract', input.contractId);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
   }
 
   const config = readStorageConfig();

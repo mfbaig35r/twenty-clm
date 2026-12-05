@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -17,6 +18,12 @@ const handler = async (event: RoutePayload) => {
   const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
   const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true } });
   if (!obligation) return bad('Obligation not found', 404);
+  try {
+    await assertCallerCanUpdate(event, 'obligation', obligation.id);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   await client.mutation({
     updateObligation: {
       __args: { id: obligationId, data: { status, outcome, decidedAt: status === 'OPEN' ? null : new Date().toISOString(), ...(note ? { description: `${obligation.description ?? ''}\n${note}`.trim() } : {}) } },

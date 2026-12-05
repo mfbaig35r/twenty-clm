@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { resolveContractApprovalStatus } from 'src/utils/resolve-contract-approval-status.util';
@@ -21,6 +22,12 @@ const handler = async (event: RoutePayload) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } });
   if (!approval?.contractId) return bad('Approval not found', 404);
+  try {
+    await assertCallerCanUpdate(event, 'approval', approval.id);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   if (approval.decision !== 'PENDING') return bad(`Approval already ${approval.decision}`, 409);
 
   await client.mutation({

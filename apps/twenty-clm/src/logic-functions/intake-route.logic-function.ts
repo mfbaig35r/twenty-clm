@@ -6,6 +6,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { type RoutingRuleCandidate } from 'src/types/routing-rule-candidate';
 import { matchRoutingRule } from 'src/utils/match-routing-rule.util';
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -28,6 +29,14 @@ const handler = async (event: unknown) => {
     contract: { __args: { filter: { id: { eq: contractId } } }, id: true, name: true, contractType: true, ownerId: true, value: { amountMicros: true } },
   });
   if (!contract) return json({ error: 'Contract not found' }, 404);
+  if (!asEvent.recordId) {
+    try {
+      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId);
+    } catch (error) {
+      if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+      throw error;
+    }
+  }
   if (contract.ownerId) return { contractId, routed: false, reason: 'owner already set', ownerId: contract.ownerId };
 
   const { routingRules } = await client.query({

@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -29,6 +30,12 @@ const handler = async (event: RoutePayload) => {
     },
   });
   if (!contract) return bad('Contract not found', 404);
+  try {
+    await assertCallerCanUpdate(event, 'contract', contract.id);
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
 
   const documentVersionId = input.documentVersionId ?? contract.documentVersions?.edges?.[0]?.node?.id ?? null;
   const existingSteps = (contract.approvals?.edges ?? []).map((e) => e.node.step ?? 0);

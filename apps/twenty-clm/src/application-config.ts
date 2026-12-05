@@ -87,6 +87,13 @@ export default defineApplication({
       type: 'TEXT',
       value: 'http://host.docker.internal:2020',
     },
+    ROUTES_ACCEPT_API_KEYS: {
+      universalIdentifier: '3e6b1f2a-8c4d-4e5f-9a0b-7c6d5e4f3a2b',
+      label: 'Routes accept API keys',
+      description: 'true lets API keys call the app routes with the app\'s own permissions (development, seeding, trusted integrations). Leave empty in production: routes then act only for signed-in members, within their role.',
+      type: 'TEXT',
+      value: 'false',
+    },
     ALERT_LEAD_DAYS: {
       universalIdentifier: '963fd11c-b20a-4ae3-a222-33003b135831',
       label: 'Renewal alert lead time (days)',
