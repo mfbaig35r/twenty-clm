@@ -58,7 +58,7 @@ cd apps/twenty-clm && yarn && twenty app apply && cd ../..
 
 # 4. Roles, demo data
 node infra/setup-workspace-roles.mjs
-node infra/seed-demo.mjs
+node infra/seed-demo.mjs                        # synthetic pipeline; see docs/demo-data.md for a real repository from EDGAR
 ```
 
 Open http://localhost:2020, sign in as the seeded user (`tim@apple.dev`), and look under Contracts.

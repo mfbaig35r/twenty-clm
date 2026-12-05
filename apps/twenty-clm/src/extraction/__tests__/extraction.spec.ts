@@ -30,6 +30,20 @@ describe('stubProvider', () => {
   });
 });
 
+describe('stubProvider on US-style paper', () => {
+  const SUPPLY = `HYDROGEN SUPPLY AGREEMENT
+This Hydrogen Supply Agreement (this "Agreement") is made and entered into as of March 1, 2024 (the "Effective Date"), by and between Plug Power Inc., a Delaware corporation ("Plug"), and Olin Corporation, a Virginia corporation ("Supplier").
+1. Term. This Agreement shall commence on the Effective Date and continue until December 31, 2029, unless terminated earlier. Either party may terminate for convenience upon one hundred eighty (180) days' written notice.
+3. Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the State of New York.`;
+  it('reads the start, the end, the notice and the state', async () => {
+    const byField = Object.fromEntries((await stubProvider.extract(SUPPLY)).map((p) => [p.field, p.value]));
+    expect(byField.effectiveDate).toBe('2024-03-01');
+    expect(byField.endDate).toBe('2029-12-31');
+    expect(byField.noticePeriodDays).toBe('180');
+    expect(byField.governingLaw).toBe('New York');
+  });
+});
+
 describe('parseDate', () => {
   it('handles the usual written forms', () => {
     expect(parseDate('1 January 2027')).toBe('2027-01-01');

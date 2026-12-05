@@ -41,10 +41,10 @@ export const stubProvider: ExtractionProvider = {
       if (value) proposals.push({ field, value, confidence, quote: sentenceAround(text, index) });
     };
 
-    const law = text.match(/governed by(?: and construed in accordance with)? the laws? of ([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the )?[A-Z][A-Za-z]+)*)/);
-    if (law) push('governingLaw', law[1].trim(), 0.7, law.index ?? 0);
+    const law = text.match(/governed by(?:,? and (?:construed|interpreted)(?: and enforced)? (?:in accordance with|under),?)? the (?:internal |substantive )?laws? of (?:the )?(?:(?:State|Commonwealth|Province) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/);
+    if (law) push('governingLaw', law[1].trim().replace(/\s+(without|applicable|excluding|and the)$/, ''), 0.7, law.index ?? 0);
 
-    const notice = text.match(/(?:([a-z-]+(?: [a-z]+)*)\s*)?\(?(\d+)?\)?\s*days['’]?\s*(?:prior\s+)?(?:written\s+)?notice/i);
+    const notice = text.match(/(?:([a-z-]+(?: [a-z]+)*)\s*)?\(?(\d+)?\)?\s*days['’]?\s*(?:prior\s+)?(?:advance\s+)?(?:written\s+)?notice/i);
     if (notice) push('noticePeriodDays', numberFrom(notice[1], notice[2])?.toString() ?? null, 0.6, notice.index ?? 0);
 
     const renews = text.match(/renew(?:s|ing)?\s+automatically|automatically\s+renew|auto-?renew/i);
@@ -52,9 +52,11 @@ export const stubProvider: ExtractionProvider = {
     if (noRenew) push('autoRenew', 'false', 0.6, noRenew.index ?? 0);
     else if (renews) push('autoRenew', 'true', 0.6, renews.index ?? 0);
 
-    const effective = text.match(/(?:effective date|commences? on|takes effect on|dated|made on)\D{0,20}?((?:\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4})|(?:[A-Za-z]+\s+\d{1,2},?\s+\d{4})|\d{4}-\d{2}-\d{2})/i);
+    const DATE = '((?:\\d{1,2}(?:st|nd|rd|th)?\\s+[A-Za-z]+\\s+\\d{4})|(?:[A-Za-z]+\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4})|\\d{4}-\\d{2}-\\d{2})';
+    // Start: "dated as of", "entered into as of", "effective as of", "commences on", "made on", or a bare "dated". Never a date after "until".
+    const effective = text.match(new RegExp(`(?:(?:dated|made|entered into|effective)(?: and entered into)?,? as of|commences? on|takes effect on|effective on|dated|made on)\\s+(?:the\\s+)?${DATE}`, 'i'));
     if (effective) push('effectiveDate', parseDate(effective[1]), 0.5, effective.index ?? 0);
-    const end = text.match(/(?:ends on|expires on|expiry date|terminates on|until)\D{0,12}?((?:\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4})|(?:[A-Za-z]+\s+\d{1,2},?\s+\d{4})|\d{4}-\d{2}-\d{2})/i);
+    const end = text.match(new RegExp(`(?:continue(?:s)? (?:in effect |in force )?(?:until|through)|until|through|expir\\w+ on|terminat\\w+ on|ends? on|end date(?: of| is)?)\\s+(?:the\\s+)?${DATE}`, 'i'));
     if (end) push('endDate', parseDate(end[1]), 0.5, end.index ?? 0);
 
     const value = text.match(/(?:total (?:contract )?value|contract value|fees?)(?: is| of| are)?\D{0,12}?(GBP|USD|EUR|£|\$|€)\s?([\d,]+(?:\.\d+)?)/i);
