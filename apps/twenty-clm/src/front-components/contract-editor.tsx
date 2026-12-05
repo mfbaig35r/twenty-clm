@@ -4,12 +4,14 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { copyToClipboard, enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import { IconCopy, IconEdit, IconRefresh } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { NARROW_PANEL_WIDTH, PanelHeader } from 'src/front-components/ui/panel-header';
+import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 import { SelectField } from 'src/front-components/ui/select-field';
 
@@ -40,6 +42,7 @@ const loadVersionOptions = async (contractId: string): Promise<VersionOption[]> 
 const ContractEditor = () => {
   const theme = useTheme();
   const contractId = useRecordId();
+  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
   const [versions, setVersions] = useState<VersionOption[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -85,15 +88,15 @@ const ContractEditor = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       <div style={{ padding: theme.spacing['3'] }}>
-        <Section.Header
+        <PanelHeader
           title="Browser editor"
           description="Opens the chosen version in OnlyOffice with Track Changes on. Every save there becomes a new version here."
           actions={
-            <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+          <>
               <SelectField
                 ariaLabel="Version to open"
                 size="sm"
-                width={300}
+                width={narrow ? '100%' : 300}
                 value={selectedId}
                 onValueChange={(v) => { setSelectedId(v); setSession(null); }}
                 items={(versions ?? []).map((version) => ({ value: version.id, label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}` }))}
@@ -105,7 +108,7 @@ const ContractEditor = () => {
               <Button size="sm" variant="solid" color="accent" startIcon={<IconEdit size={14} />} loading={opening} disabled={!selectedId} onClick={() => void open()}>
                 {session ? 'New editor link' : 'Open in editor'}
               </Button>
-            </div>
+            </>
           }
         />
       </div>

@@ -4,13 +4,14 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import { IconCheck, IconMessageCircle, IconRefresh, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { PanelHeader } from 'src/front-components/ui/panel-header';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { DateField } from 'src/front-components/ui/date-field';
@@ -76,7 +77,7 @@ const ContractObligationsPanel = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
-      <Section.Header
+      <PanelHeader
         title="Obligations"
         description={contract?.endDate ? `Ends ${contract.endDate}. The daily sweep raises a notice deadline inside the lead window; the decision is taken here.` : 'Set an end date and notice period on the contract and the daily sweep will raise the notice deadline here.'}
         actions={<Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>}

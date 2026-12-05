@@ -4,12 +4,13 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import { IconUpload } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { PanelHeader } from 'src/front-components/ui/panel-header';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { formatBytes } from 'src/front-components/utils/format-bytes.util';
@@ -61,7 +62,7 @@ const TemplateFilePanel = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
-      <Section.Header
+      <PanelHeader
         title="Template file"
         description="A Word document with {placeholder} tags. Green tags are filled from the contract; orange ones render empty."
         actions={

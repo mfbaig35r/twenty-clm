@@ -4,13 +4,15 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import { IconCheck, IconCircleCheck, IconRefresh, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { NARROW_PANEL_WIDTH, PanelHeader } from 'src/front-components/ui/panel-header';
+import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 import { SelectField } from 'src/front-components/ui/select-field';
 
@@ -44,6 +46,7 @@ const load = async (contractId: string) => {
 const ContractApprovalsPanel = () => {
   const theme = useTheme();
   const contractId = useRecordId();
+  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
   const [rows, setRows] = useState<ApprovalRow[] | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [approverId, setApproverId] = useState('');
@@ -79,22 +82,22 @@ const ContractApprovalsPanel = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
-      <Section.Header
+      <PanelHeader
         title="Approvals"
         description="Each step is decided by its approver. A rejection sends the contract back to negotiation; the next round starts fresh."
         actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+          <>
             <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
             <SelectField
               ariaLabel="Approver"
               size="sm"
-              width={220}
+              width={narrow ? '100%' : 220}
               value={approverId || '__none__'}
               onValueChange={(v) => setApproverId(!v || v === '__none__' ? '' : v)}
               items={[{ value: '__none__', label: 'Approver: unassigned' }, ...members.map((m) => ({ value: m.id, label: memberName(m) }))]}
             />
             <Button size="sm" variant="solid" color="accent" startIcon={<IconCircleCheck size={14} />} loading={busy === 'request'} disabled={busy !== null} onClick={() => void request()}>Request approval</Button>
-          </div>
+          </>
         }
       />
       {error && <Callout status="error" title="Could not load approvals" description={error} fullWidth />}

@@ -4,13 +4,15 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import { IconDownload, IconLock, IconRefresh, IconShield, IconUpload, IconWand } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
+
+import { NARROW_PANEL_WIDTH, PanelHeader } from 'src/front-components/ui/panel-header';
+import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 import { SelectField } from 'src/front-components/ui/select-field';
 
@@ -64,6 +66,7 @@ const loadVersions = async (contractId: string): Promise<DocumentVersionSummary[
 const ContractVersionsPanel = () => {
   const theme = useTheme();
   const contractId = useRecordId();
+  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [versions, setVersions] = useState<DocumentVersionSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -168,11 +171,11 @@ const ContractVersionsPanel = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'], containerType: 'inline-size' }}>
-      <Section.Header
+      <PanelHeader
         title="Document versions"
         description="Every upload, generated draft, editor save and signed copy is a new immutable version with its own SHA-256."
         actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+          <>
             <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>Refresh</Button>
             <Button size="sm" variant="outline" startIcon={<IconUpload size={14} />} onClick={() => pickFile('COUNTERPARTY')} disabled={busy !== null}>Upload counterparty paper</Button>
             <Button size="sm" variant="solid" color="accent" startIcon={<IconUpload size={14} />} loading={busy === 'upload'} onClick={() => pickFile('INTERNAL')} disabled={busy !== null}>Upload new version</Button>
@@ -184,7 +187,7 @@ const ContractVersionsPanel = () => {
               style={{ display: 'none' }}
               onChange={(event) => void onFileChosen(event)}
             />
-          </div>
+          </>
         }
       />
       {templates.length > 0 && (
@@ -193,7 +196,7 @@ const ContractVersionsPanel = () => {
           <SelectField
             ariaLabel="Template"
             size="sm"
-            width={260}
+            width={narrow ? '100%' : 260}
             value={templateId || '__auto__'}
             onValueChange={(v) => setTemplateId(!v || v === '__auto__' ? '' : v)}
             items={[{ value: '__auto__', label: 'Match the contract type' }, ...templates.map((t) => ({ value: t.id, label: t.contractType ? `${t.name} (${t.contractType})` : t.name }))]}
