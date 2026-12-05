@@ -1,7 +1,8 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type UpdatedEvent = {
@@ -10,7 +11,7 @@ type UpdatedEvent = {
 };
 
 /** Every status move on a contract is an audit event, whoever made it: UI, API, workflow or our own functions. */
-const handler = async (event: unknown) => {
+const handler = async (event: unknown, context?: RunContext) => {
   const e = event as UpdatedEvent;
   const updated = e.properties?.updatedFields ?? [];
   if (!updated.includes('status')) return { recorded: false, reason: 'status unchanged' };
@@ -21,7 +22,7 @@ const handler = async (event: unknown) => {
   const recorded = await recordDocumentEvent({
     eventType: 'STATUS_CHANGED',
     name: `Status ${before ?? '?'} → ${after ?? '?'} · ${name}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: e.recordId ?? null,
     detail: { before, after },
   });

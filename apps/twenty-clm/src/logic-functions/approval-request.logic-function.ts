@@ -2,7 +2,8 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -15,7 +16,7 @@ const bad = (message: string, status = 400) => new Response(JSON.stringify({ err
  * Reachable as POST /s/approvals/request, as the "Request approval" workflow action, and from the shipped manual workflow.
  * Accepts a flat contractId or the bulk records[] shape from a selection.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
   const contractId = input.contractId ?? input.records?.[0]?.id;
   if (!contractId) return bad('contractId is required');
@@ -67,7 +68,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'APPROVAL_REQUESTED',
     name: `Approval ${step} requested · ${contract.name ?? 'contract'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: contract.id,
     documentVersionId,
     detail: { approvalId: approval.id, step, approverId: input.approverId ?? null },

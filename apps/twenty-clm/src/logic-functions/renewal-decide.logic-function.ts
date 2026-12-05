@@ -3,7 +3,8 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { RENEWAL_DECISIONS, applyRenewalDecision } from 'src/utils/apply-renewal-decision.util';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -16,7 +17,7 @@ const bad = (message: string, status = 400) => new Response(JSON.stringify({ err
  * closes every open renewal/expiry obligation on the contract, and moves the contract:
  * Renew → Renewed with a new end date (the next sweep will raise the next notice); Renegotiate → In negotiation; Terminate → Terminated.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
   if (!input.contractId || !input.decision || !(RENEWAL_DECISIONS as readonly string[]).includes(input.decision)) {
     return bad('contractId and decision (RENEW, RENEGOTIATE or TERMINATE) are required');
@@ -61,7 +62,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'RENEWAL_DECIDED',
     name: `${input.decision === 'RENEW' ? 'Renewed' : input.decision === 'RENEGOTIATE' ? 'Renegotiation opened' : 'Terminated'} · ${contract.name ?? 'contract'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: contract.id,
     detail: { decision: input.decision, previousEndDate: contract.endDate ?? null, newEndDate: effect.newEndDate, obligationsClosed: toClose.length, note: input.note ?? '' },
   });

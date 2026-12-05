@@ -2,7 +2,8 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -11,7 +12,7 @@ type Input = { obligationId?: string; status?: 'OPEN' | 'DONE' | 'CANCELLED'; no
 const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
 
 /** Mark an ordinary obligation (payment, deliverable, report) done or cancelled, or reopen it. */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { obligationId, status, note } = routeBody<Input>(event);
   if (!obligationId || !status) return bad('obligationId and status are required');
   const client = new CoreApiClient({ runAs: 'application' });
@@ -33,7 +34,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'OBLIGATION_UPDATED',
     name: `Obligation ${status.toLowerCase()} · ${obligation.name ?? 'obligation'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: obligation.contractId ?? null,
     detail: { obligationId, status, outcome, note: note ?? '' },
   });

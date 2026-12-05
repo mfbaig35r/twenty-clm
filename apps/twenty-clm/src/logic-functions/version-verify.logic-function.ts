@@ -7,14 +7,15 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { hashStream } from 'src/utils/hash-stream.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Input = { documentVersionId?: string };
 
 /** Re-hash the stored object and compare with the hash recorded at creation. */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { documentVersionId } = routeBody<Input>(event);
 
   if (!documentVersionId) {
@@ -38,7 +39,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'VERSION_VERIFIED',
     name: `${ok ? 'Verified' : 'VERIFY FAILED'} · ${documentVersion.fileName ?? 'document'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: documentVersion.contractId ?? null,
     documentVersionId: documentVersion.id,
     detail: { ok, recordedSha256: documentVersion.sha256, computedSha256: computed.sha256 },

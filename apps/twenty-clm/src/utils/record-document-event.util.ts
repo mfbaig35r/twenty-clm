@@ -22,6 +22,8 @@ export type RecordDocumentEventInput = {
   eventType: DocumentEventType;
   name: string;
   actor?: string;
+  /** Workspace member behind the actor, kept in the detail so the name can be re-resolved later. */
+  actorMemberId?: string | null;
   contractId?: string | null;
   documentVersionId?: string | null;
   detail?: Record<string, unknown>;
@@ -64,7 +66,7 @@ const appendDocumentEvent = async (input: RecordDocumentEventInput): Promise<{ i
     actor: input.actor ?? 'application',
     contractId: input.contractId ?? null,
     documentVersionId: input.documentVersionId ?? null,
-    detail: JSON.stringify(input.detail ?? {}),
+    detail: JSON.stringify({ ...(input.detail ?? {}), ...(input.actorMemberId ? { actorMemberId: input.actorMemberId } : {}) }),
   };
   const hash = chainDocumentEvent(chained);
   const created = await client.mutation({

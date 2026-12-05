@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { buildStorageKey } from 'src/utils/build-storage-key.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -23,7 +24,7 @@ const bad = (error: string, status = 400) => new Response(JSON.stringify({ error
  * RED-5. Make the copy that goes to the other side: internal comments and the add-in's marker part removed,
  * the redline kept, stored as its own version with source EXPORTED so what left the house is on record.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
   if (!input.documentVersionId) return bad('documentVersionId is required');
 
@@ -56,7 +57,7 @@ const handler = async (event: RoutePayload) => {
   await s3.send(new PutObjectCommand({ Bucket: storage.bucketVersions, Key: storageKey, Body: stripped.bytes, ContentType: DOCX }));
   const removedLabel = stripped.removed.length === 1 ? '1 internal comment' : `${stripped.removed.length} internal comments`;
   const version = await storeDocumentVersion(s3, storage, {
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: documentVersion.contractId,
     storageKey,
     fileName: exportName,
@@ -68,7 +69,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'EXPORT_CREATED',
     name: `Counterparty copy · ${version.name}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: documentVersion.contractId,
     documentVersionId: version.id,
     detail: { sourceVersionId: documentVersion.id, removed: stripped.removed, kept: stripped.kept, removedParts: stripped.removedParts, stripAllComments: input.stripAllComments === true },

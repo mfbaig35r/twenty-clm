@@ -5,7 +5,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { type RoutingRuleCandidate } from 'src/types/routing-rule-candidate';
 import { matchRoutingRule } from 'src/utils/match-routing-rule.util';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -19,7 +20,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
  * INT-3 triage. Runs when a contract is created (and on demand at POST /s/intake/route).
  * If the request has no owner yet, the best active Routing Rule assigns one. Never overrides a chosen owner.
  */
-const handler = async (event: unknown) => {
+const handler = async (event: unknown, context?: RunContext) => {
   const asEvent = event as CreatedEvent;
   const contractId = asEvent.recordId ?? asEvent.properties?.after?.id ?? routeBody<RouteInput>(event).contractId;
   if (!contractId) return json({ error: 'contractId is required' }, 400);
@@ -51,7 +52,7 @@ const handler = async (event: unknown) => {
   await recordDocumentEvent({
     eventType: 'INTAKE_ROUTED',
     name: `Routed to owner · ${contract.name ?? 'contract'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId,
     detail: { ruleId: rule.id, ownerId: rule.assigneeId },
   });

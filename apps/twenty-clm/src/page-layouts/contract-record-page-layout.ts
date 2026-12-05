@@ -11,6 +11,7 @@ const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26
 const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
 const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER = 'a55d76f0-ab91-485e-958f-66978df8f46e';
 const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
+const CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER = 'c1d2e3f4-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
@@ -103,6 +104,25 @@ export default definePageLayout({
           type: 'FRONT_COMPONENT',
           heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER },
+        },
+      ],
+    },
+    {
+      universalIdentifier: 'c8335b30-043f-499c-a399-d3a407c60c82',
+      title: 'History',
+      position: 19,
+      icon: 'IconHistory',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: '3d4db906-50e9-46e2-a9d4-a4b4ac7c11c2',
+          title: 'History',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier: CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER,
+          },
         },
       ],
     },

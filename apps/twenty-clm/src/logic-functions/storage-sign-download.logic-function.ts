@@ -5,7 +5,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
@@ -15,7 +16,7 @@ type Input = { documentVersionId?: string };
 const DOWNLOAD_URL_TTL_SECONDS = 5 * 60;
 
 /** Short-lived presigned GET for one document version. The caller's own read permission on the record is what gates this. */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { documentVersionId } = routeBody<Input>(event);
 
   if (!documentVersionId) {
@@ -45,7 +46,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'VERSION_DOWNLOADED',
     name: `Downloaded · ${documentVersion.fileName ?? 'document'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: documentVersion.contractId ?? null,
     documentVersionId: documentVersion.id,
     detail: { fileName: documentVersion.fileName, locked: documentVersion.isLocked === true },

@@ -17,6 +17,7 @@ type StoreInput = {
   note: string;
   /** Who caused the version; defaults to the app itself. */
   actor?: string;
+  actorMemberId?: string | null;
 };
 
 type StoredVersion = { id: string; name: string; versionNumber: number; sha256: string; sizeBytes: number };
@@ -74,6 +75,7 @@ export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, 
     eventType: 'VERSION_CREATED',
     name: `Version created · ${stored.name}`,
     actor: input.actor,
+    actorMemberId: input.actorMemberId,
     contractId: input.contractId,
     documentVersionId: stored.id,
     detail: { versionNumber, fileName: input.fileName, sha256, sizeBytes, source: input.source, authoringSurface: input.authoringSurface },

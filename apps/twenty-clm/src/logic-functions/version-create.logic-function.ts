@@ -3,7 +3,8 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
@@ -19,7 +20,7 @@ type Input = {
 };
 
 /** Turn an object the browser just uploaded into the next Document Version of its contract. */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
 
   if (!input.contractId || !input.storageKey || !input.fileName) {
@@ -35,7 +36,7 @@ const handler = async (event: RoutePayload) => {
   const config = readStorageConfig();
 
   return storeDocumentVersion(createS3Client(config, 'internal'), config, {
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: input.contractId,
     storageKey: input.storageKey,
     fileName: input.fileName,

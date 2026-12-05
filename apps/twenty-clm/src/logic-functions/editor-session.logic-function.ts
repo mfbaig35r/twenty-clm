@@ -5,7 +5,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { buildEditorShell } from 'src/utils/build-editor-shell.util';
 import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -20,7 +21,7 @@ const SESSION_TTL_SECONDS = 10 * 60;
  * to frame via srcdoc, plus a standalone URL. The session token lets the unauthenticated shell and
  * callback routes know which version is meant.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { documentVersionId } = routeBody<Input>(event);
   if (!documentVersionId) {
     return new Response(JSON.stringify({ error: 'documentVersionId is required' }), { status: 400, headers: { 'content-type': 'application/json' } });
@@ -50,7 +51,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'EDITOR_OPENED',
     name: `Editor opened · ${session.fileName}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: documentVersion.contractId,
     documentVersionId,
     detail: { readOnly: documentVersion.isLocked === true, documentKey: shell.config.document.key },

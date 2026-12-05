@@ -2,7 +2,8 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { actorFromEvent } from 'src/utils/actor-from-event.util';
+import { type RunContext } from 'src/types/run-context';
+import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -15,7 +16,7 @@ const bad = (message: string, status = 400) => new Response(JSON.stringify({ err
  * Record a decision on an approval step, then derive the contract's status from all of its steps:
  * any rejection → In negotiation; all approved → Approved; otherwise still Pending approval.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { approvalId, decision, comment } = routeBody<Input>(event);
   if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED')) return bad('approvalId and decision (APPROVED or REJECTED) are required');
 
@@ -42,7 +43,7 @@ const handler = async (event: RoutePayload) => {
   await recordDocumentEvent({
     eventType: 'APPROVAL_DECIDED',
     name: `Approval ${decision.toLowerCase()} · step ${approval.step ?? '?'}`,
-    actor: actorFromEvent(event),
+    ...(await describeActor(event, context)),
     contractId: approval.contractId,
     detail: { approvalId, decision, comment: comment ?? '', contractStatus },
   });
