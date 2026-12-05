@@ -24,10 +24,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const rest = async (method, p, body) => {
   for (let attempt = 0; ; attempt += 1) {
-    await sleep(150);
+    await sleep(400);
     const r = await fetch(`${BASE}${p}`, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
     if (r.status === 429 && attempt < 8) { await sleep(4000 * (attempt + 1)); continue; }
     const j = await r.json().catch(() => null);
+    // The application's own limit (500 calls a minute across its functions) surfaces as a 500 from inside a route.
+    if (r.status === 500 && /rate limit/i.test(JSON.stringify(j)) && attempt < 6) { console.log('  rate limited, waiting a minute'); await sleep(65_000); continue; }
     if (!r.ok) throw new Error(`${method} ${p} → ${r.status} ${JSON.stringify(j).slice(0, 160)}`);
     return j;
   }
@@ -154,13 +156,17 @@ const existing = (await rest('GET', '/rest/contracts?limit=200')).data.contracts
 const thisYear = new Date().getUTCFullYear();
 let loaded = 0, skipped = 0, proposals = 0;
 for (const c of chosen) {
-  if (existing.find((e) => (e.summary ?? '').includes(c.row.accession) && (e.summary ?? '').includes(c.row.exhibit_type))) { skipped += 1; continue; }
+  const present = existing.find((e) => (e.summary ?? '').includes(c.row.accession) && (e.summary ?? '').includes(c.row.exhibit_type));
+  if (present) {
+    const versions = (await rest('GET', `/rest/documentVersions?limit=1&filter=contractId[eq]:"${present.id}"`)).data.documentVersions;
+    if (versions.length > 0) { skipped += 1; continue; }
+  }
   const year = Number(c.row.filing_date.slice(0, 4));
-  const contract = (await rest('POST', '/rest/contracts', {
+  const contract = present ?? ((await rest('POST', '/rest/contracts', {
     name: c.title, contractType: c.contractType, status: year >= thisYear - 3 ? 'ACTIVE' : 'EXPIRED', effectiveDate: c.row.filing_date,
     ...(c.counterparty ? { counterpartyId: await companyId(c.counterparty) } : {}),
     summary: `Migrated from EDGAR: ${c.row.form} ${c.row.accession}, ${c.row.exhibit_type}, filed ${c.row.filing_date}. Source: ${c.row.url}`,
-  })).data.createContract;
+  })).data.createContract);
   const fileName = `${c.title.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim()}.docx`;
   const up = await route('storage/sign-upload', { contractId: contract.id, fileName, contentType: DOCX });
   await fetch(up.uploadUrl, { method: 'PUT', body: c.doc.docx, headers: { 'content-type': DOCX } });

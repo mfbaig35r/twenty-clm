@@ -65,3 +65,24 @@ should read as that company.
 
 The documents, parties, dates and titles are real public filings. The lifecycle around them (the status
 split, the extraction proposals, anything the synthetic seed adds) is staged. Say so in a demo.
+
+## Result on Plug Power, 5 December 2026
+
+The download found 263 exhibits (256 unique) across 536 of Plug Power's 2,303 filings, 32 MB. From 2012
+onward, 71 are business contracts; the seed loaded all of them in two runs (Twenty's application rate limit,
+500 calls a minute, interrupted the first; the seed now waits it out and resumes).
+
+| | |
+| --- | --- |
+| Contracts loaded | 71, every one with its executed copy as a .docx version and searchable text |
+| Counterparties read | 44 (Walmart, Amazon, Wells Fargo Equipment Finance, NY Green Bank, Generate Lending, Silicon Valley Bank, Stream US Data Centers, Campus Associates, Morgan Stanley, Axane, Emergent Power, and others) |
+| Left for legal to fill | 27, mostly securities purchase and registration rights agreements whose other party is "the investors listed on Schedule A" |
+| Types | 54 Other (financing paper dominates a growth company's exhibits), 9 leases, 4 MSA, 2 vendor, 2 licence |
+| Status | 18 Active (filed in the last three years), 53 Expired |
+| Extraction proposals | 21 from the built-in provider; the Walmart licence's proposal corrects the effective date from the filing date to the date in the text |
+
+Executive pay exhibits were excluded: Plug Power's register is roughly one fifth employment and equity paper.
+
+The remaining weak spots are honest ones. Titles for scanned exhibits come from OCR and can read oddly;
+the type guess calls every financing document Other because the model has no Financing type; and a few
+amendments are titled "Amendment" or "Second Amendment" because that is all the document says at the top.
