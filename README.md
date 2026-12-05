@@ -16,7 +16,7 @@ built up to the point where an account or a key is needed. See `docs/build-plan.
 | `apps/word-addin` | Office.js task pane: pull a version into Word, push it back, compare with an earlier one |
 | `services/editor-shell` | One static page that mounts OnlyOffice from a signed config, served from the document server |
 | `infra` | Local compose for MinIO and OnlyOffice, the dev API key, seed data, workspace roles, the security matrix, the fidelity harness, Playwright helpers |
-| `docs` | Requirements (v1, v2), build plan, roles, security matrix, fidelity harness, reports |
+| `docs` | Requirements (v1, v2), build plan, deployment, security overview and matrix, roles, fidelity harness, reports |
 
 ## How it fits together
 
