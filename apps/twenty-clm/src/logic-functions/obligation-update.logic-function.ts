@@ -5,6 +5,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import { type Recurrence, nextOccurrence } from 'src/utils/next-occurrence.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -17,7 +18,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!obligationId || !status) return bad('obligationId and status are required');
   const client = new CoreApiClient({ runAs: 'application' });
   const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
-  const { obligation } = await client.query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true } }).catch(() => ({ obligation: null }));
+  const { obligation } = await client
+    .query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true, kind: true, dueDate: true, recurrence: true, ownerId: true } })
+    .catch(() => ({ obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
   try {
     await assertCallerCanUpdate(event, 'obligation', obligation.id);
@@ -31,14 +34,37 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       id: true,
     },
   });
+  // OBL-2: closing a recurring obligation opens the next one, same owner, one period on.
+  let nextObligationId: string | null = null;
+  const nextDue = status === 'DONE' && obligation.dueDate ? nextOccurrence(obligation.dueDate, (obligation.recurrence ?? 'NONE') as Recurrence) : null;
+  if (nextDue) {
+    const created = await client.mutation({
+      createObligation: {
+        __args: {
+          data: {
+            name: obligation.name ?? 'Obligation',
+            kind: obligation.kind ?? 'OTHER',
+            status: 'OPEN',
+            dueDate: nextDue,
+            recurrence: obligation.recurrence ?? 'NONE',
+            description: (obligation.description ?? '').split('\n')[0],
+            ...(obligation.contractId ? { contractId: obligation.contractId } : {}),
+            ...(obligation.ownerId ? { ownerId: obligation.ownerId } : {}),
+          },
+        },
+        id: true,
+      },
+    });
+    nextObligationId = created.createObligation?.id ?? null;
+  }
   await recordDocumentEvent({
     eventType: 'OBLIGATION_UPDATED',
     name: `Obligation ${status.toLowerCase()} · ${obligation.name ?? 'obligation'}`,
     ...(await describeActor(event, context)),
     contractId: obligation.contractId ?? null,
-    detail: { obligationId, status, outcome, note: note ?? '' },
+    detail: { obligationId, status, outcome, note: note ?? '', nextObligationId, nextDue },
   });
-  return { obligationId, status, outcome };
+  return { obligationId, status, outcome, nextObligationId, nextDue };
 };
 
 export default defineLogicFunction({

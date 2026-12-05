@@ -8,7 +8,17 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice
 await page.goto('http://localhost:2020/', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.body.innerText.includes('Workspace'), null, { timeout: 30000 });
 await page.waitForTimeout(1000);
-await page.getByText(navText, { exact: true }).locator('visible=true').first().click();
+// Items inside a collapsed folder are not visible: open the Contracts and Legal library folders first.
+let target = page.getByText(navText, { exact: true }).locator('visible=true');
+if (!(await target.count())) {
+  for (const folder of ['Contracts', 'Legal library']) {
+    const f = page.getByText(folder, { exact: true }).locator('visible=true').first();
+    if (await f.count()) { await f.click(); await page.waitForTimeout(500); }
+    target = page.getByText(navText, { exact: true }).locator('visible=true');
+    if (await target.count()) break;
+  }
+}
+await target.first().click();
 await page.waitForTimeout(3500);
 await page.screenshot({ path: out });
 console.log(JSON.stringify({ url: page.url(), out, errors: errors.slice(0, 5), hasFrontComponentError: /FrontComponent error/i.test(await page.locator('body').innerText()) }, null, 1));
