@@ -164,7 +164,8 @@ for (const c of chosen) {
   const year = Number(c.row.filing_date.slice(0, 4));
   const contract = present ?? ((await rest('POST', '/rest/contracts', {
     name: c.title, contractType: c.contractType, status: year >= thisYear - 3 ? 'ACTIVE' : 'EXPIRED', effectiveDate: c.row.filing_date,
-    ...(c.counterparty ? { counterpartyId: await companyId(c.counterparty) } : {}),
+    // A person, not a company, sits on the other side of employment paper: no Company record for those.
+    ...(c.counterparty && c.contractType !== 'EMPLOYMENT' ? { counterpartyId: await companyId(c.counterparty) } : {}),
     summary: `Migrated from EDGAR: ${c.row.form} ${c.row.accession}, ${c.row.exhibit_type}, filed ${c.row.filing_date}. Source: ${c.row.url}`,
   })).data.createContract);
   const fileName = `${c.title.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim()}.docx`;
