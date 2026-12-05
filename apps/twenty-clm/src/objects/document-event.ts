@@ -40,6 +40,8 @@ export default defineObject({
         { value: 'OBLIGATION_UPDATED', label: 'Obligation updated', position: 11, color: 'mint' },
         { value: 'EXPORT_CREATED', label: 'External copy exported', position: 12, color: 'gray' },
         { value: 'LOG_EXPORTED', label: 'Log exported', position: 13, color: 'gray' },
+        { value: 'EXTRACTION_PROPOSED', label: 'Extraction proposed', position: 14, color: 'violet' },
+        { value: 'EXTRACTION_DECIDED', label: 'Extraction decided', position: 15, color: 'violet' },
       ],
     },
     { universalIdentifier: '3c94c875-51b8-4dae-8b43-dbf06e72837f', type: FieldType.DATE_TIME, name: 'occurredAt', label: 'Occurred at', icon: 'IconClock', defaultValue: null, isNullable: true },

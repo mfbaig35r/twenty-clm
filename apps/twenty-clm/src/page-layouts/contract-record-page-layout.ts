@@ -12,6 +12,7 @@ const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b4
 const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER = 'a55d76f0-ab91-485e-958f-66978df8f46e';
 const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
 const CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER = 'c1d2e3f4-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+const CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER = 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
@@ -122,6 +123,25 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier: CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER,
+          },
+        },
+      ],
+    },
+    {
+      universalIdentifier: '7cf98c1e-c4a0-4505-ac97-2813c3444d8e',
+      title: 'Review',
+      position: 18.5,
+      icon: 'IconSparkles',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: 'bc6f7cd6-f057-4f6b-8c71-d2912fa9c708',
+          title: 'Extraction review',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier: CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

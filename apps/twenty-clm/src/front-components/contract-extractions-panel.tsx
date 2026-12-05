@@ -1,0 +1,165 @@
+import { useCallback, useEffect, useState } from 'react';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { RestApiClient } from 'twenty-client-sdk/rest';
+import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
+import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { IconCheck, IconRefresh, IconSparkles, IconX } from 'twenty-ui/icon';
+import { Tag } from 'twenty-ui/primitives/data-display';
+import { Button } from 'twenty-ui/primitives/input';
+import { Card } from 'twenty-ui/primitives/surfaces';
+import { Text } from 'twenty-ui/primitives/typography';
+import { useTheme } from 'twenty-ui/theme';
+
+import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { SelectField } from 'src/front-components/ui/select-field';
+
+type ProposalRow = { id: string; name: string; contractField: string; proposedValue: string; currentValue: string; confidence: number | null; quote: string; status: string | null; provider: string; model: string; documentVersion: { name: string } | null; createdAt: string };
+type VersionOption = { id: string; name: string; source: string | null };
+
+const LABEL: Record<string, string> = { counterpartyName: 'Counterparty', effectiveDate: 'Effective date', endDate: 'End date', noticePeriodDays: 'Notice period (days)', autoRenew: 'Auto-renews', governingLaw: 'Governing law', value: 'Value' };
+const confidenceColor = (c: number | null): 'green' | 'yellow' | 'gray' => (c === null ? 'gray' : c >= 0.7 ? 'green' : c >= 0.5 ? 'yellow' : 'gray');
+
+const load = async (contractId: string) => {
+  const client = new CoreApiClient();
+  const [{ extractionProposals }, { documentVersions }] = await Promise.all([
+    client.query({
+      extractionProposals: {
+        __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ createdAt: 'DescNullsLast' }], first: 100 },
+        edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, quote: true, status: true, provider: true, model: true, createdAt: true, documentVersion: { name: true } } },
+      },
+    }),
+    client.query({ documentVersions: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 30 }, edges: { node: { id: true, name: true, source: true } } } }),
+  ]);
+  return { rows: (extractionProposals?.edges ?? []).map((e) => e.node as ProposalRow), versions: (documentVersions?.edges ?? []).map((e) => e.node as VersionOption) };
+};
+
+/** Review tab: values a provider read from a document, each beside the current value, accepted or rejected one click at a time. */
+const ContractExtractionsPanel = () => {
+  const theme = useTheme();
+  const contractId = useRecordId();
+  const [rows, setRows] = useState<ProposalRow[] | null>(null);
+  const [versions, setVersions] = useState<VersionOption[]>([]);
+  const [versionId, setVersionId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [off, setOff] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!contractId) return;
+    try {
+      const r = await load(contractId);
+      setRows(r.rows);
+      setVersions(r.versions);
+      setVersionId((v) => v ?? r.versions[0]?.id ?? null);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [contractId]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const propose = async () => {
+    if (!versionId) return;
+    setBusy('propose');
+    try {
+      const r = await new RestApiClient().post<{ proposed: unknown[]; unchanged: number; provider: string }>('/s/extractions/propose', { documentVersionId: versionId });
+      setOff(null);
+      await enqueueSnackbar({ message: `${r.proposed.length} proposal${r.proposed.length === 1 ? '' : 's'} from ${r.provider}${r.unchanged ? `, ${r.unchanged} already matched` : ''}`, variant: 'success' });
+      await refresh();
+    } catch (e) {
+      const message = (e as Error).message;
+      if (/Extraction is off/.test(message)) setOff(message);
+      else await enqueueSnackbar({ message: 'Could not extract', detailedMessage: message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const decide = async (row: ProposalRow, decision: 'ACCEPT' | 'REJECT') => {
+    setBusy(`${decision}:${row.id}`);
+    try {
+      await new RestApiClient().post('/s/extractions/decide', { proposalId: row.id, decision });
+      await enqueueSnackbar({ message: decision === 'ACCEPT' ? `${LABEL[row.contractField] ?? row.contractField} set to ${row.proposedValue}` : `${LABEL[row.contractField] ?? row.contractField} proposal set aside`, variant: decision === 'ACCEPT' ? 'success' : 'info' });
+      await refresh();
+    } catch (e) {
+      await enqueueSnackbar({ message: 'Could not record the decision', detailedMessage: (e as Error).message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const open = (rows ?? []).filter((r) => r.status === 'PROPOSED');
+  const decided = (rows ?? []).filter((r) => r.status !== 'PROPOSED');
+
+  const renderRow = (row: ProposalRow, withActions: boolean) => (
+    <Card.Content key={row.id} divider style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['1'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+        <Text weight="medium">{LABEL[row.contractField] ?? row.contractField}</Text>
+        <Tag color={confidenceColor(row.confidence)}>{row.confidence === null ? 'confidence ?' : `${Math.round(row.confidence * 100)}% confidence`}</Tag>
+        {row.status && row.status !== 'PROPOSED' && <Tag color={row.status === 'ACCEPTED' ? 'green' : 'gray'}>{row.status === 'ACCEPTED' ? 'Accepted' : 'Rejected'}</Tag>}
+        <div style={{ flex: 1 }} />
+        {withActions && (
+          <>
+            <Button size="sm" variant="solid" color="success" startIcon={<IconCheck size={14} />} loading={busy === `ACCEPT:${row.id}`} disabled={busy !== null} onClick={() => void decide(row, 'ACCEPT')}>
+              Accept
+            </Button>
+            <Button size="sm" variant="outline" startIcon={<IconX size={14} />} loading={busy === `REJECT:${row.id}`} disabled={busy !== null} onClick={() => void decide(row, 'REJECT')}>
+              Reject
+            </Button>
+          </>
+        )}
+      </div>
+      <Text size="sm">
+        {row.currentValue ? `${row.currentValue} → ` : 'empty → '}
+        <strong>{row.proposedValue}</strong>
+      </Text>
+      {row.quote && (
+        <Text size="xs" color="light">
+          “{row.quote}” · {row.documentVersion?.name ?? 'version'} · {row.provider} {row.model}
+        </Text>
+      )}
+    </Card.Content>
+  );
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
+      <PanelHeader
+        title="Extraction review"
+        description="Values read from a document by the configured provider, beside what the contract holds now. Nothing is written until you accept it, and every decision is recorded."
+        actions={
+          <>
+            <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()} disabled={busy !== null}>
+              Refresh
+            </Button>
+            <SelectField ariaLabel="Version to read" size="sm" width={260} value={versionId} onValueChange={setVersionId} items={versions.map((v) => ({ value: v.id, label: `${v.name}${v.source ? ` (${v.source.toLowerCase()})` : ''}` }))} placeholder="Pick a version" />
+            <Button size="sm" variant="solid" color="accent" startIcon={<IconSparkles size={14} />} loading={busy === 'propose'} disabled={busy !== null || !versionId} onClick={() => void propose()}>
+              Extract
+            </Button>
+          </>
+        }
+      />
+      {error && <Callout status="error" title="Could not load proposals" description={error} fullWidth />}
+      {off && <Callout status="info" title="Extraction is switched off" description="Set AI_PROVIDER to stub (built-in heuristics, nothing leaves the server) or anthropic (with AI_API_KEY) under Settings > Apps > Twenty CLM > Variables." fullWidth />}
+      {rows !== null && rows.length === 0 && !off && <Callout status="info" title="No proposals yet" description="Counterparty and migrated versions are read automatically when a provider is configured. Pick a version and press Extract to run it now." fullWidth />}
+      {open.length > 0 && <Card.Root fullWidth>{open.map((row) => renderRow(row, true))}</Card.Root>}
+      {decided.length > 0 && (
+        <>
+          <Text size="xs" color="light">Decided</Text>
+          <Card.Root fullWidth>{decided.map((row) => renderRow(row, false))}</Card.Root>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default defineFrontComponent({
+  universalIdentifier: 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70',
+  name: 'contract-extractions-panel',
+  description: 'Review values proposed from a document and accept or reject each one',
+  component: ContractExtractionsPanel,
+  widgetAvailability: { pageLayoutType: PageLayoutType.RECORD_PAGE, objectUniversalIdentifiers: [CLM_OBJECT.contract] },
+});

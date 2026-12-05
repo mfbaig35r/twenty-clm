@@ -1,0 +1,31 @@
+import { type ExtractableField } from 'src/extraction/types';
+
+export type ContractSnapshot = {
+  effectiveDate?: string | null;
+  endDate?: string | null;
+  noticePeriodDays?: number | null;
+  autoRenew?: boolean | null;
+  governingLaw?: string | null;
+  value?: { amountMicros?: number | string | null; currencyCode?: string | null } | null;
+  counterparty?: { name?: string | null } | null;
+};
+
+/** The contract's current value for a field, in the same display form proposals use, so the two compare. */
+export const currentContractValue = (contract: ContractSnapshot, field: ExtractableField): string => {
+  switch (field) {
+    case 'counterpartyName':
+      return contract.counterparty?.name ?? '';
+    case 'effectiveDate':
+      return contract.effectiveDate?.slice(0, 10) ?? '';
+    case 'endDate':
+      return contract.endDate?.slice(0, 10) ?? '';
+    case 'noticePeriodDays':
+      return contract.noticePeriodDays === null || contract.noticePeriodDays === undefined ? '' : String(contract.noticePeriodDays);
+    case 'autoRenew':
+      return contract.autoRenew === null || contract.autoRenew === undefined ? '' : String(contract.autoRenew);
+    case 'governingLaw':
+      return contract.governingLaw ?? '';
+    case 'value':
+      return contract.value?.amountMicros ? `${contract.value.currencyCode ?? 'GBP'} ${Number(contract.value.amountMicros) / 1_000_000}` : '';
+  }
+};

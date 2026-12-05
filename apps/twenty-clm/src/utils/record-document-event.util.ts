@@ -16,7 +16,9 @@ export type DocumentEventType =
   | 'RENEWAL_DECIDED'
   | 'OBLIGATION_UPDATED'
   | 'EXPORT_CREATED'
-  | 'LOG_EXPORTED';
+  | 'LOG_EXPORTED'
+  | 'EXTRACTION_PROPOSED'
+  | 'EXTRACTION_DECIDED';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;

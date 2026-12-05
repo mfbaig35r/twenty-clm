@@ -27,9 +27,9 @@ Twenty view, filter, workflow and permission applies to them. The app adds:
 - **Logic functions** behind `/s/` routes for everything that touches files or needs to run as the app:
   presigned uploads and downloads, version creation with SHA-256 and text extraction, template filling,
   the browser editor session and save callback, approvals, renewal decisions, the counterparty export,
-  the daily renewal sweep and the daily audit-log export.
-- **Front components** on the contract page: Versions, Editor, Approvals, Obligations, History, plus an
-  overview page and a request form.
+  extraction proposals and decisions, the daily renewal sweep and the daily audit-log export.
+- **Front components** on the contract page: Versions, Editor, Approvals, Obligations, History, Review,
+  plus an overview page, a metrics page and a request form.
 - **Storage** in any S3-compatible bucket: a versioned bucket for every file, an object-locked bucket for
   signed copies and the audit-log exports. Nothing is ever overwritten; each save is a new version.
 - **An audit log** (`documentEvent`) that only the app can write, hash-chained in sequence, exported daily
@@ -83,7 +83,7 @@ node --experimental-strip-types infra/fidelity-harness.mjs --browser   # redline
 - A run triggered by an API key carries the app's role, not the key's, so routes refuse API keys unless
   the workspace opts in. Members are checked properly.
 - Validation rules are not enforced on the dev image; the request form enforces the same rules client side.
-- Signature (Docusign) and AI extraction wait on an account and a key respectively.
+- Signature (Docusign) waits on an account. AI extraction runs today with a built-in heuristic provider; the Anthropic provider is written but has not run live without a key.
 
 ## Licence
 

@@ -1,0 +1,40 @@
+import { parseDate } from 'src/extraction/stub-provider';
+import { type ExtractableField } from 'src/extraction/types';
+
+export type ContractPatch = Partial<{
+  effectiveDate: string;
+  endDate: string;
+  noticePeriodDays: number;
+  autoRenew: boolean;
+  governingLaw: string;
+  value: { amountMicros: number; currencyCode: string };
+}>;
+
+/** Turns a proposal's display value into the contract field's shape, or explains why it cannot. */
+export const coerceProposedValue = (field: Exclude<ExtractableField, 'counterpartyName'>, value: string): { patch: ContractPatch } | { error: string } => {
+  const v = value.trim();
+  switch (field) {
+    case 'effectiveDate':
+    case 'endDate': {
+      const iso = parseDate(v);
+      return iso ? { patch: { [field]: iso } } : { error: `"${v}" is not a date` };
+    }
+    case 'noticePeriodDays': {
+      const n = Number(v.replace(/[^\d.]/g, ''));
+      return Number.isFinite(n) && n > 0 ? { patch: { noticePeriodDays: Math.round(n) } } : { error: `"${v}" is not a number of days` };
+    }
+    case 'autoRenew': {
+      if (/^(true|yes)$/i.test(v)) return { patch: { autoRenew: true } };
+      if (/^(false|no)$/i.test(v)) return { patch: { autoRenew: false } };
+      return { error: `"${v}" is not yes or no` };
+    }
+    case 'governingLaw':
+      return v ? { patch: { governingLaw: v } } : { error: 'empty' };
+    case 'value': {
+      const m = v.match(/^([A-Za-z]{3}|[£$€])?\s*([\d,]+(?:\.\d+)?)\s*([A-Za-z]{3})?$/);
+      if (!m) return { error: `"${v}" is not an amount` };
+      const currency = ({ '£': 'GBP', $: 'USD', '€': 'EUR' } as Record<string, string>)[m[1] ?? ''] ?? (m[1] ?? m[3] ?? 'GBP').toUpperCase();
+      return { patch: { value: { amountMicros: Math.round(Number(m[2].replace(/,/g, '')) * 1_000_000), currencyCode: currency } } };
+    }
+  }
+};

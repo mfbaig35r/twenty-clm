@@ -16,7 +16,7 @@ export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
-  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com'],
+  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com', 'api.anthropic.com'],
   applicationVariables: {
     S3_ENDPOINT_INTERNAL: {
       universalIdentifier: 'c162c5c8-f7c6-47f0-9270-ac4c6cf83309',
@@ -86,6 +86,27 @@ export default defineApplication({
       description: 'OnlyOffice posts saves here. On Docker Desktop that is http://host.docker.internal:2020; in production it is your Twenty URL.',
       type: 'TEXT',
       value: 'http://host.docker.internal:2020',
+    },
+    AI_PROVIDER: {
+      universalIdentifier: '6f1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b',
+      label: 'AI extraction provider',
+      description: 'off (default), stub (built-in heuristics, no model, no data leaves the server) or anthropic (needs AI_API_KEY). Proposals are only ever written to a contract after a person accepts them.',
+      type: 'TEXT',
+      value: 'off',
+    },
+    AI_MODEL: {
+      universalIdentifier: '7a2b3c4d-5e6f-4071-9b8c-0d1e2f3a4b5c',
+      label: 'AI model',
+      description: 'Model id for the anthropic provider. Recorded on every proposal.',
+      type: 'TEXT',
+      value: 'claude-sonnet-5',
+    },
+    AI_API_KEY: {
+      universalIdentifier: '8b3c4d5e-6f70-4182-8c9d-1e2f3a4b5c6d',
+      label: 'AI API key',
+      description: 'API key for the anthropic provider.',
+      type: 'TEXT',
+      isSecret: true,
     },
     ROUTES_ACCEPT_API_KEYS: {
       universalIdentifier: '3e6b1f2a-8c4d-4e5f-9a0b-7c6d5e4f3a2b',

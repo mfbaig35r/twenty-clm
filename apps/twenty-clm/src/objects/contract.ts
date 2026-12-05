@@ -248,5 +248,15 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: '29552056-447d-4a99-b160-c3ecbfd636f1',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: '1b152339-7fed-49da-ab63-0f60dde97b98',
+      type: FieldType.RELATION,
+      name: 'extractionProposals',
+      label: 'Extraction proposals',
+      icon: 'IconSparkles',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.extractionProposal,
+      relationTargetFieldMetadataUniversalIdentifier: '1a1da19f-0552-4b15-aa0a-5b4fe04059ae',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });
