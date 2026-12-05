@@ -52,37 +52,75 @@ const convert = (file) => {
   return { docx: fs.readFileSync(docx), plain: plain.replace(/ /g, ' ') };
 };
 const tidy = (s) => s.replace(/\s+/g, ' ').replace(/^[\s"“”(]+|[\s"“”),.;:]+$/g, '').trim();
-const ENTITY = /,?\s*(an?\s+[A-Z][a-z]+(?:\s+[a-z]+)*\s+(?:corporation|company|limited liability company|limited partnership|partnership|L\.?L\.?C\.?|bank|association|trust|inc\.?|ltd\.?)|organized under[^,)]*|with (?:its )?(?:principal )?(?:offices?|place of business)[^,)]*|having its[^,)]*)/gi;
-const cleanParty = (raw) => tidy(raw.replace(/\((?:[^()]|\([^()]*\))*\)/g, '').replace(ENTITY, '').replace(/\b(the|THE)\s*$/, ''));
-const isSelf = (name) => name.toLowerCase().includes(SELF.toLowerCase().split(' ')[0].toLowerCase());
-const titleCase = (s) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|The|For|To|By|In|On|With|Between|Among)\b/g, (m) => m.toLowerCase()).replace(/^\w/, (m) => m.toUpperCase()).replace(/\bLlc\b/g, 'LLC').replace(/\bInc\b/g, 'Inc').replace(/\bL\.p\./g, 'L.P.');
-
-/** The other party in "by and between A ... and B ...". Best effort; what it cannot read stays empty for legal to fill. */
-const counterpartyFrom = (plain, description) => {
-  const head = plain.slice(0, 4000).replace(/\s+/g, ' ');
-  const m = head.match(/\b(?:by and )?(?:between|among)\s+(.{3,220}?)\s+and\s+(.{3,220}?)(?:[.;]|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|1\.|Background))/i);
-  const candidates = m ? [cleanParty(m[1]), cleanParty(m[2])] : [];
-  const other = candidates.find((c) => c && !isSelf(c) && c.length < 90 && /[A-Za-z]/.test(c));
-  if (other) return other;
-  const d = description.match(/\b(?:with|between|and)\s+([A-Z][A-Za-z0-9&.,' -]{2,80}?)(?:\s+(?:dated|effective|as of)|$)/);
-  return d && !isSelf(d[1]) ? tidy(d[1]) : null;
+const CORP = /\b(Inc|LLC|L\.L\.C|Ltd|Limited|Corp|Corporation|Company|Co|Bank|N\.A|Association|L\.P|LP|plc|PLC|Trust|Partners|Capital|Holdings|Group|GmbH|S\.A|AG|B\.V|Pte|Energy|Finance|Equipment|Management|Securities|Fund|University|Department|Agency|Authority|City|County|State of|Centers|Lending)\b\.?/;
+const STOP = /^(the|each|any|all|its|their|certain|those|such|an?|on behalf|together|collectively|as|and|or|by|company|holding company|lessor|lessee|licensor|licensee|supplier|customer|agent|date hereof|other rules)$|^(the|each|any|all|its|their|certain|those|such|an?|on behalf|together|collectively|as|and|or|by)\b|\[|undersigned|listed on|schedule|holder|lender|borrower|purchaser|buyer|seller|investor|party|parties|is dated|dated as of|hereinafter|hereof|herein|repayment/i;
+// Everything after the name is description: ", a Delaware corporation", ", as collateral agent", "with an address at", "on its behalf".
+const DESCRIPTOR = /,?\s*\b(?:an?\s+(?:[A-Za-z]+\s+){0,3}(?:corporation|company|limited|partnership|bank|banking|national|association|trust|division|société|public|exempt)|(?:[A-Z][a-z]+\s+)?(?:limited liability company|limited partnership)\b|organi[sz]ed\b|incorporated\b|existing\b|with\s+(?:its|an?|principal|offices?|registered)\b|having\b|located\b|whose\b|as\s+(?:[a-z]+\s+)*(?:agent|assignee|trustee|lender|lessor|lessee|purchaser|seller|borrower|guarantor|successor)\b|a division of|acting\b|on\s+(?:its|their)\s+(?:own\s+)?behalf|for\s+itself|together\b|collectively\b|in its capacity|solely\b|d\/b\/a\b|f\/k\/a\b|formerly\b)[\s\S]*$/;
+const cleanParty = (raw) => {
+  let v = raw.replace(/\((?:[^()]|\([^()]*\))*\)/g, ' ').replace(/\([^)]*$/, ' ').split(/;|\s[-–—]\s/)[0];
+  v = v.replace(DESCRIPTOR, '').replace(/,?\s*\bas\s+[a-z]*$/, '').replace(/,?\s*\b(individually|severally|jointly)\b.*$/i, '');
+  // Several parties listed: keep the first company.
+  v = v.replace(/^(.*?\b(?:LLC|L\.L\.C\.|Inc\.?|Ltd\.?|L\.P\.|LP|Corp\.?|Corporation|Co\.|plc|GmbH|S\.A\.?|N\.A\.|Association|Limited))\s*,\s*[A-Z"“].*$/, '$1');
+  v = v.replace(/,?\s*\d{2,5}\s+[A-Z][A-Za-z. ]+(?:Road|Rd|Street|St|Avenue|Ave|Blvd|Boulevard|Drive|Dr|Floor|Suite|Way|Lane|Plaza)\b.*$/, '');
+  v = v.replace(/,\s*(?:[A-Z][a-z]+\s*){1,3},\s*(?:[A-Z][a-z]+\s*){1,3}\s*\d{0,5}$/, '');
+  return tidy(v).replace(/^(the|THE)\s+/, '').replace(/,$/, '');
 };
-const titleFrom = (plain, description, row) => {
+const isSelf = (name) => name.toLowerCase().includes(SELF.toLowerCase().split(' ')[0].toLowerCase());
+const looksLikeParty = (name) => {
+  if (!name || name.length < 3 || name.length > 90 || STOP.test(name) || /\d{4}/.test(name)) return false;
+  const words = name.split(/\s+/);
+  if (words.some((w) => /^[A-Z]\.?$/.test(w)) && !CORP.test(name)) return false;      // "Andrew J"
+  if (CORP.test(name)) return true;
+  if (/^[A-Z][A-Z&.' -]{2,}$/.test(name)) return true;                                   // "AMAZON"
+  return words.length >= 2 && words.every((w) => /^[A-Z][A-Za-z&.'-]*$/.test(w));
+};
+const titleCase = (s) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|The|For|To|By|In|On|With|Between|Among|A|An|Or|As)\b/g, (m) => m.toLowerCase()).replace(/^\w/, (m) => m.toUpperCase()).replace(/\bLlc\b/g, 'LLC').replace(/\bInc\b/g, 'Inc').replace(/\bL\.p\./g, 'L.P.').replace(/\bN\.a\./g, 'N.A.').replace(/\bPpa\b/g, 'PPA').replace(/\bDoe\b/g, 'DOE').replace(/\bLlc,/g, 'LLC,');
+
+/** The text with table furniture and the EDGAR banner removed, so headings and parties read as prose. */
+const prose = (plain) => plain.split('\n').filter((l) => !/^\s*[-+:| ]+\s*$/.test(l) && !/^EX-\d/.test(l) && !/^\s*Exhibit \d/i.test(l)).map((l) => l.replace(/\[GRAPHIC\]/g, ' ').replace(/^\s*\|\s*|\s*\|\s*$/g, '').replace(/\s*\|\s*/g, '  ').trim()).join('\n');
+
+/** The other party. "by and between A ... and B ...", or a letter's "From:" line. What it cannot read stays empty. */
+const counterpartyFrom = (plain, description) => {
+  const text = prose(plain);
+  const head = text.slice(0, 6000).replace(/\s+/g, ' ');
+  const span = head.match(/\b(?:by and )?(?:between|among)\s+(.{3,500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s))/i)?.[1] ?? head.match(/\b(?:by and )?(?:between|among)\s+(.{3,300})/i)?.[1];
+  if (span) {
+    const parts = span.split(/\s*(?:,\s*)?\b(?:and|AND)\s+(?=[A-Z\[“"])/).map(cleanParty).filter(looksLikeParty);
+    const other = parts.find((c) => !isSelf(c));
+    if (other) return other;
+  }
+  const from = text.match(/^\s*(?:From|FROM):\s*(.+)$/m)?.[1];
+  if (from && looksLikeParty(cleanParty(from)) && !isSelf(from)) return cleanParty(from);
+  const d = description.match(/\b(?:with|between|and)\s+([A-Z][A-Za-z0-9&.,' -]{2,80}?)(?:\s+(?:dated|effective|as of)|$)/);
+  return d && looksLikeParty(tidy(d[1])) && !isSelf(d[1]) ? tidy(d[1]) : null;
+};
+const STRONG = /(AGREEMENT|LEASE|SUBLEASE|LICENSE|LICENCE|CONTRACT|INDENTURE|AMENDMENT|WAIVER|CONSENT|CONFIRMATION|GUARANTEE|GUARANTY)/i;
+const KEYWORD = /(AGREEMENT|LEASE|LICENSE|LICENCE|CONTRACT|AMENDMENT|LETTER|TERMS|MEMORANDUM|INDENTURE|NOTE|WARRANT|GUARANT|AWARD|ORDER|STATEMENT|WAIVER|CONSENT|CONFIRMATION|SUBLEASE|SCHEDULE)/i;
+const titleFrom = (plain, description, row, counterparty) => {
   const described = tidy(description.replace(/&amp;/g, '&'));
   if (described && !NUMBER_ONLY.test(described)) return titleCase(described.replace(/\s*\(incorporated by reference.*$/i, ''));
-  const heading = plain.split('\n').map((l) => l.trim()).filter((l) => l.length > 6 && l.length < 110 && /(AGREEMENT|LEASE|LICENSE|LICENCE|CONTRACT|AMENDMENT|LETTER|TERMS|MEMORANDUM|INDENTURE|NOTE|WARRANT|GUARANT|PLAN|AWARD|ORDER|STATEMENT)/i.test(l) && !/^exhibit/i.test(l)).slice(0, 1)[0];
-  return heading ? titleCase(heading) : `${row.exhibit_type} filed ${row.filing_date}`;
+  const text = prose(plain);
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 80);
+  const ok = (l) => l.length > 6 && l.length < 110 && !/[:|"“]$/.test(l) && !/^(re|from|to|date|for ffb)\b/i.test(l) && !/^["“|]/.test(l) && !/\bshall\b|\bmeans?\b|\bhereby\b|\bpage \d/i.test(l) && (l === l.toUpperCase() || /^[A-Z][^.]{0,100}$/.test(l));
+  const heading = lines.find((l) => ok(l) && STRONG.test(l)) ?? lines.find((l) => ok(l) && KEYWORD.test(l));
+  if (heading) return titleCase(heading.replace(/\s*[-–—]\s*(page \d+)?$/i, ''));
+  // An uppercase run ending in a keyword, anywhere in the first stretch (OCR'd scans put it mid-line).
+  const run = text.slice(0, 4000).replace(/\s+/g, ' ').match(/\b((?:[A-Z][A-Z&,'()-]*\s+){1,8}(?:AGREEMENT|LEASE|LICENSE|CONTRACT|AMENDMENT|NOTE|GUARANTEE|WAIVER|CONSENT|INDENTURE|CONFIRMATION))\b/);
+  if (run) return titleCase(run[1].replace(/^(THIS|THE)\s+/, ''));
+  if (/^\s*(From|FROM):/m.test(text)) return `Letter agreement${counterparty ? ` with ${counterparty}` : ''}`;
+  return `Exhibit ${row.exhibit_type.replace(/^EX-/, '')} (filed ${row.filing_date})`;
 };
 const typeFrom = (text) => {
   const t = text.toLowerCase();
   if (/non-?disclosure|confidentiality agreement|\bnda\b/.test(t)) return 'NDA';
+  if (/employ|offer letter|severance|contrat de travail/.test(t)) return 'EMPLOYMENT';
+  if (/securities purchase|debenture|note purchase|loan|credit agreement|indenture|registration rights|forward stock|warrant|guarantee|merger|stock purchase|equity purchase|convertible note|promissory|borrower|lender/.test(t)) return 'OTHER';
   if (/\blease\b|tenancy|sublease/.test(t)) return 'LEASE';
   if (/licen[cs]e/.test(t)) return 'LICENSE';
   if (/statement of work|work order|\bsow\b/.test(t)) return 'SOW';
-  if (/supply|purchase agreement|vendor|procurement|manufactur|distribution|services agreement|service agreement/.test(t)) return 'VENDOR';
-  if (/master|framework|collaboration|joint development|strategic/.test(t)) return 'MSA';
+  if (/supply|purchase agreement|vendor|procurement|manufactur|distribution|services agreement|service agreement|power purchase|hydrogen/.test(t)) return 'VENDOR';
+  if (/master|framework|collaboration|joint development|strategic|transaction agreement/.test(t)) return 'MSA';
   if (/subscription|software|saas|hosting/.test(t)) return 'SAAS';
-  if (/employ|offer letter|severance/.test(t)) return 'EMPLOYMENT';
   return 'OTHER';
 };
 
@@ -93,9 +131,13 @@ for (const row of unique.sort((a, b) => (a.filing_date < b.filing_date ? 1 : -1)
   const file = path.join(SOURCE, row.local_file);
   if (!fs.existsSync(file)) continue;
   let doc; try { doc = convert(file); } catch { continue; }
-  const probe = `${row.description}\n${doc.plain.slice(0, 1500)}`;
-  if (!INCLUDE_PAY && PAY.test(probe)) continue;
-  chosen.push({ row, doc, title: titleFrom(doc.plain, row.description, row), counterparty: counterpartyFrom(doc.plain, row.description), contractType: typeFrom(probe) });
+  const counterparty = counterpartyFrom(doc.plain, row.description);
+  const title = titleFrom(doc.plain, row.description, row, counterparty);
+  const opening = `${row.description}\n${title}\n${prose(doc.plain).slice(0, 600)}`;
+  if (!INCLUDE_PAY && (PAY.test(opening) || /contrat de travail|employment contract|chairman agreement/i.test(opening))) continue;
+  // The title says what a contract is; the body only when the title is just an exhibit number.
+  const contractType = /^Exhibit \d/.test(title) ? typeFrom(opening) : typeFrom(`${title}\n${row.description}`);
+  chosen.push({ row, doc, title, counterparty, contractType });
   if (chosen.length >= LIMIT) break;
 }
 console.log(`${unique.length} unique exhibits, ${chosen.length} chosen (since ${SINCE}, limit ${LIMIT}, pay ${INCLUDE_PAY ? 'included' : 'excluded'})`);
