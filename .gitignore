@@ -18,3 +18,4 @@ infra/screenshots/*.png
 apps/word-addin/node_modules/
 apps/word-addin/dist/
 infra/.twenty-role-keys.json
+infra/fidelity-report.json

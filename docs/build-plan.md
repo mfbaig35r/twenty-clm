@@ -223,7 +223,7 @@ Assumes one lead full time with AI coding agents, a design partner available for
 | S1 Twenty app skeleton | Pass | Eight objects, relations to Company/Person/WorkspaceMember, validation rules, views, Kanban, record page tabs, two front components, all synced with `twenty app apply`. Front components handle file inputs, fetch to presigned URLs, and calls to app routes. |
 | S2 OnlyOffice round trip | Pass, with a caveat | A .docx opens, is edited with tracked changes on, force-saves, and lands as a new Document Version whose XML carries the edit as a tracked insertion. Caveat: the editor cannot be framed inside Twenty today (see the overnight report), so the Editor tab hands out a link. |
 | S3 Word add-in | Not run | Needs desktop Word and a sideloaded manifest; left for a daytime session. |
-| S4 Fidelity harness | Not run | Needs the design partner's corpus. |
+| S4 Fidelity harness | v0 built 5 Dec | `infra/fidelity-harness.mjs` counts revisions, comments, numbering, sections and more, runs the add-in, export and browser paths, and diffs. Passes on the synthetic samples; the corpus is still needed for the real bar (`docs/fidelity-harness.md`). |
 | S5 Twenty Organization trial | Not run | Needs a trial licence. |
 | S6 Migration dry run | Not run | Deferred on request. |
 
