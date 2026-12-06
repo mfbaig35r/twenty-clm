@@ -131,7 +131,13 @@ const ContractClausesPanel = () => {
               const t = TYPE_LABEL[clause.clauseType] ?? { label: clause.clauseType, color: 'gray' as TagColor };
               const isOpen = open[clause.id] ?? false;
               const body = bodyOf(clause);
-              const entities = clause.documentEntities.edges.map((e) => e.node);
+              // One chip per distinct value; parties and defined terms first, dates and amounts after.
+              const order: Record<string, number> = { PARTY: 0, DEFINED_TERM: 1, GOVERNING_LAW: 2, AMOUNT: 3, DURATION: 4, DATE: 5 };
+              const seen = new Set<string>();
+              const entities = clause.documentEntities.edges
+                .map((e) => e.node)
+                .filter((e) => { const k = `${e.entityType}|${(e.normalizedValue || e.value).toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; })
+                .sort((a, b) => (order[a.entityType] ?? 9) - (order[b.entityType] ?? 9));
               return (
                 <Card.Content key={clause.id} divider style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['1'], paddingLeft: `calc(${theme.spacing['3']} + ${Math.max(0, (clause.level ?? 1) - 1) * 14}px)` }}>
                   <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} clause ${clause.clausePath}`} onClick={() => setOpen({ ...open, [clause.id]: !isOpen })} style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%', color: 'inherit' }}>

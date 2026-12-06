@@ -18,6 +18,8 @@ const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|
 const DURATION = new RegExp(`\\b(?:(${NUMBER_WORD})\\s*)?\\((\\d+)\\)\\s*(day|month|year|week|business day)s?\\b|\\b(\\d+)\\s+(day|month|year|week|business day)s?\\b`, 'gi');
 const DEFINED = /\((?:the|this|a|an|collectively,?|each,?|together,?)?\s*(?:"|“)([A-Z][^"”]{1,60})(?:"|”)\)/g;
 const DEFINED_INLINE = /\b(?:each,? an?|an?|the|collectively,?|together,?|hereinafter,?|as|referred to as)\s+(?:"|“)([A-Z][^"”]{1,60})(?:"|”)/g;
+// Definitions sections: "Closing Date" means ..., "Person" shall include ..., 'Affiliate' has the meaning ...
+const DEFINED_MEANS = /(?:^|[\n.;:]\s*)(?:\(?[a-z0-9]{1,3}\)\s*)?["“']([A-Z][^"”'\n]{1,70})["”']\s+(?:shall\s+|will\s+)?(?:means?|has the meanings?|have the meanings?|shall have the meanings?|includes?|refers? to|is defined)/g;
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const LAW = /governed by(?:,? and (?:construed|interpreted)(?: and enforced)? (?:in accordance with|under),?)? the (?:internal |substantive )?laws? of (?:the )?(?:(?:State|Commonwealth|Province) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
 const PARTY = /\b(?:between|among)\s+(.{3,1500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s)|$)/is;
@@ -52,6 +54,10 @@ export const extractEntities = (text: string, options: { preamble?: boolean } = 
     if (n !== null && n > 0) push(out, { entityType: 'DURATION', value: m[0].trim(), normalizedValue: `${n} ${realUnit.toLowerCase()}${n === 1 ? '' : 's'}`, role: null, charStart: m.index ?? 0, charEnd: (m.index ?? 0) + m[0].length, confidence: 0.8 });
   }
   for (const m of text.matchAll(DEFINED)) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: (m.index ?? 0) + m[0].indexOf(m[1]), charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].length, confidence: 0.9 });
+  for (const m of text.matchAll(DEFINED_MEANS)) {
+    const start = (m.index ?? 0) + m[0].indexOf(m[1]);
+    if (!out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === m[1])) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: start, charEnd: start + m[1].length, confidence: 0.9 });
+  }
   // Terms defined in running text: each a “Party”, collectively the “Parties”, hereinafter the “Seller”.
   for (const m of text.matchAll(DEFINED_INLINE)) {
     const start = (m.index ?? 0) + m[0].indexOf(m[1]);

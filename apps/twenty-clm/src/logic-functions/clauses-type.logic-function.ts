@@ -11,7 +11,14 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const handler = async (event: unknown) => {
   const { documentVersionId } = routeBody<Input>(event);
   if (!documentVersionId) return json({ error: 'documentVersionId is required' }, 400);
-  const result = await typeVersionClausesWithModel(documentVersionId);
+  let result;
+  try {
+    result = await typeVersionClausesWithModel(documentVersionId);
+  } catch (error) {
+    // A provider error is the caller's to read, not a 500: the message names the provider and its status.
+    if (/API \d{3}/.test((error as Error).message)) return json({ error: (error as Error).message.slice(0, 600) }, 502);
+    throw error;
+  }
   if (result.status === 'off') return json({ error: 'Model typing needs AI_PROVIDER=anthropic and AI_API_KEY under Settings > Apps > Twenty CLM > Variables. The stub provider has no model.' }, 409);
   if (result.status === 'not-found') return json({ error: 'Document version not found' }, 404);
   return result;

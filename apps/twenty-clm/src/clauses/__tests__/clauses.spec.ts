@@ -169,6 +169,12 @@ describe('extractEntities on a real preamble', () => {
     expect(f.filter((x) => x.entityType === 'PARTY').map((x) => [x.normalizedValue, x.role])).toEqual([['Joh. Vaillant GmbH u. Co.', 'Vaillant'], ['Plug Power, LLC', 'PP'], ['Gerard L. Conway, Jr.', 'Executive']]);
   });
 
+  it('reads a definitions list written as "Term" means', () => {
+    const e = extractEntities('"Class A Membership Interests" means the Class A Membership Interests as defined in the Company\'s LLC Agreement.\n"Closing Date" means February 16, 1999, or such other day as the parties agree.\n"Person" shall include any natural person, corporation or trust.\n(a) “Affiliate” has the meaning given in Rule 405.');
+    expect(e.filter((x) => x.entityType === 'DEFINED_TERM').map((x) => x.value)).toEqual(['Class A Membership Interests', 'Closing Date', 'Person', 'Affiliate']);
+    expect(e.find((x) => x.entityType === 'DATE')?.normalizedValue).toBe('1999-02-16');
+  });
+
   it('keeps durations to the number words and trims amounts', () => {
     const e = extractEntities('Seller shall pay no later than five (5) Business Days after notice the sum of $7,750,000, plus interest.');
     expect(e.find((x) => x.entityType === 'DURATION')?.value).toBe('five (5) Business Days');

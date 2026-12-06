@@ -14,7 +14,8 @@ export const openaiComplete = (baseUrl: string, apiKey: string, model: string, f
   const azure = /\.openai\.azure\.com$/i.test(new URL(root).hostname);
   const url = azure ? `${root}/chat/completions?api-version=2024-10-21` : `${root}/chat/completions`;
   const headers: Record<string, string> = { 'content-type': 'application/json', ...(azure ? { 'api-key': apiKey } : { authorization: `Bearer ${apiKey}` }) };
-  const body: Record<string, unknown> = { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0 };
+  // No temperature: reasoning models accept only the default, and the prompts ask for JSON either way.
+  const body: Record<string, unknown> = { messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
   if (!azure) body.model = model; // Azure routes by deployment in the URL
   const response = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!response.ok) throw new Error(`OpenAI API ${response.status}: ${(await response.text()).slice(0, 200)}`);
