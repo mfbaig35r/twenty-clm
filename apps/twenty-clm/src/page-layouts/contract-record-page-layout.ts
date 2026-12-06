@@ -12,6 +12,7 @@ const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b4
 const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER = 'a55d76f0-ab91-485e-958f-66978df8f46e';
 const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
 const CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER = 'c1d2e3f4-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+const CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER = 'd2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f6a';
 const CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER = 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70';
 
 export default definePageLayout({
@@ -123,6 +124,25 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier: CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER,
+          },
+        },
+      ],
+    },
+    {
+      universalIdentifier: 'e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b',
+      title: 'Clauses',
+      position: 18.2,
+      icon: 'IconListNumbers',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: 'f5a6b7c8-d9e0-4f1a-9b2c-3d4e5f6a7b8c',
+          title: 'Clauses',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier: CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

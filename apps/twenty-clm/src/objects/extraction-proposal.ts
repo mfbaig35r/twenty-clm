@@ -69,5 +69,16 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: 'c2170433-6253-40fe-8019-efba99068a9b',
       universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.SET_NULL, joinColumnName: 'documentVersionId' },
     },
+    {
+      universalIdentifier: '22b86a07-9c00-49ee-96ee-5bee530a7c3e',
+      type: FieldType.RELATION,
+      name: 'documentClause',
+      label: 'Clause',
+      icon: 'IconListNumbers',
+      description: 'The clause the value was read from, when the version has been cut into clauses',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentClause,
+      relationTargetFieldMetadataUniversalIdentifier: '79528d05-81a5-454a-aced-1d430d05c5d7',
+      universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.SET_NULL, joinColumnName: 'documentClauseId' },
+    },
   ],
 });

@@ -27,6 +27,8 @@ export default defineApplicationRole({
       { objectUniversalIdentifier: CLM_OBJECT.template, canUpdateAllRecords: true, canCreateAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.routingRule, canUpdateAllRecords: true, canCreateAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.extractionProposal, canUpdateAllRecords: true, canCreateAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.documentClause, canReadAllRecords: true, canUpdateAllRecords: true, canCreateAllRecords: true, canSoftDeleteAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.documentEntity, canReadAllRecords: true, canUpdateAllRecords: true, canCreateAllRecords: true, canSoftDeleteAllRecords: true },
       // Append-only: the app may add events but never change or remove them.
       { objectUniversalIdentifier: CLM_OBJECT.documentEvent, canUpdateAllRecords: false, canCreateAllRecords: true },
     ],

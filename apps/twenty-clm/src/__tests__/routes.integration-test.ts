@@ -105,4 +105,32 @@ describe('routes', () => {
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ leadDays: 90 });
   });
+
+  describe('clause routes', () => {
+    it('validates input and answers 404 for unknown ids', async () => {
+      expect((await route('clauses/index', {})).status).toBe(400);
+      expect((await route('clauses/index', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
+      expect((await route('clauses/get', {})).status).toBe(400);
+      expect((await route('clauses/get', { clauseId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
+    });
+
+    it('searches clauses and entities with the shape agents rely on', async () => {
+      const clauses = await route('clauses/find', { query: 'zzqx-no-such-words', limit: 5 });
+      expect(clauses.status).toBe(200);
+      expect(clauses.json).toMatchObject({ count: 0, hits: [] });
+      const typed = await route('clauses/find', { clauseType: 'GOVERNING_LAW', contractId, limit: 5 });
+      expect(typed.status).toBe(200);
+      expect(Array.isArray(typed.json?.hits)).toBe(true);
+      const entities = await route('entities/find', { entityType: 'PARTY', contractId, limit: 5 });
+      expect(entities.status).toBe(200);
+      expect(entities.json).toMatchObject({ count: 0, hits: [] });
+    });
+
+    it('backfills in bounded batches and reports what is left', async () => {
+      const r = await route('clauses/backfill', { limit: 1 });
+      expect(r.status).toBe(200);
+      expect(typeof r.json?.processed).toBe('number');
+      expect((r.json?.processed as number) <= 1).toBe(true);
+    });
+  });
 });

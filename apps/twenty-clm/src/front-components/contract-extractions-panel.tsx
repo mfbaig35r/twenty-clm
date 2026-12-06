@@ -15,7 +15,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { SelectField } from 'src/front-components/ui/select-field';
 
-type ProposalRow = { id: string; name: string; contractField: string; proposedValue: string; currentValue: string; confidence: number | null; quote: string; status: string | null; provider: string; model: string; documentVersion: { name: string } | null; createdAt: string };
+type ProposalRow = { id: string; name: string; contractField: string; proposedValue: string; currentValue: string; confidence: number | null; quote: string; status: string | null; provider: string; model: string; documentVersion: { name: string } | null; documentClause: { clausePath: string; heading: string } | null; createdAt: string };
 type VersionOption = { id: string; name: string; source: string | null };
 
 const LABEL: Record<string, string> = { counterpartyName: 'Counterparty', effectiveDate: 'Effective date', endDate: 'End date', noticePeriodDays: 'Notice period (days)', autoRenew: 'Auto-renews', governingLaw: 'Governing law', value: 'Value' };
@@ -27,7 +27,7 @@ const load = async (contractId: string) => {
     client.query({
       extractionProposals: {
         __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ createdAt: 'DescNullsLast' }], first: 100 },
-        edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, quote: true, status: true, provider: true, model: true, createdAt: true, documentVersion: { name: true } } },
+        edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, quote: true, status: true, provider: true, model: true, createdAt: true, documentVersion: { name: true }, documentClause: { clausePath: true, heading: true } } },
       },
     }),
     client.query({ documentVersions: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 30 }, edges: { node: { id: true, name: true, source: true } } } }),

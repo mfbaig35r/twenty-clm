@@ -10,5 +10,7 @@ export const CLM_OBJECT = {
   matter: '0a6fb6cb-6fc7-4284-adcf-1e6c18a018a6',
   routingRule: '0742ac2a-3e52-430f-b6b4-4efc3a1ac4f2',
   extractionProposal: 'd6d34a93-1e21-4781-912e-85dca1dea95a',
+  documentClause: '44b5530d-0619-4707-ad86-8256f6e91015',
+  documentEntity: 'b105242f-1db8-4077-a853-16831dfacf57',
   documentEvent: '26f9f85a-249f-4a80-9ab0-f0abef727824',
 } as const;

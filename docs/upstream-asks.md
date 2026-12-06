@@ -97,3 +97,27 @@ embeddings for free. Details in `docs/spike-vectors-in-twenty.md`.
   in the docs would save a round trip.
 - Marketplace apps cannot ship member-assignable roles, so every install needs a script. A role that the app
   declares and the workspace admin can choose to make assignable would close that gap.
+
+## 6. Full-text search through the filter API and the generated client
+
+What we hit: every searchable text field gets a `searchVector`, and the record page's command menu ranks clauses
+by it. From a logic function there is no way to use it. The GraphQL filter rejects the `search` operand on
+`searchVector` ("Allowed operators: eq, neq, is"), the REST `search=` parameter is not reachable without
+forwarding credentials, and the generated client does not expose the global `search` query. Our `find_clauses`
+tool therefore matches patterns with `ilike`, unranked.
+
+What would help: accept `{ searchVector: { search: "..." } }` in object filters (the operand exists in the
+schema), or expose `search` in the generated client. Either gives apps ranked retrieval over their own objects
+without a second datastore.
+
+## 7. The generated SDK client layer goes stale after an apply that adds objects
+
+What we hit: after `twenty app apply` created two new objects (and later a new relation field) and functions
+using them, the functions failed at runtime with "type `Query` does not have a field `documentClauses`". The
+stored SDK client archive (`FileFolder.GeneratedSdkClient`) and the local SDK layer were not regenerated:
+`isSdkLayerStale` was false, and `downloadArchiveBufferOrGenerate` only generates when the archive is missing.
+Setting the flag in the database did not help because the flat application comes from the workspace cache.
+Deleting the archive directory and the `/tmp/logic-function-executor-tmpdir/sdk/...` layer forced a rebuild.
+
+What would help: mark the layer stale (and invalidate the cache) whenever an apply changes the workspace's
+object or field metadata, or regenerate the archive as the last step of every apply.

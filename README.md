@@ -88,3 +88,15 @@ node --experimental-strip-types infra/fidelity-harness.mjs --browser   # redline
 ## Licence
 
 MIT. Twenty itself is AGPL and runs as a separate service; this repository contains no Twenty core code.
+
+## Clause layer
+
+Every stored .docx version is cut into clauses from the document's own numbering and headings (deterministic, no
+model), typed by rules, and the parties, dates, amounts, durations, defined terms and governing law in each
+clause are read out as Document Entities anchored to it. Clauses and entities are ordinary records: searchable,
+filterable, permission-scoped, visible in the Legal library and on the contract's Clauses tab. Agents get three
+tools: `find_clauses`, `get_clause`, `find_entities`, each answer citing contract, version, clause path and
+offsets. Extraction reads the clauses that carry a value and cites the clause on every proposal. Design, limits
+and status: `docs/clause-layer.md`. Re-cut a repository after a segmenter change with
+`node infra/backfill-clauses.mjs --force`.
+

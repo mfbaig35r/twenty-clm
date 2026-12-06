@@ -1,0 +1,101 @@
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { extractEntities } from 'src/clauses/extract-entities.util';
+import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { createS3Client } from 'src/s3-client/create-s3-client';
+import { readStorageConfig } from 'src/utils/read-storage-config.util';
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const BATCH = 60;
+
+export type IndexResult = { documentVersionId: string; clauses: number; entities: number; coverage: number; fallback: boolean; skipped?: string };
+
+/**
+ * Cuts one stored .docx version into Document Clause and Document Entity records. Idempotent: a version that
+ * already has clauses is left alone unless `force`, in which case the old rows are soft-deleted first.
+ * Runs as the app; the version is immutable, so the clauses are too.
+ */
+export const indexVersionClauses = async (documentVersionId: string, force = false): Promise<IndexResult> => {
+  const client = new CoreApiClient({ runAs: 'application' });
+  const { documentVersion: version } = await client
+    .query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, fileName: true, fileType: true, storageKey: true, contractId: true, isLocked: true, clauseCount: true } })
+    .catch(() => ({ documentVersion: null }));
+  if (!version?.storageKey || !version.contractId) throw new Error('Document version not found');
+  const isDocx = version.fileType === DOCX || (version.fileName ?? '').toLowerCase().endsWith('.docx');
+  if (!isDocx) return { documentVersionId, clauses: 0, entities: 0, coverage: 0, fallback: false, skipped: 'not a .docx' };
+
+  const existing = await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 1 }, edges: { node: { id: true } } } });
+  if ((existing.documentClauses?.edges ?? []).length > 0) {
+    if (!force) return { documentVersionId, clauses: version.clauseCount ?? 0, entities: 0, coverage: 0, fallback: false, skipped: 'already indexed' };
+    for (const plural of ['documentEntities', 'documentClauses'] as const) {
+      for (;;) {
+        const page = await client.query({ [plural]: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 200 }, edges: { node: { id: true } } } } as never);
+        const ids = ((page as Record<string, { edges?: { node: { id: string } }[] }>)[plural]?.edges ?? []).map((e) => e.node.id);
+        if (!ids.length) break;
+        if (plural === 'documentEntities') await client.mutation({ deleteDocumentEntities: { __args: { filter: { id: { in: ids } } }, id: true } });
+        else await client.mutation({ deleteDocumentClauses: { __args: { filter: { id: { in: ids } } }, id: true } });
+      }
+    }
+  }
+
+  const storage = readStorageConfig();
+  const object = await createS3Client(storage, 'internal').send(new GetObjectCommand({ Bucket: version.isLocked ? storage.bucketSigned : storage.bucketVersions, Key: version.storageKey }));
+  const bytes = Buffer.from(await object.Body!.transformToByteArray());
+  const segmentation = segmentDocx(bytes);
+
+  // Clauses in batches, keeping the ids so entities can point at them.
+  const clauseIds: string[] = [];
+  for (let i = 0; i < segmentation.clauses.length; i += BATCH) {
+    const batch = segmentation.clauses.slice(i, i + BATCH);
+    const created = await client.mutation({
+      createDocumentClauses: {
+        __args: {
+          data: batch.map((c) => ({
+            name: c.heading ? `${c.clausePath} ${c.heading}`.trim() : `${c.clausePath} ${c.text.slice(0, 60).replace(/\s+/g, ' ')}`.trim(),
+            clausePath: c.clausePath,
+            heading: c.heading ?? '',
+            number: c.number ?? '',
+            ordinal: c.ordinal,
+            level: c.level,
+            text: c.text,
+            charStart: c.charStart,
+            charEnd: c.charEnd,
+            sha256: c.sha256,
+            clauseType: c.clauseType,
+            typeSource: 'RULES' as const,
+            documentVersionId,
+            contractId: version.contractId,
+          })),
+        },
+        id: true,
+        ordinal: true,
+      },
+    });
+    const byOrdinal = new Map((created.createDocumentClauses ?? []).map((c) => [c.ordinal ?? -1, c.id]));
+    for (const c of batch) clauseIds[c.ordinal] = byOrdinal.get(c.ordinal) ?? '';
+  }
+
+  const entityRows = segmentation.clauses.flatMap((c) =>
+    extractEntities(c.text, { preamble: c.ordinal === 0 || c.clauseType === 'PARTIES' || c.clausePath.startsWith('0') }).map((e) => ({
+      name: e.entityType === 'PARTY' && e.role ? `${e.value} (${e.role})` : e.entityType === 'DEFINED_TERM' ? `"${e.value}"` : e.value,
+      entityType: e.entityType,
+      value: e.value,
+      normalizedValue: e.normalizedValue,
+      entityRole: e.role ?? '',
+      charStart: e.charStart,
+      charEnd: e.charEnd,
+      confidence: e.confidence,
+      source: 'RULES' as const,
+      documentClauseId: clauseIds[c.ordinal] || undefined,
+      documentVersionId,
+      contractId: version.contractId!,
+    })),
+  );
+  for (let i = 0; i < entityRows.length; i += BATCH) {
+    await client.mutation({ createDocumentEntities: { __args: { data: entityRows.slice(i, i + BATCH) }, id: true } });
+  }
+  await client.mutation({ updateDocumentVersion: { __args: { id: documentVersionId, data: { clauseCoverage: segmentation.coverage, clauseCount: segmentation.clauses.length } }, id: true } });
+
+  return { documentVersionId, clauses: segmentation.clauses.length, entities: entityRows.length, coverage: segmentation.coverage, fallback: segmentation.fallback };
+};

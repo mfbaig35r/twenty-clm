@@ -76,3 +76,49 @@ Next, in order: the Word add-in spike (S3) with your desktop Word; a design part
 - **Email intake and NDA self-service (INT-5, Phase 3 self-service NDAs), 5 December.** A public server route verifies an HMAC over the raw body and turns an inbound email into a contract request (type guessed from the words, counterparty matched by sender domain). A shipped workflow offers every new contract to the NDA self-service function, which drafts from the house NDA template and opens an approval step when the request is an NDA at or under `NDA_SELF_SERVICE_MAX_VALUE`, and otherwise says why not. Verified end to end: a signed email about an NDA produced a routed, drafted, pending-approval contract with seven audit events; a 50,000 NDA was left alone; a bad signature is refused. Draft generation and approval opening moved into shared utils on the way.
 - **Setup tab and CI, 5 December.** Settings > Apps > Twenty CLM > Setup replaces the generated Variables form with the same variables grouped and explained (storage, editor, renewals and intake, audit log, AI, access), secrets write-only with a Set or Not set tag, and the inbound email endpoint ready to copy. Reading and writing needs the Workspace Apps flag on both the app's role and the admin's; the app role now carries it. Verified by changing the lead time through the tab and reading it back. `.github/workflows/ci.yml` runs typecheck, lint and unit tests on every push, with the integration run on demand; it will sit idle until the account's Actions minutes are restored.
 - **Real repository, 5 December.** Plug Power's material contracts from EDGAR (263 exhibits via `edgar-contracts-kit`, downloaded under Fahad's SEC contact) loaded into the dev workspace through `infra/seed-edgar.mjs`: first 71 business contracts since 2012, then on request the whole register, 255 of 256 unique exhibits from 1999 to 2026 as migrated, searchable .docx versions, 76 linked to counterparties created as Companies, 268 extraction proposals. The synthetic data was removed first. `docs/demo-data.md` has the numbers and the parse's limits. The python.org Python needed `SSL_CERT_FILE` pointed at certifi to reach the SEC.
+
+## Night of 5 December: the clause layer
+
+He made the case for chunking contracts on ingestion and surfacing it as a RAG endpoint. I argued for one change
+of word, structure rather than chunk, and he said go. v0 is built, applied and run over the whole Plug Power
+repository.
+
+**What exists now.** Two objects, Document Clause and Document Entity, written only by the app. A deterministic
+segmenter (`src/clauses/segment-docx.util.ts`) reads the .docx XML paragraph by paragraph and cuts clauses from
+numbering, heading styles and short emphatic lines, nesting by number depth, with character offsets into the
+version's text and a SHA-256 per clause. Typewriter filings (pre-2001 EDGAR, one pre-formatted block per page) are
+split on blank lines with wrapped lines rejoined first. Clause types come from heading rules, then a short list of
+body phrases; unheaded sub-clauses take their parent's type. Entities are rules only: parties with their short
+names from the preamble (names tidied, descriptors and addresses cut), defined terms, dates, amounts, durations,
+governing law, emails, each anchored to its clause. Indexing runs when a version is created and through
+`POST /s/clauses/index`; `POST /s/clauses/backfill` walks a repository a few versions at a time with a cursor.
+Three tools for agents: `find_clauses`, `get_clause`, `find_entities`, each hit citing contract, version, clause
+path and offsets. A Clauses tab on the contract. Extraction now reads the preamble and the clauses that carry a
+value and cites the clause on each proposal (new relation on Extraction Proposal). Design, limits and status are in
+`docs/clause-layer.md`.
+
+**Measured on the real paper.** The harness (`clause-harness.spec.ts`, set `CLAUSE_HARNESS_DIR`) over all 263
+exhibits converted the way the seed converts them:
+
+| set | files | fell back to blocks | mean coverage | files with parties read |
+| --- | --- | --- | --- | --- |
+| HTML exhibits | 163 | 0 | 0.994 | 93 |
+| text filings (1999 to 2001) | 100 | 0 | 0.997 | 53 |
+
+The first full run over the workspace had 87 fallbacks. All of them were the text filings, and the cause was one
+regex: pandoc writes `<w:br />` with a space and the reader only accepted `<w:br/>`, so each filing collapsed into
+one line. Worth remembering as the kind of thing only real paper shows.
+
+**Platform findings, now in `docs/upstream-asks.md` (#6, #7).** The filter API rejects the `search` operand on
+`searchVector`, and the generated client has no global `search` query, so the tools match with `ilike`
+conjunctions rather than ranked full-text search. After an apply that adds objects or fields, the runtime SDK
+client layer stays stale ("type `Query` does not have a field `documentClauses`"); the fix is deleting the stored
+client archive and the executor's SDK layer in the container. Also: `toolTriggerSettings` carries only the input
+schema (name and description come from the function), `role` is a reserved field name, and the dev server's Node
+process was OOM-killed twice while dev, test and OnlyOffice containers all ran; the test container is stopped
+(`docker start twenty-app-dev-test` before running the route tests).
+
+**What v0 does not do, honestly.** No ranking in search. Most clause typing is Other in older paper where
+headings are sparse (about 73 percent of clauses in the HTML set, 64 percent in the text set, counting
+sub-clauses). Entities are not consolidated across contracts; the same company appears under two spellings. No
+embeddings: that is the v1 sidecar, and the spike note says why it cannot live inside Twenty.

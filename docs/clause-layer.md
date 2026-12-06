@@ -1,0 +1,96 @@
+# The clause layer
+
+Structure on ingestion. Every stored .docx version is segmented into clauses, deterministically, from the
+document's own numbering and headings, and the entities named in those clauses are read out and anchored to
+them. Clauses and entities are Twenty records, so they inherit permissions, search, views and the API, and
+they are exposed to agents as tools. Embeddings come later, on top, in a sidecar; this layer does not need
+them (`docs/spike-vectors-in-twenty.md` says why they cannot live inside Twenty).
+
+## Why
+
+| Consumer | What it gets |
+| --- | --- |
+| Extraction | reads the Term clause for the term and the Governing Law clause for the law, cites the clause |
+| Migration | parties, dates, type and counterparty from the document itself, with provenance |
+| Redlining | clause-level differences between versions |
+| Clause library | deviation checks compare a document clause with a library clause |
+| Search | full-text search per clause, out of the box, because clause text is a searchable field |
+| Agents (MCP) | `find_clauses`, `get_clause`, `find_entities`, permission-scoped by the calling member |
+
+## Objects
+
+**Document Clause** (app-written, immutable like the version it belongs to): version, contract, ordinal,
+level, clause path (`12.3`), heading, number, text, character start and end in the version's plain text,
+SHA-256 of the text, clause type (a fixed canonical list: definitions, term, termination, payment, pricing,
+confidentiality, intellectual property, indemnity, limitation of liability, warranties, governing law,
+disputes, notices, assignment, force majeure, insurance, data protection, non-compete, parties, recitals,
+signatures, schedule, other), and how the type was assigned (rules or model).
+
+**Document Entity** (app-written): version, contract, clause, entity type (party, defined term, date, amount,
+duration, governing law, place, person, email, address), the raw value, a normalised value (ISO date,
+`GBP 125000`, days), a role or term name, character start and end, confidence, and source (rules or model).
+
+## Segmentation
+
+1. Read `word/document.xml` paragraph by paragraph, in order: text, paragraph style, numbering level.
+2. A paragraph opens a clause when it carries a heading style, a numbering definition, or a textual number
+   at its start (`1.`, `1.1`, `(a)`, `Article 5`, `SECTION 3`), or when it is a short bold or all-caps line.
+3. Nesting follows the number depth; body paragraphs attach to the open clause.
+4. Coverage is the share of the document's words that landed in a clause. Page furniture (exhibit headers,
+   page numbers, "signature page follows") is left out on purpose and counts against it, so a clean document
+   scores a little under 1. A document with no structure at all is cut into blocks of about 1,500 characters
+   instead, so nothing is silently lost, and the version records that it fell back. Coverage and the clause
+   count are stored on the version.
+5. Clause types from heading and first-sentence rules; a model pass is optional and behind the provider
+   switch, and it only ever fills a type the rules left as other.
+
+Typewriter text (pre-2001 EDGAR filings arrive as one pre-formatted block per page, hard-wrapped) is first split on
+blank lines with wrapped lines joined back, so its numbering reads like any other document. Scanned exhibits carry
+OCR text without structure; they segment into blocks and say so in their coverage.
+
+`src/clauses/__tests__/clause-harness.spec.ts` runs the segmenter over a folder of .docx (set `CLAUSE_HARNESS_DIR`)
+and writes a per-file report: clause counts, coverage, fallback, parties found, share typed Other. Judge every
+segmenter change on real paper with it before re-cutting a repository.
+
+## Entities, v0
+
+Rules only, no model: parties and their short names from the preamble and the signature block, defined
+terms from `(the "Term")` and `("Term")`, dates, amounts with currency, durations in days, months and years,
+governing law, emails. Every entity points at its clause and its offsets. Consolidation across the
+repository is a later step and is identity resolution, not model judgement.
+
+## Surfaces
+
+- Automatic on every stored .docx version; `POST /s/clauses/index` (`{documentVersionId, force?}`) to run or re-run
+  one; `POST /s/clauses/backfill` (`{limit?, force?, after?}`) walks versions without clauses a few at a time and,
+  with `force`, re-cuts everything in creation order using the returned `cursor`.
+- Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,
+  `find_entities` (type, value, contract). Each result carries contract, version, clause path, offsets and
+  the text, so an answer can cite it.
+- A Clauses tab on the contract: the latest version's clauses with their types, searchable, with the
+  entities read from each.
+- Extraction reads clauses when they exist and cites the clause on each proposal.
+
+## Status (2026-12-06)
+
+v0 is built and applied to the dev workspace: objects, segmenter (deterministic, 18 unit specs including real EDGAR
+paper), indexing on version creation plus `POST /s/clauses/index` and `POST /s/clauses/backfill`, the three tools,
+the Clauses tab, extraction reading focus clauses and citing the clause on each proposal. The Plug Power repository
+(255 versions) is being re-cut; `infra/backfill-clauses.mjs --force` does that in rounds of five.
+
+Known limits of v0:
+
+- Search is a conjunction of `ilike` patterns, not a ranking. The filter API in this Twenty version rejects the
+  `search` operand on `searchVector` (allowed: eq, neq, is), and the generated client does not expose the global
+  `search` query, so ranked full-text search over clauses is available in the command menu but not yet to the tools.
+  Upstream ask #6.
+- Clause types come from heading rules, then a short list of body phrases. Unheaded clauses in older paper mostly
+  land in Other. A model pass behind `AI_PROVIDER` is the next step and only ever fills an Other.
+- Entities are rules only. Party names are tidied (`PLUG POWER INC.` becomes `Plug Power Inc.`) but not
+  consolidated across contracts; the same company can appear under two spellings until v2.
+- Scanned exhibits segment into blocks (`fallback: true`) with coverage reported.
+
+## Not in v0
+
+Embeddings and semantic search (sidecar, v1). Entity consolidation (v2). Model-assisted typing beyond the
+rules. Clause-level redline diffs (follows naturally once two versions are both segmented).

@@ -2,6 +2,7 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { focusTextFromClauses, locateQuote, type ClauseForExtraction } from 'src/clauses/clauses-for-extraction.util';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { selectProvider } from 'src/extraction/select-provider';
 import { FIELD_LABEL } from 'src/extraction/types';
@@ -47,7 +48,13 @@ const handler = async (event: unknown, context?: RunContext) => {
       throw error;
     }
   }
-  const text = documentVersion.extractedText ?? '';
+  // When the version has been cut into clauses, read the clauses that carry these values rather than the whole
+  // document, and cite the clause on each proposal. Versions without clauses fall back to the extracted text.
+  const { documentClauses } = await client.query({
+    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersion.id } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 400 }, edges: { node: { id: true, clausePath: true, clauseType: true, ordinal: true, text: true } } },
+  });
+  const clauses: ClauseForExtraction[] = (documentClauses?.edges ?? []).map((e) => e.node as ClauseForExtraction);
+  const text = clauses.length > 0 ? focusTextFromClauses(clauses) : (documentVersion.extractedText ?? '');
   if (text.trim().length < 20) return fromEvent ? { skipped: 'no text extracted from this version' } : json({ error: 'This version has no extractable text' }, 422);
 
   const { contract } = await client.query({
@@ -89,6 +96,7 @@ const handler = async (event: unknown, context?: RunContext) => {
             model: provider.model,
             contractId: contract.id,
             documentVersionId: documentVersion.id,
+            documentClauseId: locateQuote(clauses, proposal.quote) ?? undefined,
           },
         },
         id: true,
@@ -104,10 +112,10 @@ const handler = async (event: unknown, context?: RunContext) => {
       ...(await describeActor(event, context)),
       contractId: contract.id,
       documentVersionId: documentVersion.id,
-      detail: { provider: provider.name, model: provider.model, proposed: created.map((c) => c.field), unchanged },
+      detail: { provider: provider.name, model: provider.model, proposed: created.map((c) => c.field), unchanged, readFrom: clauses.length > 0 ? 'clauses' : 'text' },
     });
   }
-  return { documentVersionId: documentVersion.id, provider: provider.name, model: provider.model, proposed: created, unchanged };
+  return { documentVersionId: documentVersion.id, provider: provider.name, model: provider.model, readFrom: clauses.length > 0 ? 'clauses' : 'text', proposed: created, unchanged };
 };
 
 export default defineLogicFunction({
