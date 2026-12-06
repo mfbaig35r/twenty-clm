@@ -1,5 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { locateQuote } from 'src/clauses/clauses-for-extraction.util';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { pickCitedClause, verifyAgainstFacts } from 'src/clauses/verify-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
@@ -54,11 +55,18 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
   for (const { node: p } of extractionProposals?.edges ?? []) {
     const field = p.contractField ?? '';
     if (!isExtractableField(field)) continue;
-    const candidates = (p.documentClauseId ? clauses.filter((c) => c.id === p.documentClauseId) : byPath.get(p.documentClause?.clausePath ?? '') ?? []).map((c) => ({ ...c, text: c.text ?? '', factCount: (factsByClause.get(c.id) ?? []).length }));
+    // A proposal that lost its clause (a re-cut, or a citation that did not parse at the time) is re-anchored by its quote.
+    let candidates = (p.documentClauseId ? clauses.filter((c) => c.id === p.documentClauseId) : byPath.get(p.documentClause?.clausePath ?? '') ?? []).map((c) => ({ ...c, text: c.text ?? '', factCount: (factsByClause.get(c.id) ?? []).length }));
+    if (candidates.length === 0 && p.quote) {
+      const located = locateQuote(clauses.map((c) => ({ id: c.id, clausePath: c.clausePath ?? '', clauseType: c.clauseType ?? 'OTHER', ordinal: c.ordinal ?? 0, text: c.text ?? '' })), p.quote);
+      const found = located ? clauses.find((c) => c.id === located) : undefined;
+      if (found) candidates = [{ ...found, text: found.text ?? '', factCount: (factsByClause.get(found.id) ?? []).length }];
+    }
     const clause = pickCitedClause(candidates, p.quote ?? '');
     if (!clause) continue;
     const verification = verifyAgainstFacts(field, p.proposedValue ?? '', factsByClause.get(clause.id) ?? [], clause.text);
-    if (verification !== p.verification) { await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { verification } }, id: true } }); reverified += 1; }
+    const relink = p.documentClauseId !== clause.id;
+    if (verification !== p.verification || relink) { await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { verification, ...(relink ? { documentClauseId: clause.id } : {}) } }, id: true } }); reverified += 1; }
     if (verification === 'VERIFIED') nowVerified += 1;
   }
   return { documentVersionId, clauses: clauses.length, factsBefore, factsAfter: rows.length, reverified, nowVerified };
