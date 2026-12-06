@@ -132,3 +132,11 @@ in Miscellaneous, and nothing else across 69 unchanged clauses. Two more segment
 that lease writes "1.LEASE" with no space after the number, which had hidden half its structure (71 clauses
 now, 37 before; 42 of the 163 HTML exhibits gained clauses from the fix, none lost), and a word diff must trim
 the common head and tail before the quadratic step or an edit deep in a long clause falls outside the window.
+
+**Metrics, Review and the model pass.** The Metrics page gained a clause-layer row (clauses, share of versions
+cut, average coverage, entities read, clauses by type, types by source, entities by type). The Review tab names
+the clause each proposal was read from. And a model pass for clauses the rules leave as Other is wired behind
+`AI_PROVIDER=anthropic`, after indexing and at `POST /s/clauses/type`: Other clauses only, batches of 40,
+labels above 0.6 confidence written with `typeSource = MODEL`. It is unit-tested with a fake transport and
+refuses cleanly under the stub provider; it has not been run against a live key because the dev workspace has
+none. That is the one piece of tonight's work that is built but not seen working end to end.

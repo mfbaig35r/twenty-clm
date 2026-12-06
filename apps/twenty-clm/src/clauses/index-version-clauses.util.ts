@@ -3,13 +3,14 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const BATCH = 60;
 
-export type IndexResult = { documentVersionId: string; clauses: number; entities: number; coverage: number; fallback: boolean; skipped?: string };
+export type IndexResult = { documentVersionId: string; clauses: number; entities: number; coverage: number; fallback: boolean; skipped?: string; modelTyped?: number };
 
 /**
  * Cuts one stored .docx version into Document Clause and Document Entity records. Idempotent: a version that
@@ -97,5 +98,13 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
   }
   await client.mutation({ updateDocumentVersion: { __args: { id: documentVersionId, data: { clauseCoverage: segmentation.coverage, clauseCount: segmentation.clauses.length } }, id: true } });
 
-  return { documentVersionId, clauses: segmentation.clauses.length, entities: entityRows.length, coverage: segmentation.coverage, fallback: segmentation.fallback };
+  // With a model configured, let it type what the rules left as Other. Best effort: a model outage never fails indexing.
+  let modelTyped: number | undefined;
+  try {
+    const typed = await typeVersionClausesWithModel(documentVersionId);
+    if (typed.status === 'done') modelTyped = typed.typed;
+  } catch (error) {
+    console.warn(`model typing skipped for ${documentVersionId}: ${(error as Error).message.slice(0, 160)}`);
+  }
+  return { documentVersionId, clauses: segmentation.clauses.length, entities: entityRows.length, coverage: segmentation.coverage, fallback: segmentation.fallback, ...(modelTyped === undefined ? {} : { modelTyped }) };
 };

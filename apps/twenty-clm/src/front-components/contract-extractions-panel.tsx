@@ -119,7 +119,7 @@ const ContractExtractionsPanel = () => {
       </Text>
       {row.quote && (
         <Text size="xs" color="light">
-          “{row.quote}” · {row.documentVersion?.name ?? 'version'} · {row.provider} {row.model}
+          “{row.quote}” · {row.documentClause ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''} · ` : ''}{row.documentVersion?.name ?? 'version'} · {row.provider} {row.model}
         </Text>
       )}
     </Card.Content>

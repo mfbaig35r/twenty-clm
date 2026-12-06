@@ -41,8 +41,12 @@ duration, governing law, place, person, email, address), the raw value, a normal
    scores a little under 1. A document with no structure at all is cut into blocks of about 1,500 characters
    instead, so nothing is silently lost, and the version records that it fell back. Coverage and the clause
    count are stored on the version.
-5. Clause types from heading and first-sentence rules; a model pass is optional and behind the provider
-   switch, and it only ever fills a type the rules left as other.
+5. Clause types from heading and first-sentence rules. With `AI_PROVIDER=anthropic` a model pass runs after
+   indexing (`src/clauses/type-version-clauses.util.ts`, also `POST /s/clauses/type`): it sees only the clauses
+   the rules left as Other, in batches of 40 with id, path, heading and a 700-character excerpt, and writes back
+   labels above 0.6 confidence with `typeSource = MODEL`. It never overrides a rule and a model outage never
+   fails indexing. Not yet run against a live key: the parsing, batching and confidence floor are unit-tested
+   with a fake transport.
 
 Typewriter text (pre-2001 EDGAR filings arrive as one pre-formatted block per page, hard-wrapped) is first split on
 blank lines with wrapped lines joined back, so its numbering reads like any other document. Scanned exhibits carry
@@ -67,6 +71,9 @@ repository is a later step and is identity resolution, not model judgement.
 - Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,
   `find_entities` (type, value, contract), `diff_clauses` (two version ids). Each result carries contract,
   version, clause path, offsets and the text, so an answer can cite it.
+- The Metrics page has a clause-layer row: clauses, share of versions cut, average coverage, entities, and
+  breakdowns by clause type, by typing source (rules or model) and by entity type.
+- The Review tab names the clause each proposal was read from, next to the quote.
 - A Clauses tab on the contract: the latest version's clauses with their types, searchable, with the
   entities read from each.
 - Clause changes on the Versions tab: pick two versions and see which clauses were added, removed, changed
@@ -90,7 +97,7 @@ Known limits of v0:
   `search` query, so ranked full-text search over clauses is available in the command menu but not yet to the tools.
   Upstream ask #6.
 - Clause types come from heading rules, then a short list of body phrases. Unheaded clauses in older paper mostly
-  land in Other. A model pass behind `AI_PROVIDER` is the next step and only ever fills an Other.
+  land in Other until the model pass runs, and that pass has not yet been exercised against a live key.
 - Entities are rules only. Party names are tidied (`PLUG POWER INC.` becomes `Plug Power Inc.`) but not
   consolidated across contracts; the same company can appear under two spellings until v2.
 - Scanned exhibits segment into blocks (`fallback: true`) with coverage reported.
