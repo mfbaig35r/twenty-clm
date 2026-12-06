@@ -1,6 +1,8 @@
 import { type ExtractableField } from 'src/extraction/types';
 
 export type ContractSnapshot = {
+  name?: string | null;
+  contractType?: string | null;
   effectiveDate?: string | null;
   endDate?: string | null;
   noticePeriodDays?: number | null;
@@ -13,6 +15,10 @@ export type ContractSnapshot = {
 /** The contract's current value for a field, in the same display form proposals use, so the two compare. */
 export const currentContractValue = (contract: ContractSnapshot, field: ExtractableField): string => {
   switch (field) {
+    case 'name':
+      return contract.name ?? '';
+    case 'contractType':
+      return contract.contractType ?? '';
     case 'counterpartyName':
       return contract.counterparty?.name ?? '';
     case 'effectiveDate':

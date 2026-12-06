@@ -1,7 +1,9 @@
 import { parseDate } from 'src/extraction/stub-provider';
-import { type ExtractableField } from 'src/extraction/types';
+import { CONTRACT_TYPES, type ExtractableField } from 'src/extraction/types';
 
 export type ContractPatch = Partial<{
+  name: string;
+  contractType: string;
   effectiveDate: string;
   endDate: string;
   noticePeriodDays: number;
@@ -14,6 +16,12 @@ export type ContractPatch = Partial<{
 export const coerceProposedValue = (field: Exclude<ExtractableField, 'counterpartyName'>, value: string): { patch: ContractPatch } | { error: string } => {
   const v = value.trim();
   switch (field) {
+    case 'name':
+      return v.length >= 3 ? { patch: { name: v.slice(0, 200) } } : { error: 'too short for a title' };
+    case 'contractType': {
+      const t = v.toUpperCase().replace(/[^A-Z]/g, '');
+      return (CONTRACT_TYPES as readonly string[]).includes(t) ? { patch: { contractType: t } } : { error: `"${v}" is not one of ${CONTRACT_TYPES.join(', ')}` };
+    }
     case 'effectiveDate':
     case 'endDate': {
       const iso = parseDate(v);

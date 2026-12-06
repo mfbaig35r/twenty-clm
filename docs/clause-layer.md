@@ -104,6 +104,40 @@ repository is a later step and is identity resolution, not model judgement.
   its numbering only match when the texts also look alike. `POST /s/clauses/diff` gives agents the same answer.
 - Extraction reads clauses when they exist and cites the clause on each proposal.
 
+## Summaries, digest and metadata
+
+Two more things ride on the model passes.
+
+**Clause summaries.** The labelling prompt returns a fourth field, one plain sentence per clause on what it does,
+stored on Document Clause and shown as the row's second line on the Clauses tab (the first 160 characters of raw
+text otherwise). The excerpt the model sees is 1,200 characters; a summary of a longer clause can miss a proviso.
+
+**Contract digest.** One call per version after labelling (`src/clauses/digest-version-with-model.util.ts`,
+`POST /s/contracts/digest`, and in the index hook and the label backfill). The model sees the resolved parties,
+our own entities, and each clause's path, heading, subject, summary and the facts the rules read from it, never
+the whole text. It returns the document's intent (primary contract, amendment, scoped engagement, unilateral,
+other), a four-to-six-sentence digest in which every sentence ends with the clause paths it rests on, and the
+contract fields the document supports. Sentences without a citation to an existing clause are dropped and
+counted. The digest is stored on the contract and shown on the Review tab with the citations as chips, and in
+the Fields panel.
+
+**Metadata proposals.** Title, type, counterparty, effective date, end date, notice period, auto-renew, governing
+law and value, each as an Extraction Proposal citing the clause, with a cross-check against the facts the rules
+read from that clause: Verified, Unverified or Not checked (titles, types and booleans cannot be checked that
+way). The counterparty is chosen by elimination from the resolved parties against the `OUR_ENTITIES` setting,
+not by the model. For an amendment only the fields the amendment changes are proposed. Nothing is written to a
+contract field without acceptance, except under `AUTO_ACCEPT_PROPOSALS=true`: a verified proposal above
+`AUTO_ACCEPT_MIN_CONFIDENCE` into an empty field is applied by the app, marked auto-accepted, and recorded in the
+audit log with the app as actor. It never overwrites.
+
+Dry run on 2026-12-06, three document kinds: the Master Lease (primary contract; title, counterparty, governing
+law, notice period, auto-renew proposed, the first three verified), the First Amendment to a purchase and sale
+agreement (amendment; a correct digest of what it changes and no field proposals, as intended), and a 1999
+letter amending an employment agreement (amendment; type, counterparty, salary and effective date proposed).
+Faults found and fixed on the way: citations after the full stop were being split from their sentence,
+"U.S." was ending a sentence, repeated clause paths picked the wrong clause for the cross-check, "governed by,
+the laws of" and "the 14th day of January, 1999" escaped the rules.
+
 ## Status (2026-12-06)
 
 v0 is built and applied to the dev workspace: objects, segmenter (deterministic, 18 unit specs including real EDGAR

@@ -8,17 +8,18 @@ import { normaliseSubject } from 'src/clauses/clause-subject.util';
  * is anthropic. Pure apart from the `complete` call, so tests hand it a fake.
  */
 export type ClauseForModel = { id: string; clausePath: string; heading: string | null; text: string };
-export type ModelLabel = { id: string; subject: string | null; clauseType: ClauseType; confidence: number };
+export type ModelLabel = { id: string; subject: string | null; summary: string | null; clauseType: ClauseType; confidence: number };
 
 export const MIN_CONFIDENCE = 0.6;
 const BATCH = 40;
-const EXCERPT = 700;
+const EXCERPT = 1200;
 
 export const SYSTEM = `You label the clauses of a contract for a legal team. For each clause you are given an id, its position, its heading if it has one, and the start of its text.
 
 Return ONLY a JSON array, one item per id:
 {"id": string,
  "subject": a short noun phrase naming what the clause regulates, 1 to 4 words, sentence case, singular, no trailing punctuation (examples: "Audit rights", "Negative covenants", "Subordination", "Multi-year budget", "Relocation assistance"),
+ "summary": one plain sentence, at most 30 words, saying what the clause does: who must do what, or what it settles, with the figures that matter ("Lessee keeps the equipment insured for at least USD 5,000,000 and names Lessor as additional insured"). Only what the text says; nothing inferred,
  "type": the closest entry from this list, or OTHER when none genuinely fits: ${CLAUSE_TYPES.filter((t) => t !== 'OTHER').join(', ')},
  "confidence": number 0-1 for the type}
 
@@ -38,13 +39,14 @@ export const parseLabels = (reply: string, knownIds: Set<string>): ModelLabel[] 
   if (!Array.isArray(parsed)) return [];
   const seen = new Set<string>();
   return parsed.flatMap((item) => {
-    const p = item as { id?: unknown; subject?: unknown; type?: unknown; confidence?: unknown };
+    const p = item as { id?: unknown; subject?: unknown; summary?: unknown; type?: unknown; confidence?: unknown };
     if (typeof p.id !== 'string' || !knownIds.has(p.id) || seen.has(p.id)) return [];
     seen.add(p.id);
     const clauseType = typeof p.type === 'string' && (CLAUSE_TYPES as readonly string[]).includes(p.type) ? (p.type as ClauseType) : 'OTHER';
     const confidence = typeof p.confidence === 'number' ? Math.min(1, Math.max(0, p.confidence)) : 0.5;
     const subject = typeof p.subject === 'string' ? normaliseSubject(p.subject) || null : null;
-    return [{ id: p.id, subject, clauseType, confidence }];
+    const summary = typeof p.summary === 'string' && p.summary.trim().length >= 8 ? p.summary.replace(/\s+/g, ' ').trim().slice(0, 400) : null;
+    return [{ id: p.id, subject, summary, clauseType, confidence }];
   });
 };
 

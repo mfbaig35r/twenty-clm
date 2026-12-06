@@ -243,5 +243,22 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: 'f7ce27d9-38d0-4e6a-b2f4-c2620d148457',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: 'c4cde8e9-4448-467f-ae58-6ba30e9e7bc2',
+      type: FieldType.SELECT,
+      name: 'documentIntent',
+      label: 'Document intent',
+      icon: 'IconFileDescription',
+      description: 'What this document does to the relationship, as the model read it: establishes it, modifies it, or scopes work under it',
+      defaultValue: null,
+      isNullable: true,
+      options: [
+        { value: 'PRIMARY_CONTRACT', label: 'Primary contract', position: 0, color: 'blue' },
+        { value: 'AMENDMENT', label: 'Amendment', position: 1, color: 'orange' },
+        { value: 'SCOPED_ENGAGEMENT', label: 'Scoped engagement', position: 2, color: 'turquoise' },
+        { value: 'UNILATERAL', label: 'Unilateral instrument', position: 3, color: 'gray' },
+        { value: 'OTHER', label: 'Other', position: 4, color: 'gray' },
+      ],
+    },
   ],
 });

@@ -115,6 +115,27 @@ export default defineApplication({
       type: 'TEXT',
       value: 'https://api.openai.com/v1',
     },
+    AUTO_ACCEPT_PROPOSALS: {
+      universalIdentifier: 'f873d66f-9305-4c5d-9af0-4702f885c6fb',
+      label: 'Auto-accept verified proposals into empty fields',
+      description: 'false (default): every proposed value waits for a person. true: a proposal whose field is empty, whose value the rules verified in the cited clause, and whose confidence meets AUTO_ACCEPT_MIN_CONFIDENCE is applied by the app and recorded in the audit log as such. Never overwrites a value.',
+      type: 'TEXT',
+      value: 'false',
+    },
+    AUTO_ACCEPT_MIN_CONFIDENCE: {
+      universalIdentifier: 'aebf8f0d-ba4f-418e-8886-1a33218609e5',
+      label: 'Auto-accept confidence floor',
+      description: '0 to 1. Only proposals at or above it are auto-accepted.',
+      type: 'TEXT',
+      value: '0.8',
+    },
+    OUR_ENTITIES: {
+      universalIdentifier: '5e8cbdd1-f504-4a41-a175-c51c9b9039d5',
+      label: 'Our legal entities',
+      description: 'The names and aliases of your own side, separated by " | ". The counterparty of a document is the party that is not one of these. Empty: no counterparty is proposed.',
+      type: 'TEXT',
+      value: '',
+    },
     INTAKE_WEBHOOK_SECRET: {
       universalIdentifier: '9c4d5e6f-7081-4293-9dae-2f3a4b5c6d7e',
       label: 'Inbound email webhook secret',

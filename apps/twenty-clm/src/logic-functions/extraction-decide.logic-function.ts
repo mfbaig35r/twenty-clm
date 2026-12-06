@@ -2,7 +2,7 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { coerceProposedValue } from 'src/extraction/coerce-proposed-value.util';
+import { applyProposal } from 'src/extraction/apply-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
 import { type RunContext } from 'src/types/run-context';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
@@ -37,17 +37,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     const field = proposal.contractField ?? '';
     const value = proposal.proposedValue ?? '';
     if (!isExtractableField(field)) return bad(`Unknown contract field ${field}`, 422);
-    if (field === 'counterpartyName') {
-      const { companies } = await client.query({ companies: { __args: { filter: { name: { ilike: value } }, first: 2 }, edges: { node: { id: true, name: true } } } });
-      const match = companies?.edges?.[0]?.node;
-      if (!match) return bad(`No company named "${value}" in the workspace. Create it, then accept again.`, 422);
-      applied = { counterpartyId: match.id };
-    } else {
-      const coerced = coerceProposedValue(field, value);
-      if ('error' in coerced) return bad(`Cannot apply ${field}: ${coerced.error}`, 422);
-      applied = coerced.patch;
-    }
-    await client.mutation({ updateContract: { __args: { id: proposal.contractId, data: applied }, id: true } });
+    const result = await applyProposal(client, proposal.contractId, field, value);
+    if ('error' in result) return bad(result.error, result.status);
+    applied = result.applied;
   }
 
   const now = new Date().toISOString();

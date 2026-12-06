@@ -181,5 +181,15 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: '22b86a07-9c00-49ee-96ee-5bee530a7c3e',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: '3375988e-e23e-4415-a711-9908c06c7ace',
+      type: FieldType.TEXT,
+      name: 'summary',
+      label: 'Summary',
+      icon: 'IconAlignLeft',
+      description: 'One sentence on what the clause does, written by the model from the clause text',
+      isSearchable: true,
+      universalSettings: { displayedMaxRows: 3 },
+    },
   ],
 });

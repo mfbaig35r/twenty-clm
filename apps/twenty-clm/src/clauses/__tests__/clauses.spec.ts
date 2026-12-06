@@ -175,6 +175,15 @@ describe('extractEntities on a real preamble', () => {
     expect(e.find((x) => x.entityType === 'DATE')?.normalizedValue).toBe('1999-02-16');
   });
 
+  it('reads governing law with a comma or a construction clause in the way, and dates written as the 14th day of January, 1999', () => {
+    const law = extractEntities('This Agreement shall be construed in accordance with, and governed by, the laws of the State of New York, without giving effect to conflicts principles.');
+    expect(law.find((x) => x.entityType === 'GOVERNING_LAW')?.normalizedValue).toBe('New York');
+    const law2 = extractEntities('This Warrant shall be governed by and construed under the laws of Delaware.');
+    expect(law2.find((x) => x.entityType === 'GOVERNING_LAW')?.normalizedValue).toBe('Delaware');
+    const date = extractEntities('executed this modification as of the 14th day of January, 1999.');
+    expect(date.find((x) => x.entityType === 'DATE')?.normalizedValue).toBe('1999-01-14');
+  });
+
   it('keeps durations to the number words and trims amounts', () => {
     const e = extractEntities('Seller shall pay no later than five (5) Business Days after notice the sum of $7,750,000, plus interest.');
     expect(e.find((x) => x.entityType === 'DURATION')?.value).toBe('five (5) Business Days');

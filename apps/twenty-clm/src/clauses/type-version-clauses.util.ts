@@ -66,6 +66,7 @@ export const typeVersionClausesWithModel = async (documentVersionId: string, cho
     if (!row) continue;
     const data: Record<string, unknown> = {};
     if (l.subject) { data.subject = l.subject; data.subjectSource = 'MODEL'; subjects.set(l.id, l.subject); subjectsWritten += 1; }
+    if (l.summary) data.summary = l.summary;
     // Only an Other the rules left may change type, and only on a confident answer.
     if (row.clauseType === 'OTHER' && row.typeSource === 'RULES' && l.clauseType !== 'OTHER' && l.confidence >= MIN_CONFIDENCE) { data.clauseType = l.clauseType; data.typeSource = 'MODEL'; typed += 1; }
     if (Object.keys(data).length > 0) await client.mutation({ updateDocumentClause: { __args: { id: l.id, data }, id: true } });

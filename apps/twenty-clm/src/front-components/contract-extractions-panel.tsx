@@ -15,24 +15,25 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { SelectField } from 'src/front-components/ui/select-field';
 
-type ProposalRow = { id: string; name: string; contractField: string; proposedValue: string; currentValue: string; confidence: number | null; quote: string; status: string | null; provider: string; model: string; documentVersion: { name: string } | null; documentClause: { clausePath: string; heading: string } | null; createdAt: string };
+type ProposalRow = { id: string; name: string; contractField: string; proposedValue: string; currentValue: string; confidence: number | null; quote: string; status: string | null; provider: string; model: string; documentVersion: { name: string } | null; documentClause: { clausePath: string; heading: string } | null; verification: string | null; autoAccepted: boolean | null; createdAt: string };
 type VersionOption = { id: string; name: string; source: string | null };
 
-const LABEL: Record<string, string> = { counterpartyName: 'Counterparty', effectiveDate: 'Effective date', endDate: 'End date', noticePeriodDays: 'Notice period (days)', autoRenew: 'Auto-renews', governingLaw: 'Governing law', value: 'Value' };
+const LABEL: Record<string, string> = { name: 'Title', contractType: 'Type', counterpartyName: 'Counterparty', effectiveDate: 'Effective date', endDate: 'End date', noticePeriodDays: 'Notice period (days)', autoRenew: 'Auto-renews', governingLaw: 'Governing law', value: 'Value' };
 const confidenceColor = (c: number | null): 'green' | 'yellow' | 'gray' => (c === null ? 'gray' : c >= 0.7 ? 'green' : c >= 0.5 ? 'yellow' : 'gray');
 
 const load = async (contractId: string) => {
   const client = new CoreApiClient();
-  const [{ extractionProposals }, { documentVersions }] = await Promise.all([
+  const [{ extractionProposals }, { documentVersions }, { contract }] = await Promise.all([
     client.query({
       extractionProposals: {
         __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ createdAt: 'DescNullsLast' }], first: 100 },
-        edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, quote: true, status: true, provider: true, model: true, createdAt: true, documentVersion: { name: true }, documentClause: { clausePath: true, heading: true } } },
+        edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, quote: true, status: true, provider: true, model: true, createdAt: true, documentVersion: { name: true }, documentClause: { clausePath: true, heading: true }, verification: true, autoAccepted: true } },
       },
     }),
     client.query({ documentVersions: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 30 }, edges: { node: { id: true, name: true, source: true } } } }),
+    client.query({ contract: { __args: { filter: { id: { eq: contractId } } }, digest: true } }),
   ]);
-  return { rows: (extractionProposals?.edges ?? []).map((e) => e.node as ProposalRow), versions: (documentVersions?.edges ?? []).map((e) => e.node as VersionOption) };
+  return { rows: (extractionProposals?.edges ?? []).map((e) => e.node as ProposalRow), versions: (documentVersions?.edges ?? []).map((e) => e.node as VersionOption), digest: contract?.digest ?? '' };
 };
 
 /** Review tab: values a provider read from a document, each beside the current value, accepted or rejected one click at a time. */
@@ -40,6 +41,7 @@ const ContractExtractionsPanel = () => {
   const theme = useTheme();
   const contractId = useRecordId();
   const [rows, setRows] = useState<ProposalRow[] | null>(null);
+  const [digest, setDigest] = useState('');
   const [versions, setVersions] = useState<VersionOption[]>([]);
   const [versionId, setVersionId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -52,6 +54,7 @@ const ContractExtractionsPanel = () => {
       const r = await load(contractId);
       setRows(r.rows);
       setVersions(r.versions);
+      setDigest(r.digest);
       setVersionId((v) => v ?? r.versions[0]?.id ?? null);
       setError(null);
     } catch (e) {
@@ -100,7 +103,9 @@ const ContractExtractionsPanel = () => {
       <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
         <Text weight="medium">{LABEL[row.contractField] ?? row.contractField}</Text>
         <Tag color={confidenceColor(row.confidence)}>{row.confidence === null ? 'confidence ?' : `${Math.round(row.confidence * 100)}% confidence`}</Tag>
-        {row.status && row.status !== 'PROPOSED' && <Tag color={row.status === 'ACCEPTED' ? 'green' : 'gray'}>{row.status === 'ACCEPTED' ? 'Accepted' : 'Rejected'}</Tag>}
+        {row.verification === 'VERIFIED' && <Tag color="green">Verified in clause</Tag>}
+        {row.verification === 'UNVERIFIED' && <Tag color="orange">Not found in clause</Tag>}
+        {row.status && row.status !== 'PROPOSED' && <Tag color={row.status === 'ACCEPTED' ? 'green' : 'gray'}>{row.status === 'ACCEPTED' ? (row.autoAccepted ? 'Auto-accepted' : 'Accepted') : 'Rejected'}</Tag>}
         <div style={{ flex: 1 }} />
         {withActions && (
           <>
@@ -142,6 +147,24 @@ const ContractExtractionsPanel = () => {
           </>
         }
       />
+      {digest && (
+        <Card.Root fullWidth>
+          <Card.Content style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <Text size="xs" color="light">Digest of the latest document, written by the model from the clause summaries; each sentence cites its clauses.</Text>
+            <div style={{ fontSize: theme.font.size.sm, lineHeight: 1.6 }}>
+              {digest.split(/(\[§[^\]]*\])/g).map((part, i) =>
+                /^\[§/.test(part) ? (
+                  <span key={i} style={{ fontSize: theme.font.size.xs, color: theme.font.color.light, background: theme.background.transparent.light, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>
+                    {part.slice(1, -1)}
+                  </span>
+                ) : (
+                  <span key={i}>{part}</span>
+                ),
+              )}
+            </div>
+          </Card.Content>
+        </Card.Root>
+      )}
       {error && <Callout status="error" title="Could not load proposals" description={error} fullWidth />}
       {off && <Callout status="info" title="Extraction is switched off" description="Set AI_PROVIDER to stub (built-in heuristics, nothing leaves the server) or anthropic (with AI_API_KEY) under Settings > Apps > Twenty CLM > Variables." fullWidth />}
       {rows !== null && rows.length === 0 && !off && <Callout status="info" title="No proposals yet" description="Counterparty and migrated versions are read automatically when a provider is configured. Pick a version and press Extract to run it now." fullWidth />}

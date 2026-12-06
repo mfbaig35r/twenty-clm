@@ -12,7 +12,7 @@ export type ExtractedEntity = {
   confidence: number;
 };
 
-const DATE = /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})\b/g;
+const DATE = /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December),?\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})\b/g;
 const AMOUNT = /(?:(GBP|USD|EUR|CAD|AUD|£|\$|€)\s?([\d,]{1,20}(?:\.\d+)?)(?:\s?(million|billion|thousand))?|([\d,]{1,20}(?:\.\d+)?)\s?(million|billion|thousand)?\s(dollars|pounds|euros))/gi;
 const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|eighteen|twenty|thirty|forty|forty-five|fifty|sixty|ninety|(?:one )?hundred(?: and)?(?: [a-z]+)?|[a-z]+-[a-z]+)';
 const DURATION = new RegExp(`\\b(?:(${NUMBER_WORD})\\s*)?\\((\\d+)\\)\\s*(day|month|year|week|business day)s?\\b|\\b(\\d+)\\s+(day|month|year|week|business day)s?\\b`, 'gi');
@@ -21,7 +21,8 @@ const DEFINED_INLINE = /\b(?:each,? an?|an?|the|collectively,?|together,?|herein
 // Definitions sections: "Closing Date" means ..., "Person" shall include ..., 'Affiliate' has the meaning ...
 const DEFINED_MEANS = /(?:^|[\n.;:]\s*)(?:\(?[a-z0-9]{1,3}\)\s*)?["“']([A-Z][^"”'\n]{1,70})["”']\s+(?:shall\s+|will\s+)?(?:means?|has the meanings?|have the meanings?|shall have the meanings?|includes?|refers? to|is defined)/g;
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
-const LAW = /governed by(?:,? and (?:construed|interpreted)(?: and enforced)? (?:in accordance with|under),?)? the (?:internal |substantive )?laws? of (?:the )?(?:(?:State|Commonwealth|Province) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
+// "governed by the laws of", "construed in accordance with, and governed by, the laws of", "governed by and construed under the laws of"
+const LAW = /governed by[^.;]{0,60}?\b(?:internal |substantive )?laws? of (?:the )?(?:(?:State|Commonwealth|Province) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
 const PARTY = /\b(?:between|among)\s+(.{3,1500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s)|$)/is;
 const CURRENCY: Record<string, string> = { '£': 'GBP', $: 'USD', '€': 'EUR', dollars: 'USD', pounds: 'GBP', euros: 'EUR' };
 const MULT: Record<string, number> = { thousand: 1e3, million: 1e6, billion: 1e9 };

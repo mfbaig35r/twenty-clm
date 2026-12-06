@@ -160,3 +160,12 @@ document's own defined term, aliases and whether the party signs; it was right o
 Equipment Finance, Inc. as lessor), an LLC interest purchase (Antaeus Enterprises, Inc. as investor, which the
 migrated contract had left blank) and a 1999 letter agreement (Gary Mittleman as employee, aliases "you" and
 "Mr. Mittleman"). The repository-wide labelling run started at the end of the night.
+
+**Summaries, digests and metadata.** Each clause now gets a one-sentence summary from the labelling pass. Each
+version gets a digest, four to six sentences with a clause citation on every sentence and an intent (primary
+contract, amendment, scoped engagement, unilateral), built from our own clause summaries and facts, never the
+raw text. The same call proposes the contract's metadata, each value cited to a clause and cross-checked against
+the facts the rules read there; the counterparty comes by elimination against a new "our legal entities"
+setting; amendments propose only what they change; and an opt-in auto-accept applies verified, confident
+proposals into empty fields with an audit event naming the app. Dry-run on a lease, an amendment and a 1999
+letter before touching the repository; the faults it found are in docs/clause-layer.md.

@@ -24,10 +24,10 @@ describe('subjects from headings', () => {
 
 describe('parseLabels', () => {
   it('keeps subject and type for known ids, defaults a bad type to OTHER, and ignores unknown ids', () => {
-    const reply = 'Sure:\n[{"id":"a","subject":"insurance requirements.","type":"INSURANCE","confidence":0.92},{"id":"b","subject":"Negative covenants","type":"MADE_UP","confidence":0.9},{"id":"zz","subject":"x","type":"TERM","confidence":0.9},{"id":"a","subject":"dup","type":"TERM","confidence":0.99}]';
+    const reply = 'Sure:\n[{"id":"a","subject":"insurance requirements.","summary":"short","type":"INSURANCE","confidence":0.92},{"id":"b","subject":"Negative covenants","type":"MADE_UP","confidence":0.9},{"id":"zz","subject":"x","type":"TERM","confidence":0.9},{"id":"a","subject":"dup","type":"TERM","confidence":0.99}]';
     expect(parseLabels(reply, new Set(['a', 'b', 'c']))).toEqual([
-      { id: 'a', subject: 'Insurance requirements', clauseType: 'INSURANCE', confidence: 0.92 },
-      { id: 'b', subject: 'Negative covenants', clauseType: 'OTHER', confidence: 0.9 },
+      { id: 'a', subject: 'Insurance requirements', summary: null, clauseType: 'INSURANCE', confidence: 0.92 },
+      { id: 'b', subject: 'Negative covenants', summary: null, clauseType: 'OTHER', confidence: 0.9 },
     ]);
     expect(parseLabels('no json', new Set(['a']))).toEqual([]);
   });
@@ -39,7 +39,7 @@ describe('labelClausesWithModel', () => {
     const systems: string[] = [];
     const complete = async (system: string, user: string) => { systems.push(system); prompts.push(user); return '[{"id":"a","subject":"Insurance","type":"INSURANCE","confidence":0.9}]'; };
     const result = await labelClausesWithModel(clauses, complete);
-    expect(result).toEqual([{ id: 'a', subject: 'Insurance', clauseType: 'INSURANCE', confidence: 0.9 }]);
+    expect(result).toEqual([{ id: 'a', subject: 'Insurance', summary: null, clauseType: 'INSURANCE', confidence: 0.9 }]);
     expect(systems[0]).toBe(SYSTEM);
     expect(SYSTEM).toContain('"subject"');
     expect(SYSTEM).not.toContain('OTHER, "confidence"');

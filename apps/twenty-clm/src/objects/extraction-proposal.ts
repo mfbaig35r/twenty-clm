@@ -80,5 +80,28 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: '79528d05-81a5-454a-aced-1d430d05c5d7',
       universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.SET_NULL, joinColumnName: 'documentClauseId' },
     },
+    {
+      universalIdentifier: '77010b8e-d91c-4061-be11-cbd6863cbbd2',
+      type: FieldType.SELECT,
+      name: 'verification',
+      label: 'Cross-check',
+      icon: 'IconChecklist',
+      description: 'Whether the value was found among the facts read from the cited clause by the rules',
+      defaultValue: "'NOT_CHECKED'",
+      options: [
+        { value: 'VERIFIED', label: 'Verified', position: 0, color: 'green' },
+        { value: 'UNVERIFIED', label: 'Unverified', position: 1, color: 'orange' },
+        { value: 'NOT_CHECKED', label: 'Not checked', position: 2, color: 'gray' },
+      ],
+    },
+    {
+      universalIdentifier: 'f5bdab4f-e555-47e9-a83d-5d12904e842a',
+      type: FieldType.BOOLEAN,
+      name: 'autoAccepted',
+      label: 'Auto-accepted',
+      icon: 'IconBolt',
+      description: 'Accepted by the app under the auto-accept setting (empty field, verified, confident), not by a person',
+      defaultValue: false,
+    },
   ],
 });

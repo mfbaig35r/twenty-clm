@@ -278,5 +278,15 @@ export default defineObject({
       relationTargetFieldMetadataUniversalIdentifier: '3e977156-86b3-4ec5-8b36-28022444ed81',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: '7abf8aaa-2d88-43dd-b7b5-63e5ba6e51dc',
+      type: FieldType.TEXT,
+      name: 'digest',
+      label: 'Digest',
+      icon: 'IconAlignLeft',
+      description: 'A short model-written summary of the latest document: who, what, how long, how much, how it ends, which law. Every sentence cites the clause it rests on as [§path].',
+      isSearchable: true,
+      universalSettings: { displayedMaxRows: 8 },
+    },
   ],
 });
