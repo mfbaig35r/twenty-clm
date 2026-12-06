@@ -8,7 +8,13 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const list = async (plural, filter) => { const out = []; let after = ''; for (;;) { const d = await gql(`{ ${plural}(first: 200${filter ? `, filter: ${filter}` : ''}${after ? `, after: "${after}"` : ''}) { edges { node { id } } pageInfo { hasNextPage endCursor } } }`); out.push(...d[plural].edges.map((e) => e.node.id)); if (!d[plural].pageInfo.hasNextPage) break; after = d[plural].pageInfo.endCursor; } return out; };
 const destroyAll = async (singular, plural, ids) => { let n = 0; for (let i = 0; i < ids.length; i += 50) { const chunk = JSON.stringify(ids.slice(i, i + 50)); try { await gql(`mutation { delete${cap(plural)}(filter: { id: { in: ${chunk} } }) { id } }`); } catch { /* already soft-deleted */ } await gql(`mutation { destroy${cap(plural)}(filter: { id: { in: ${chunk} } }) { id } }`); n += Math.min(50, ids.length - i); await sleep(300); } return n; };
 
-const contracts = (await gql('{ contracts(first: 200) { edges { node { id name summary } } } }')).contracts.edges.map((e) => e.node);
+const contracts = [];
+for (let after = ''; ;) {
+  const d = await gql(`{ contracts(first: 200${after ? `, after: "${after}"` : ''}) { edges { node { id name summary } } pageInfo { hasNextPage endCursor } } }`);
+  contracts.push(...d.contracts.edges.map((e) => e.node));
+  if (!d.contracts.pageInfo.hasNextPage) break;
+  after = d.contracts.pageInfo.endCursor;
+}
 const old = contracts.filter((c) => !(c.summary ?? '').includes('Migrated from EDGAR'));
 console.log(`${contracts.length} contracts, ${old.length} to remove:`); for (const c of old) console.log('  -', c.name);
 const ids = old.map((c) => c.id);
