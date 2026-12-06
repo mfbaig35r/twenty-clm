@@ -14,7 +14,7 @@ await page.waitForFunction(() => document.body.innerText.includes('Workspace'), 
 await page.waitForTimeout(2500);
 const tabEl = page.getByText(tab, { exact: true }).locator('visible=true').first();
 if (!(await tabEl.count())) { const more = page.getByText('More', { exact: true }).locator('visible=true').first(); if (await more.count()) { await more.click(); await page.waitForTimeout(500); } }
-await page.getByText(tab, { exact: true }).locator('visible=true').first().click();
+await page.getByText(tab, { exact: true }).locator('visible=true').last().click(); // the last match is the record tab, the first the sidebar
 await page.waitForTimeout(4500);
 await page.screenshot({ path: out });
 console.log(JSON.stringify({ url: page.url(), out, errors: errors.slice(0, 5), hasFrontComponentError: /FrontComponent error/i.test(await page.locator('body').innerText()) }));
