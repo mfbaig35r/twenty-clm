@@ -4,7 +4,7 @@ import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconCheck, IconMessageCircle, IconRefresh, IconX } from 'twenty-ui/icon';
+import { IconCheck, IconChevronDown, IconChevronRight, IconMessageCircle, IconRefresh, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -25,6 +25,16 @@ type ContractDates = { endDate: string | null; effectiveDate: string | null; sta
 
 const KIND_LABEL: Record<string, string> = { RENEWAL_NOTICE: 'Notice deadline', EXPIRY: 'Expiry', PAYMENT: 'Payment', DELIVERABLE: 'Deliverable', REPORTING: 'Reporting', OTHER: 'Obligation' };
 const STATUS_COLOR: Record<string, 'blue' | 'green' | 'red' | 'gray'> = { OPEN: 'blue', DONE: 'green', OVERDUE: 'red', CANCELLED: 'gray' };
+type GroupColor = 'green' | 'orange' | 'blue' | 'purple' | 'gray';
+/** Review order: what costs money or time first; covenants and standards last and folded. */
+const PROPOSED_GROUPS: { kind: string; label: string; color: GroupColor; openByDefault: boolean }[] = [
+  { kind: 'PAYMENT', label: 'Payments', color: 'green', openByDefault: true },
+  { kind: 'RENEWAL_NOTICE', label: 'Notices', color: 'orange', openByDefault: true },
+  { kind: 'REPORTING', label: 'Reporting', color: 'blue', openByDefault: true },
+  { kind: 'DELIVERABLE', label: 'Deliverables', color: 'purple', openByDefault: false },
+  { kind: 'OTHER', label: 'Covenants and standards', color: 'gray', openByDefault: false },
+];
+
 const isRenewalKind = (kind: string | null) => kind === 'RENEWAL_NOTICE' || kind === 'EXPIRY';
 const daysFromToday = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)) / 86_400_000);
 
@@ -64,6 +74,22 @@ const ContractObligationsPanel = () => {
       setNote(''); setNewEndDate(null);
       await refresh();
     } catch (e) { await enqueueSnackbar({ message: 'Could not record the decision', detailedMessage: (e as Error).message, variant: 'error' }); } finally { setBusy(null); }
+  };
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  const decideMany = async (items: Obligation[], decision: 'ACCEPT' | 'DISMISS', kind: string) => {
+    if (!contractId) return;
+    setBusy(`${decision}-ALL:${kind}`);
+    try {
+      const r = await new RestApiClient().post<{ count: number }>('/s/obligations/decide-many', { contractId, obligationIds: items.map((i) => i.id), decision });
+      await enqueueSnackbar({ message: decision === 'ACCEPT' ? `Tracking ${r.count} obligations` : `Set aside ${r.count} proposals`, variant: decision === 'ACCEPT' ? 'success' : 'info' });
+      await refresh();
+    } catch (e) {
+      await enqueueSnackbar({ message: (e as Error).message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const decideProposed = async (row: Obligation, decision: 'ACCEPT' | 'DISMISS') => {
@@ -133,22 +159,40 @@ const ContractObligationsPanel = () => {
       {proposed.length > 0 && (
         <Card.Root fullWidth>
           <Card.Header>
-            <Text weight="medium">Read from the document</Text>
-            <Text size="xs" color="light">Obligations the model found in the clauses. Accept to track one; dismiss to set it aside. Each cites its clause.</Text>
+            <Text weight="medium">{`Read from the document · ${proposed.length} to review`}</Text>
+            <Text size="xs" color="light">Duties the model found in the clauses, by kind. Accept to track one; dismiss to set it aside. Each cites its clause. Payments and notices first; covenants are folded until you open them.</Text>
           </Card.Header>
-          {proposed.map((row) => (
-            <Card.Content key={row.id} divider style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-              <Tag color="purple">{KIND_LABEL[row.kind ?? ''] ?? row.kind ?? 'Other'}</Tag>
-              <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                <Text truncate>{row.obligor ? `${row.obligor}: ${row.name}` : row.name}</Text>
-                <Text size="xs" color="light" truncate>
-                  {row.trigger ? `${row.trigger} · ` : ''}{row.dueDate ? `due ${row.dueDate} · ` : ''}{row.documentClause ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''}` : ''}{row.confidence !== null ? ` · ${Math.round(row.confidence * 100)}%` : ''}
-                </Text>
+          {PROPOSED_GROUPS.map((group) => {
+            const items = proposed.filter((r) => (r.kind ?? 'OTHER') === group.kind).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
+            if (items.length === 0) return null;
+            const isOpen = openGroups[group.kind] ?? group.openByDefault;
+            return (
+              <div key={group.kind}>
+                <Card.Content divider style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+                  <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${group.label}`} onClick={() => setOpenGroups({ ...openGroups, [group.kind]: !isOpen })} style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    {isOpen ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+                    <Tag color={group.color}>{group.label}</Tag>
+                    <Text size="xs" color="light">{`${items.length} proposed`}</Text>
+                  </button>
+                  <Button size="sm" variant="outline" color="success" startIcon={<IconCheck size={14} />} loading={busy === `ACCEPT-ALL:${group.kind}`} disabled={busy !== null} onClick={() => void decideMany(items, 'ACCEPT', group.kind)}>Accept all</Button>
+                  <Button size="sm" variant="ghost" startIcon={<IconX size={14} />} loading={busy === `DISMISS-ALL:${group.kind}`} disabled={busy !== null} onClick={() => void decideMany(items, 'DISMISS', group.kind)}>Dismiss all</Button>
+                </Card.Content>
+                {isOpen &&
+                  items.map((row) => (
+                    <Card.Content key={row.id} divider style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap', paddingLeft: `calc(${theme.spacing['3']} + 22px)` }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                        <Text truncate>{row.obligor ? `${row.obligor}: ${row.name}` : row.name}</Text>
+                        <Text size="xs" color="light" truncate>
+                          {row.trigger ? `${row.trigger} · ` : ''}{row.dueDate ? `due ${row.dueDate} · ` : ''}{row.documentClause ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''}` : ''}{row.confidence !== null ? ` · ${Math.round(row.confidence * 100)}%` : ''}
+                        </Text>
+                      </div>
+                      <Button size="sm" variant="solid" color="success" startIcon={<IconCheck size={14} />} loading={busy === `ACCEPT:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'ACCEPT')}>Accept</Button>
+                      <Button size="sm" variant="ghost" startIcon={<IconX size={14} />} loading={busy === `DISMISS:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'DISMISS')}>Dismiss</Button>
+                    </Card.Content>
+                  ))}
               </div>
-              <Button size="sm" variant="solid" color="success" startIcon={<IconCheck size={14} />} loading={busy === `ACCEPT:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'ACCEPT')}>Accept</Button>
-              <Button size="sm" variant="ghost" startIcon={<IconX size={14} />} loading={busy === `DISMISS:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'DISMISS')}>Dismiss</Button>
-            </Card.Content>
-          ))}
+            );
+          })}
         </Card.Root>
       )}
 

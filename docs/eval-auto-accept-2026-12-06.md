@@ -49,3 +49,22 @@ The 20-day notice error has no rule yet: notice periods for other rights (revoki
 look like termination notice in a clause and read as such. A person still has to look at notice periods on
 anything that is not a plain term-and-termination clause. The grader is the author of the prompts; one model,
 one company's paper.
+
+## Proposed obligations, same day
+
+The repository run proposed 4,491 obligations across 243 contracts, a median of 16 per contract, 40 at the
+90th percentile and 83 at most. By kind: 1,640 covenants and standards (Other), 1,054 payments, 931
+deliverables, 812 reporting duties, 54 notices. 106 carried an absolute due date, 232 a recurrence.
+
+A stratified sample of 32 (8 payments, 6 reporting, 6 deliverables, 4 notices, 8 other) read against the cited
+clause: every one is a faithful reading with the right obligor and the clause it says, none invented. The
+question is not accuracy but worth: 8 of the 32 are not things an operations team would track, an option to pay
+patent maintenance fees, a plan administrator's duty to evidence awards, who appoints an arbitrator, a general
+duty to obey insider-trading law. Six of those eight are in Other, and one notice is a right of first offer
+letter miscast as a renewal notice.
+
+Changes: the prompt now names the categories to leave out (dispute mechanics, plan administration,
+acknowledgements, general compliance) unless a specific act, figure or date is required. The Obligations tab
+groups proposals by kind with payments, notices and reporting open and covenants folded, and offers Accept all
+and Dismiss all per group, so a contract with forty proposals is a minute's work rather than forty clicks. The
+4,491 already proposed were made with the earlier prompt; the folded Other group is where their noise sits.

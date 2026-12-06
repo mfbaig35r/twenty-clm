@@ -25,7 +25,7 @@ Return ONLY a JSON object: {"obligations": [ {...}, ... ]} where each item is
  "reciprocal": true when both parties owe the same duty to each other,
  "confidence": number 0-1}
 
-Rules. List obligations a team would track, not every sentence: a mutual confidentiality duty is one item, a 40-item closing checklist is a handful of items. Skip definitions, recitals, representations about the past, boilerplate (severability, counterparts, entire agreement) and the signature block. Use only clause paths you were given. Prefer the clause that creates the duty over one that merely mentions it. Never invent a figure, a date or a party.`;
+Rules. List obligations a team would track, not every sentence: a mutual confidentiality duty is one item, a 40-item closing checklist is a handful of items. Skip definitions, recitals, representations about the past, boilerplate (severability, counterparts, entire agreement) and the signature block. Also skip the mechanics of dispute resolution (who appoints an arbitrator, where hearings sit), plan administration and the issuer's internal procedures, acknowledgements, and general duties to comply with law or policy, unless a specific act, figure or date is required of a party; an operations team tracks payments, deliveries, notices, reports and covenants with teeth, not procedure. Use only clause paths you were given. Prefer the clause that creates the duty over one that merely mentions it. Never invent a figure, a date or a party.`;
 
 const KINDS = new Set<ObligationKind>(['PAYMENT', 'DELIVERABLE', 'REPORTING', 'RENEWAL_NOTICE', 'OTHER']);
 const RECURRENCES = new Set<ObligationRecurrence>(['NONE', 'MONTHLY', 'QUARTERLY', 'ANNUALLY']);
