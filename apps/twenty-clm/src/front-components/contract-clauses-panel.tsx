@@ -28,6 +28,24 @@ const TYPE_LABEL: Record<string, { label: string; color: TagColor }> = {
   DATA_PROTECTION: { label: 'Data protection', color: 'pink' }, NON_COMPETE: { label: 'Non-compete', color: 'pink' }, SIGNATURES: { label: 'Signatures', color: 'gray' }, SCHEDULE: { label: 'Schedule', color: 'gray' }, OTHER: { label: 'Other', color: 'gray' },
 };
 const ENTITY_LABEL: Record<string, string> = { PARTY: 'Party', DEFINED_TERM: 'Defined term', DATE: 'Date', AMOUNT: 'Amount', DURATION: 'Duration', GOVERNING_LAW: 'Governing law', PLACE: 'Place', PERSON: 'Person', EMAIL: 'Email', ADDRESS: 'Address' };
+const ENTITY_PLURAL: Record<string, string> = { PARTY: 'parties', DEFINED_TERM: 'defined terms', DATE: 'dates', AMOUNT: 'amounts', DURATION: 'durations', GOVERNING_LAW: 'governing law', PLACE: 'places', PERSON: 'people', EMAIL: 'emails', ADDRESS: 'addresses' };
+const ENTITY_ORDER = ['PARTY', 'DEFINED_TERM', 'GOVERNING_LAW', 'AMOUNT', 'DURATION', 'DATE', 'PERSON', 'PLACE', 'ADDRESS', 'EMAIL'];
+
+/** "2 parties · 6 defined terms · 1 date": say what was found, not how many things of an unnamed kind. */
+const describeKinds = (entities: { entityType: string; normalizedValue: string; value: string }[]): string => {
+  const seen = new Set<string>();
+  const counts = new Map<string, number>();
+  for (const e of entities) {
+    const k = `${e.entityType}|${(e.normalizedValue || e.value).toLowerCase()}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    counts.set(e.entityType, (counts.get(e.entityType) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => ENTITY_ORDER.indexOf(a[0]) - ENTITY_ORDER.indexOf(b[0]))
+    .map(([type, n]) => (n === 1 ? `1 ${(ENTITY_LABEL[type] ?? type).toLowerCase()}` : `${n} ${ENTITY_PLURAL[type] ?? type.toLowerCase()}`))
+    .join(' · ');
+};
 
 const loadLatestVersion = async (contractId: string): Promise<Version | null> => {
   const { documentVersions } = await new CoreApiClient().query({
@@ -87,14 +105,14 @@ const ContractClausesPanel = () => {
     return (clauses ?? []).filter((c) => (!typeFilter || c.clauseType === typeFilter) && (!q || c.text.toLowerCase().includes(q) || (c.heading ?? '').toLowerCase().includes(q) || (c.subject ?? '').toLowerCase().includes(q)));
   }, [clauses, query, typeFilter]);
 
-  const entityCount = (clauses ?? []).reduce((n, c) => n + c.documentEntities.edges.length, 0);
+  const kinds = describeKinds((clauses ?? []).flatMap((c) => c.documentEntities.edges.map((e) => e.node)));
   const coverage = version?.clauseCoverage ?? null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
       <PanelHeader
         title="Clauses"
-        description={version ? `${version.name}: ${clauses?.length ?? 0} clauses, ${entityCount} entities read from them${coverage !== null ? `, ${Math.round(coverage * 1000) / 10}% of the text in a clause` : ''}.` : 'The latest version cut into its clauses, each typed and carrying the parties, dates, amounts and defined terms read from it.'}
+        description={version ? `${version.name}: ${clauses?.length ?? 0} clauses${kinds ? `, read from them ${kinds}` : ''}${coverage !== null ? `; ${Math.round(coverage * 1000) / 10}% of the text is in a clause` : ''}.` : 'The latest version cut into its clauses, each typed and carrying the parties, dates, amounts and defined terms read from it.'}
         actions={
           <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>
             Refresh
@@ -155,8 +173,8 @@ const ContractClausesPanel = () => {
                     )}
                     <Tag color={t.color}>{t.label}</Tag>
                     {entities.length > 0 && (
-                      <Text size="xs" color="light">
-                        {entities.length} {entities.length === 1 ? 'entity' : 'entities'}
+                      <Text size="xs" color="light" truncate>
+                        {describeKinds(entities)}
                       </Text>
                     )}
                   </button>
