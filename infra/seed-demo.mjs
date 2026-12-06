@@ -58,11 +58,12 @@ const plan = [
   { name: 'Hosting agreement · Expired pilot', contractType: 'SAAS', status: 'EXPIRED', value: 9000, effective: -400, end: -35, notice: 30, autoRenew: false, versions: 1 },
   { name: 'Consultancy framework · Terminated 2026', contractType: 'MSA', status: 'TERMINATED', value: 60000, effective: -500, end: -60, notice: 60, autoRenew: false, versions: 2 },
 ];
-const existing = (await rest('GET', '/rest/contracts?limit=100')).data.contracts;
+// Look each name up directly: a listing capped at a page misses records once the workspace grows.
+const existsByName = async (name) => ((await rest('GET', `/rest/contracts?limit=1&filter=name[eq]:${JSON.stringify(name)}`)).data.contracts ?? []).length > 0;
 const sample = fs.readFileSync(path.join(here, 'samples/sample-msa.docx'));
 let created = 0;
 for (const [i, c] of plan.entries()) {
-  if (existing.find((e) => e.name === c.name)) continue;
+  if (await existsByName(c.name)) continue;
   const rec = (await rest('POST', '/rest/contracts', {
     name: c.name, contractType: c.contractType, status: 'REQUESTED', counterpartyId: company(i).id, ownerId: owners[i % owners.length],
     value: c.value ? money(c.value) : undefined, effectiveDate: iso(c.effective), endDate: c.end === null ? undefined : iso(c.end),
