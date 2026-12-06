@@ -70,6 +70,10 @@ Typewriter text (pre-2001 EDGAR filings arrive as one pre-formatted block per pa
 blank lines with wrapped lines joined back, so its numbering reads like any other document. Scanned exhibits carry
 OCR text without structure; they segment into blocks and say so in their coverage.
 
+When a rule improves, `POST /s/facts/refresh` (one version, or a cursor walk; `node infra/refresh-facts.mjs`)
+re-reads the rule facts from the stored clauses without re-cutting and without a model, keeps model-resolved
+parties, and re-checks the open proposals of each version against the new facts.
+
 `src/clauses/__tests__/clause-harness.spec.ts` runs the segmenter over a folder of .docx (set `CLAUSE_HARNESS_DIR`)
 and writes a per-file report: clause counts, coverage, fallback, parties found, share typed Other. Judge every
 segmenter change on real paper with it before re-cutting a repository.

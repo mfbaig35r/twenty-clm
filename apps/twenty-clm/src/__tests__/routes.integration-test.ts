@@ -116,6 +116,7 @@ describe('routes', () => {
       expect((await route('clauses/type', {})).status).toBe(400);
       expect((await route('parties/resolve', {})).status).toBe(400);
       expect((await route('contracts/digest', {})).status).toBe(400);
+      expect((await route('facts/refresh', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
       // The test workspace leaves auto-accept off.
       expect((await route('proposals/auto-accept', { limit: 1 })).status).toBe(409);
       expect((await route('contracts/digest', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(409);
