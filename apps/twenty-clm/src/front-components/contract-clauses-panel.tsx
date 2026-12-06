@@ -148,7 +148,7 @@ const ContractClausesPanel = () => {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <Text truncate>{clause.heading || body.slice(0, 80)}</Text>
                     </div>
-                    {clause.subject && clause.subject.toLowerCase() !== (clause.heading ?? '').replace(/\s+/g, ' ').toLowerCase() && (
+                    {clause.subject && clause.subject.toLowerCase() !== (clause.heading ?? '').replace(/\s+/g, ' ').toLowerCase() && clause.subject.toLowerCase() !== t.label.toLowerCase() && (
                       <Text size="xs" color="light" truncate>
                         {clause.subject}
                       </Text>

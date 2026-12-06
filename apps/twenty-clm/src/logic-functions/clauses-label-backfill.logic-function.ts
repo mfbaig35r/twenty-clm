@@ -1,0 +1,45 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util';
+import { selectComplete, typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boolean };
+
+/**
+ * Model labelling for a repository that was cut before a model was configured: subjects and types, then parties,
+ * for up to `limit` versions per call in creation order. Pass the returned `cursor` back as `after` to continue.
+ */
+const handler = async (event: RoutePayload) => {
+  const { limit = 3, after, parties = true, subjects = true } = routeBody<Input>(event);
+  if (!selectComplete()) return new Response(JSON.stringify({ error: 'Needs AI_PROVIDER=anthropic or openai and AI_API_KEY.' }), { status: 409, headers: { 'content-type': 'application/json' } });
+  const client = new CoreApiClient({ runAs: 'application' });
+  const { documentVersions } = await client.query({
+    documentVersions: { __args: { filter: { clauseCount: { gt: 0 }, ...(after ? { createdAt: { gt: after } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 10) }, edges: { node: { id: true, fileName: true, createdAt: true } } },
+  });
+  const results = [];
+  let cursor: string | null = null;
+  for (const { node } of documentVersions?.edges ?? []) {
+    cursor = node.createdAt ?? cursor;
+    const row: Record<string, unknown> = { fileName: node.fileName, documentVersionId: node.id };
+    try {
+      if (subjects) { const t = await typeVersionClausesWithModel(node.id); if (t.status === 'done') Object.assign(row, { sent: t.sent, subjects: t.subjects, typed: t.typed }); }
+      if (parties) { const p = await resolveVersionParties(node.id); if (p.status === 'done') Object.assign(row, { parties: p.parties.map((x) => `${x.name} (${x.role})`) }); }
+    } catch (error) {
+      row.error = (error as Error).message.slice(0, 200);
+    }
+    results.push(row);
+  }
+  return new Response(JSON.stringify({ processed: results.length, cursor, results }), { status: 200, headers: { 'content-type': 'application/json' } });
+};
+
+export default defineLogicFunction({
+  universalIdentifier: 'e8f9a0b1-c2d3-4e4f-8a5b-7c8d9e0f1a2b',
+  name: 'clauses-label-backfill',
+  description: 'Model-label subjects, types and parties for already-cut versions, a few per call with a cursor',
+  timeoutSeconds: 600,
+  handler,
+  httpRouteTriggerSettings: { path: '/clauses/label-backfill', httpMethod: 'POST', isAuthRequired: true },
+});

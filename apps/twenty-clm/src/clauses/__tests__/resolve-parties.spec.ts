@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+
+import { openingText, parseParties, PARTIES_SYSTEM, resolvePartiesWithModel } from 'src/clauses/resolve-parties-with-model.util';
+
+describe('parseParties', () => {
+  it('keeps one entry per party, tidies names and roles, and defaults signatories to true', () => {
+    const reply = 'Here:\n{"parties":[{"canonicalName":"PLUG POWER INC.","role":"The Lessee","surfaceForms":["Plug Power Inc.","Plug Power","Lessee","the Lessee"],"isCounterparty":true},{"canonicalName":"Wells Fargo Equipment Finance, Inc.","role":"lessor","surfaceForms":["Lessor"]},{"canonicalName":"Plug Power Inc.","role":"dup","surfaceForms":[]},{"canonicalName":"Delaware Secretary of State","role":"authority","surfaceForms":[],"isCounterparty":false}]}';
+    const parties = parseParties(reply);
+    expect(parties.map((p) => [p.canonicalName, p.role, p.isCounterparty])).toEqual([
+      ['Plug Power Inc.', 'lessee', true],
+      ['Wells Fargo Equipment Finance, Inc.', 'lessor', true],
+      ['Delaware Secretary of State', 'authority', false],
+    ]);
+    expect(parties[0].surfaceForms).toContain('the Lessee');
+    expect(parseParties('nothing')).toEqual([]);
+  });
+});
+
+describe('openingText and resolvePartiesWithModel', () => {
+  const clauses = [
+    { ordinal: 0, clausePath: '0', clauseType: 'OTHER', text: 'MASTER LEASE AGREEMENT\nThis Master Lease Agreement is made between Wells Fargo Equipment Finance, Inc. ("Lessor") and Plug Power Inc. ("Lessee").' },
+    { ordinal: 1, clausePath: '1', clauseType: 'TERM', text: 'The term is five years.' },
+    { ordinal: 2, clausePath: '2', clauseType: 'RECITALS', text: 'WHEREAS the parties wish to lease equipment.' },
+  ];
+  it('shows the model the front matter and recitals, not the body', () => {
+    const opening = openingText(clauses);
+    expect(opening).toContain('Wells Fargo');
+    expect(opening).toContain('WHEREAS');
+    expect(opening).not.toContain('five years');
+  });
+  it('asks with the parties prompt and skips openings too short to hold a party', async () => {
+    const systems: string[] = [];
+    const complete = async (system: string) => { systems.push(system); return '{"parties":[{"canonicalName":"Plug Power Inc.","role":"lessee","surfaceForms":["Lessee"],"isCounterparty":true}]}'; };
+    expect((await resolvePartiesWithModel(openingText(clauses), complete)).map((p) => p.canonicalName)).toEqual(['Plug Power Inc.']);
+    expect(systems[0]).toBe(PARTIES_SYSTEM);
+    expect(await resolvePartiesWithModel('Too short.', complete)).toEqual([]);
+  });
+});

@@ -114,6 +114,9 @@ describe('routes', () => {
       expect((await route('clauses/get', { clauseId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
       expect((await route('clauses/diff', { fromVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(400);
       expect((await route('clauses/type', {})).status).toBe(400);
+      expect((await route('parties/resolve', {})).status).toBe(400);
+      expect((await route('parties/resolve', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(409);
+      expect((await route('clauses/label-backfill', { limit: 1 })).status).toBe(409);
       // The test workspace runs the stub provider, which has no model.
       expect((await route('clauses/type', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(409);
       expect((await route('clauses/diff', { fromVersionId: '00000000-0000-4000-8000-000000000000', toVersionId: '00000000-0000-4000-8000-000000000001' })).status).toBe(404);

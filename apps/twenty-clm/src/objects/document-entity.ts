@@ -36,6 +36,7 @@ export default defineObject({
       ],
     },
     { universalIdentifier: 'eafbf349-7a5d-477a-8f38-52bdda3c1f92', type: FieldType.TEXT, name: 'value', label: 'Value', icon: 'IconQuote', description: 'As written in the document', isSearchable: true },
+    { universalIdentifier: 'fbcb9783-ea2c-4b07-90e0-36d4714dc4b9', type: FieldType.TEXT, name: 'aliases', label: 'Also referred to as', icon: 'IconTags', description: 'Other ways the document refers to this entity, separated by " | " (a party\'s short name, its defined term, "the Supplier")', isSearchable: true },
     { universalIdentifier: 'd9f70a19-3bda-433c-951e-855ab94bd3f7', type: FieldType.TEXT, name: 'normalizedValue', label: 'Normalised', icon: 'IconTransform', description: 'ISO date, currency and amount, days, or a cleaned name' },
     { universalIdentifier: 'c7dd59d2-ec26-4d2f-8d62-6d729ab6b31d', type: FieldType.TEXT, name: 'entityRole', label: 'Role', icon: 'IconUserCircle', description: 'A party\'s short name (Supplier), or the term being defined' },
     {

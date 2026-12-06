@@ -150,3 +150,13 @@ configured. The model prompt asks for both at once, for every clause it sees, an
 off Other on a confident answer. The Clauses tab and the Document clauses list show the subject; it is
 searchable. The repository was re-cut so every clause has a heading-based subject now. The model side is
 unit-tested with a fake transport and still unexercised live: no key in the dev workspace.
+
+**Model parties and the live run.** He put an OpenAI key in (the provider is new: Chat Completions, Azure
+recognised by host, no fixed temperature because his model rejects one). First live results: on the Master
+Lease the subject pass named 64 subjects (Equipment leasing, Lender-placed insurance, End-of-term options,
+Finance lease status) and moved 11 types off Other (Net Lease to Payment, Tax Indemnity to Indemnity, Business
+Day to Definitions). Party resolution, modelled on the Vector Lex prompt, returns canonical name, role as the
+document's own defined term, aliases and whether the party signs; it was right on a lease (Wells Fargo
+Equipment Finance, Inc. as lessor), an LLC interest purchase (Antaeus Enterprises, Inc. as investor, which the
+migrated contract had left blank) and a 1999 letter agreement (Gary Mittleman as employee, aliases "you" and
+"Mr. Mittleman"). The repository-wide labelling run started at the end of the night.

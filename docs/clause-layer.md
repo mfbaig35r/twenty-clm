@@ -53,8 +53,12 @@ duration, governing law, place, person, email, address), the raw value, a normal
    path, heading and a 700-character excerpt. The model names a subject for every clause it sees and picks the
    closest type or OTHER. Subjects are written as `subjectSource = MODEL`; a type only changes when the rules
    left Other and the model is at least 0.6 confident, recorded as `typeSource = MODEL`. A model outage never
-   fails indexing. The prompt is `SYSTEM` in `src/clauses/type-clauses-with-model.util.ts`. Not yet run against
-   a live key: parsing, batching, selection and inheritance are unit-tested with a fake transport.
+   fails indexing. The prompt is `SYSTEM` in `src/clauses/type-clauses-with-model.util.ts`. Run live against an
+   OpenAI model on 2026-12-06: on the Master Lease it named 64 subjects and moved 11 types off Other, all
+   defensible; parties resolved correctly on a lease, an LLC interest purchase and a 1999 letter agreement.
+
+   A repository cut before a model was configured is labelled afterwards with `POST /s/clauses/label-backfill`
+   (cursor, a few versions per call) or `node infra/label-clauses.mjs`.
 
    Why two fields rather than one open label: 77 percent of top-level clauses in the Plug Power repository are
    Other because the paper (government awards, credit agreements, JV budgets, equity plans) is wider than a
@@ -70,9 +74,12 @@ OCR text without structure; they segment into blocks and say so in their coverag
 and writes a per-file report: clause counts, coverage, fallback, parties found, share typed Other. Judge every
 segmenter change on real paper with it before re-cutting a repository.
 
-## Entities, v0
+## Entities
 
-Rules only, no model: parties and their short names from the preamble and the signature block, defined
+With a model configured, the parties come from a model read of the opening (`src/clauses/resolve-parties-with-model.util.ts`,
+`POST /s/parties/resolve`, and after indexing): canonical legal name, the role the document itself gives the party,
+every surface form (kept in `aliases`), and whether the party signs. Signatories replace the rule-based parties;
+referenced entities are not written. Everything else is rules: parties and their short names from the preamble and the signature block, defined
 terms from `(the "Term")` and `("Term")`, dates, amounts with currency, durations in days, months and years,
 governing law, emails. Every entity points at its clause and its offsets. Consolidation across the
 repository is a later step and is identity resolution, not model judgement.

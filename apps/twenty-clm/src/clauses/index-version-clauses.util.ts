@@ -4,6 +4,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { subjectFromHeading } from 'src/clauses/clause-subject.util';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util';
 import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
@@ -120,6 +121,7 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
   try {
     const typed = await typeVersionClausesWithModel(documentVersionId);
     if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
+    if (typed.status === 'done') await resolveVersionParties(documentVersionId);
   } catch (error) {
     console.warn(`model typing skipped for ${documentVersionId}: ${(error as Error).message.slice(0, 160)}`);
   }
