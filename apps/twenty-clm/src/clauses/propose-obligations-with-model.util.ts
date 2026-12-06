@@ -27,6 +27,18 @@ Return ONLY a JSON object: {"obligations": [ {...}, ... ]} where each item is
 
 Rules. List obligations a team would track, not every sentence: a mutual confidentiality duty is one item, a 40-item closing checklist is a handful of items. Skip definitions, recitals, representations about the past, boilerplate (severability, counterparts, entire agreement) and the signature block. Also skip the mechanics of dispute resolution (who appoints an arbitrator, where hearings sit), plan administration and the issuer's internal procedures, acknowledgements, and general duties to comply with law or policy, unless a specific act, figure or date is required of a party; an operations team tracks payments, deliveries, notices, reports and covenants with teeth, not procedure. Use only clause paths you were given. Prefer the clause that creates the duty over one that merely mentions it. Never invent a figure, a date or a party.`;
 
+const STOP = new Set(['the', 'a', 'an', 'of', 'to', 'in', 'and', 'or', 'for', 'on', 'by', 'with', 'at', 'as', 'its', 'any', 'all', 'each', 'such']);
+const tokens = (s: string) => new Set(s.toLowerCase().split(/[^a-z0-9%$.]+/).filter((w) => w.length > 1 && !STOP.has(w)));
+/** Share of the shorter phrase's words that appear in the other. */
+export const wordOverlap = (a: string, b: string): number => {
+  const ta = tokens(a), tb = tokens(b);
+  if (ta.size === 0 || tb.size === 0) return 0;
+  const [small, large] = ta.size <= tb.size ? [ta, tb] : [tb, ta];
+  let hit = 0;
+  for (const w of small) if (large.has(w)) hit += 1;
+  return hit / small.size;
+};
+
 const KINDS = new Set<ObligationKind>(['PAYMENT', 'DELIVERABLE', 'REPORTING', 'RENEWAL_NOTICE', 'OTHER']);
 const RECURRENCES = new Set<ObligationRecurrence>(['NONE', 'MONTHLY', 'QUARTERLY', 'ANNUALLY']);
 
@@ -50,6 +62,8 @@ export const parseObligations = (reply: string, knownPaths: Set<string>): Propos
     if (!knownPaths.has(clausePath) || what.length < 4) continue;
     const key = `${clausePath}|${what.toLowerCase()}`;
     if (seen.has(key)) continue;
+    // "Pay Rent monthly in advance" and "Pay scheduled Rent monthly in advance in same-day funds" from one clause are one duty.
+    if (out.some((prev) => prev.clausePath === clausePath && wordOverlap(prev.what, what) >= 0.6)) continue;
     seen.add(key);
     const dueDate = typeof o.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.dueDate) ? o.dueDate : null;
     out.push({

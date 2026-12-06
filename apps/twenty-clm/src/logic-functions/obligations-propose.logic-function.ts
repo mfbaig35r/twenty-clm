@@ -21,6 +21,7 @@ const handler = async (event: unknown) => {
   if (result.status === 'off') return json({ error: 'Obligation proposals need AI_PROVIDER=anthropic or openai and AI_API_KEY under Settings > Apps > Twenty CLM > Setup.' }, 409);
   if (result.status === 'not-found') return json({ error: 'Document version not found' }, 404);
   if (result.status === 'no-clauses') return json({ error: 'Cut the version into clauses first (POST /s/clauses/index)' }, 409);
+  if (result.status === 'not-latest') return json({ error: 'Obligations are read from the latest version of a contract; this is an older one' }, 409);
   return result;
 };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { OBLIGATIONS_SYSTEM, obligationsPrompt, parseObligations, proposeObligationsWithModel } from 'src/clauses/propose-obligations-with-model.util';
+import { OBLIGATIONS_SYSTEM, obligationsPrompt, parseObligations, proposeObligationsWithModel, wordOverlap } from 'src/clauses/propose-obligations-with-model.util';
 
 const paths = new Set(['2', '7.b', '13']);
 
@@ -14,6 +14,11 @@ describe('parseObligations', () => {
       ['13', 'Keep Confidential Information confidential', 'OTHER', 'NONE', '2027-01-31', true],
     ]);
     expect(parseObligations('nothing', paths)).toEqual([]);
+    // near-duplicates from one clause collapse to the first
+    const near = parseObligations('{"obligations":[{"clausePath":"2","obligor":"Lessee","what":"Pay Rent in U.S. dollar same-day funds","kind":"PAYMENT"},{"clausePath":"2","obligor":"Lessee","what":"Pay scheduled Rent monthly in advance in U.S. dollar same-day funds","kind":"PAYMENT"},{"clausePath":"2","obligor":"Lessee","what":"Keep the Equipment insured","kind":"OTHER"}]}', paths);
+    expect(near.map((o) => o.what)).toEqual(['Pay Rent in U.S. dollar same-day funds', 'Keep the Equipment insured']);
+    expect(wordOverlap('Deliver annual financial statements', 'Deliver GAAP unaudited quarterly financial statements')).toBeGreaterThanOrEqual(0.6);
+    expect(wordOverlap('Pay rent monthly', 'Maintain insurance')).toBe(0);
   });
 });
 
