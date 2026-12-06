@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { applyProposal } from 'src/extraction/apply-proposal.util';
+import { counterpartyAutoAcceptable } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -31,6 +32,7 @@ const handler = async (event: RoutePayload) => {
   let accepted = 0, skippedFilled = 0, failed = 0;
   const applied: string[] = [];
   const failures: string[] = [];
+  const skippedUnsafe: string[] = [];
   for (const p of rows) {
     const field = p.contractField ?? '';
     if (!p.contractId || !isExtractableField(field)) continue;
@@ -40,6 +42,7 @@ const handler = async (event: RoutePayload) => {
     // A title is never empty, so the rule can only ever fill truly empty fields; the migration's placeholder title stays until a person changes it.
     if (current.trim() !== '' && field !== 'contractType') { skippedFilled += 1; continue; }
     if (field === 'contractType' && current !== '' && current !== 'OTHER') { skippedFilled += 1; continue; }
+    if (field === 'counterpartyName') { const sane = counterpartyAutoAcceptable(p.proposedValue ?? ''); if (!sane.ok) { skippedUnsafe.push(`${p.proposedValue} (${sane.reason})`); continue; } }
     let result;
     try {
       result = await applyProposal(client, p.contractId, field, p.proposedValue ?? '', { createCompany: true });
@@ -55,7 +58,7 @@ const handler = async (event: RoutePayload) => {
     accepted += 1;
     applied.push(`${contract.name}: ${field} = ${p.proposedValue}`);
   }
-  return { considered: rows.length, accepted, skippedFilled, failed, applied: applied.slice(0, 50), failures: failures.slice(0, 20) };
+  return { considered: rows.length, accepted, skippedFilled, skippedUnsafe: skippedUnsafe.length, failed, applied: applied.slice(0, 50), leftForAPerson: skippedUnsafe.slice(0, 30), failures: failures.slice(0, 20) };
 };
 
 export default defineLogicFunction({

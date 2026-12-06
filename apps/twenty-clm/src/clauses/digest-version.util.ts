@@ -4,6 +4,7 @@ import { type DigestClause, type DigestParty, digestWithModel } from 'src/clause
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { counterpartyByElimination, parseOurEntities, pickCitedClause, sameValue, verifyAgainstFacts, type Verification } from 'src/clauses/verify-proposal.util';
 import { applyProposal } from 'src/extraction/apply-proposal.util';
+import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { FIELD_LABEL } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -52,7 +53,7 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
   // Counterparty by elimination from the resolved parties beats the model's guess.
   const byElimination = counterpartyByElimination(parties, ours);
   const fields = digest.fields.filter((f) => f.field !== 'counterpartyName');
-  if (byElimination) fields.push({ field: 'counterpartyName', value: byElimination.name, clausePath: clauses[0].clausePath, quote: byElimination.name, confidence: 0.9 });
+  if (byElimination && !isPlaceholderName(byElimination.name)) fields.push({ field: 'counterpartyName', value: byElimination.name, clausePath: clauses[0].clausePath, quote: byElimination.name, confidence: 0.9 });
 
   const { extractionProposals } = await client.query({ extractionProposals: { __args: { filter: { contractId: { eq: contract.id }, status: { eq: 'PROPOSED' } }, first: 200 }, edges: { node: { contractField: true, proposedValue: true } } } });
   const open = new Set((extractionProposals?.edges ?? []).map((e) => `${e.node.contractField}=${e.node.proposedValue}`));
