@@ -73,7 +73,12 @@ TWENTY_API_URL=http://localhost:2021 TWENTY_API_KEY=$(cat ../../.twenty-test-api
 cd ../..
 node infra/security-matrix.mjs                       # roles, routes, presigned URLs, object lock
 node --experimental-strip-types infra/fidelity-harness.mjs --browser   # redline fidelity across the three paths
+CLAUSE_HARNESS_DIR=<folder of .docx> yarn --cwd apps/twenty-clm vitest run --config vitest.unit.config.ts src/clauses/__tests__/clause-harness.spec.ts
 ```
+
+On an 8 GB Docker VM the dev instance, the test instance and OnlyOffice do not fit together: the test instance's
+Node process gets OOM-killed during `app apply`. Pause the dev instance and OnlyOffice (`docker stop twenty-app-dev
+clm-onlyoffice`) for the integration run and start them again afterwards.
 
 ## Known limits, honestly
 
