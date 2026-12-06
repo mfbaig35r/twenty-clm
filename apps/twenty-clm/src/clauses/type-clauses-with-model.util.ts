@@ -11,7 +11,8 @@ export type ClauseForModel = { id: string; clausePath: string; heading: string |
 export type ModelLabel = { id: string; subject: string | null; summary: string | null; clauseType: ClauseType; confidence: number };
 
 export const MIN_CONFIDENCE = 0.6;
-const BATCH = 40;
+// 20 per call keeps a slow reasoning model inside the function's outbound timeout.
+const BATCH = 20;
 const EXCERPT = 1200;
 
 export const SYSTEM = `You label the clauses of a contract for a legal team. For each clause you are given an id, its position, its heading if it has one, and the start of its text.

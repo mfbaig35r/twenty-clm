@@ -82,7 +82,7 @@ export const keepCitedSentences = (digest: string, knownPaths: Set<string>): { t
 };
 
 /** The prompt body: parties, our side, then the clauses with their summaries and facts, in order, within a budget. */
-export const digestPrompt = (parties: DigestParty[], ourEntities: string[], clauses: DigestClause[], max = 40_000): string => {
+export const digestPrompt = (parties: DigestParty[], ourEntities: string[], clauses: DigestClause[], max = 24_000): string => {
   const head = [
     `PARTIES: ${parties.length ? parties.map((p) => `${p.name} (${p.role || 'role unknown'})${p.aliases.length ? `, also "${p.aliases.slice(0, 4).join('", "')}"` : ''}`).join('; ') : 'not resolved'}`,
     `OUR_ENTITIES: ${ourEntities.length ? ourEntities.join(' | ') : 'not set'}`,

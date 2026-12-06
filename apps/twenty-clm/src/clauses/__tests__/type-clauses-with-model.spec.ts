@@ -48,7 +48,7 @@ describe('labelClausesWithModel', () => {
     const many = Array.from({ length: 95 }, (_, i) => ({ id: `c${i}`, clausePath: String(i), heading: null, text: 'text' }));
     let calls = 0;
     await labelClausesWithModel(many, async () => { calls += 1; return '[]'; });
-    expect(calls).toBe(3);
+    expect(calls).toBe(5);
     expect(batchPrompt(many.slice(0, 2))).toContain('id: c1');
   });
 });
