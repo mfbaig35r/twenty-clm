@@ -140,3 +140,13 @@ the clause each proposal was read from. And a model pass for clauses the rules l
 labels above 0.6 confidence written with `typeSource = MODEL`. It is unit-tested with a fake transport and
 refuses cleanly under the stub provider; it has not been run against a live key because the dev workspace has
 none. That is the one piece of tonight's work that is built but not seen working end to end.
+
+**Subjects.** He noticed most clauses were typed Other and asked for an open label. The numbers agreed: 77
+percent of top-level clauses are Other, and their headings (Negative Covenants, Audits, Subordination,
+Remedies of Indemnitee, Multi-year Budget) are real subjects a 23-entry commercial taxonomy does not cover.
+Each clause now carries two labels: the closed type as before, and a subject in open vocabulary, from the
+heading at cut time (party names and furniture refused, sub-clauses inheriting) and from the model when one is
+configured. The model prompt asks for both at once, for every clause it sees, and the type still only moves
+off Other on a confident answer. The Clauses tab and the Document clauses list show the subject; it is
+searchable. The repository was re-cut so every clause has a heading-based subject now. The model side is
+unit-tested with a fake transport and still unexercised live: no key in the dev workspace.

@@ -73,6 +73,28 @@ export default defineObject({
       isNullable: true,
       universalSettings: { dataType: NumberDataType.INT },
     },
+    {
+      universalIdentifier: 'b4246f9f-c344-4dbf-9d58-3f48ab8a7746',
+      type: FieldType.TEXT,
+      name: 'subject',
+      label: 'Subject',
+      icon: 'IconTag',
+      description: 'What the clause regulates, in a few words, named by the model (or taken from the heading when no model is configured)',
+      isSearchable: true,
+    },
+    {
+      universalIdentifier: '40c12355-92d9-4d56-81ae-0d0aae1d6477',
+      type: FieldType.SELECT,
+      name: 'subjectSource',
+      label: 'Subject by',
+      icon: 'IconRobot',
+      defaultValue: "'HEADING'",
+      options: [
+        { value: 'HEADING', label: 'Heading', position: 0, color: 'gray' },
+        { value: 'MODEL', label: 'Model', position: 1, color: 'violet' },
+        { value: 'PARENT', label: 'Inherited', position: 2, color: 'sky' },
+      ],
+    },
     { universalIdentifier: '0ed52d99-4166-4b04-818e-eb669857d578', type: FieldType.TEXT, name: 'sha256', label: 'SHA-256', icon: 'IconFingerprint', description: 'Hash of the clause text' },
     {
       universalIdentifier: '6c4b65e2-9860-4514-884c-3c295421d0fd',

@@ -97,7 +97,8 @@ MIT. Twenty itself is AGPL and runs as a separate service; this repository conta
 ## Clause layer
 
 Every stored .docx version is cut into clauses from the document's own numbering and headings (deterministic, no
-model), typed by rules, and the parties, dates, amounts, durations, defined terms and governing law in each
+model), typed by rules and given a subject (a few words naming what the clause regulates, from the heading or the
+configured model), and the parties, dates, amounts, durations, defined terms and governing law in each
 clause are read out as Document Entities anchored to it. Clauses and entities are ordinary records: searchable,
 filterable, permission-scoped, visible in the Legal library and on the contract's Clauses tab. The Versions tab compares any two versions clause by clause: added, removed, changed with the edited words
 marked, renumbered. Agents get four tools: `find_clauses`, `get_clause`, `find_entities`, `diff_clauses`, each

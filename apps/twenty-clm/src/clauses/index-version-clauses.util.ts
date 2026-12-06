@@ -1,6 +1,7 @@
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { subjectFromHeading } from 'src/clauses/clause-subject.util';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { segmentDocx } from 'src/clauses/segment-docx.util';
 import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
@@ -45,6 +46,15 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
   const bytes = Buffer.from(await object.Body!.transformToByteArray());
   const segmentation = segmentDocx(bytes);
 
+  // A first subject for each clause from its heading; unheaded sub-clauses take the nearest ancestor's. The model
+  // pass, when configured, replaces these with its own.
+  const subjectByOrdinal = new Map<number, { subject: string; source: 'HEADING' | 'PARENT' }>();
+  for (const c of segmentation.clauses) {
+    const own = subjectFromHeading(c.heading);
+    if (own) { subjectByOrdinal.set(c.ordinal, { subject: own, source: 'HEADING' }); continue; }
+    const parent = [...segmentation.clauses].reverse().find((a) => a.ordinal < c.ordinal && a.level < c.level && c.clausePath.startsWith(`${a.clausePath}.`) && subjectByOrdinal.has(a.ordinal));
+    if (parent) subjectByOrdinal.set(c.ordinal, { subject: subjectByOrdinal.get(parent.ordinal)!.subject, source: 'PARENT' });
+  }
   // Clauses in batches, keeping the ids so entities can point at them.
   const clauseIds: string[] = [];
   for (let i = 0; i < segmentation.clauses.length; i += BATCH) {
@@ -65,6 +75,8 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
             sha256: c.sha256,
             clauseType: c.clauseType,
             typeSource: 'RULES' as const,
+            subject: subjectByOrdinal.get(c.ordinal)?.subject ?? '',
+            subjectSource: subjectByOrdinal.get(c.ordinal)?.source ?? ('HEADING' as const),
             documentVersionId,
             contractId: version.contractId,
           })),
@@ -102,7 +114,7 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
   let modelTyped: number | undefined;
   try {
     const typed = await typeVersionClausesWithModel(documentVersionId);
-    if (typed.status === 'done') modelTyped = typed.typed;
+    if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
   } catch (error) {
     console.warn(`model typing skipped for ${documentVersionId}: ${(error as Error).message.slice(0, 160)}`);
   }

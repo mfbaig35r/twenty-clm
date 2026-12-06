@@ -15,7 +15,7 @@ import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 type Entity = { id: string; entityType: string; value: string; normalizedValue: string; entityRole: string };
-type Clause = { id: string; clausePath: string; heading: string; number: string; level: number | null; ordinal: number | null; clauseType: string; text: string; documentEntities: { edges: { node: Entity }[] } };
+type Clause = { id: string; clausePath: string; heading: string; number: string; level: number | null; ordinal: number | null; clauseType: string; subject: string; subjectSource: string | null; text: string; documentEntities: { edges: { node: Entity }[] } };
 type Version = { id: string; name: string; versionNumber: number | null; clauseCount: number | null; clauseCoverage: number | null; createdAt: string };
 
 type TagColor = 'blue' | 'sky' | 'turquoise' | 'purple' | 'yellow' | 'orange' | 'pink' | 'red' | 'green' | 'gray';
@@ -40,7 +40,7 @@ const loadClauses = async (documentVersionId: string): Promise<Clause[]> => {
   const { documentClauses } = await new CoreApiClient().query({
     documentClauses: {
       __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 400 },
-      edges: { node: { id: true, clausePath: true, heading: true, number: true, level: true, ordinal: true, clauseType: true, text: true, documentEntities: { __args: { first: 60 }, edges: { node: { id: true, entityType: true, value: true, normalizedValue: true, entityRole: true } } } } },
+      edges: { node: { id: true, clausePath: true, heading: true, number: true, level: true, ordinal: true, clauseType: true, subject: true, subjectSource: true, text: true, documentEntities: { __args: { first: 60 }, edges: { node: { id: true, entityType: true, value: true, normalizedValue: true, entityRole: true } } } } },
     },
   });
   return (documentClauses?.edges ?? []).map((e) => e.node as Clause);
@@ -84,7 +84,7 @@ const ContractClausesPanel = () => {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (clauses ?? []).filter((c) => (!typeFilter || c.clauseType === typeFilter) && (!q || c.text.toLowerCase().includes(q) || (c.heading ?? '').toLowerCase().includes(q)));
+    return (clauses ?? []).filter((c) => (!typeFilter || c.clauseType === typeFilter) && (!q || c.text.toLowerCase().includes(q) || (c.heading ?? '').toLowerCase().includes(q) || (c.subject ?? '').toLowerCase().includes(q)));
   }, [clauses, query, typeFilter]);
 
   const entityCount = (clauses ?? []).reduce((n, c) => n + c.documentEntities.edges.length, 0);
@@ -142,6 +142,11 @@ const ContractClausesPanel = () => {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <Text truncate>{clause.heading || body.slice(0, 80)}</Text>
                     </div>
+                    {clause.subject && clause.subject.toLowerCase() !== (clause.heading ?? '').replace(/\s+/g, ' ').toLowerCase() && (
+                      <Text size="xs" color="light" truncate>
+                        {clause.subject}
+                      </Text>
+                    )}
                     <Tag color={t.color}>{t.label}</Tag>
                     {entities.length > 0 && (
                       <Text size="xs" color="light">

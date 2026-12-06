@@ -1,21 +1,31 @@
 import { CLAUSE_TYPES, type ClauseType } from 'src/clauses/clause-types';
+import { normaliseSubject } from 'src/clauses/clause-subject.util';
 
 /**
- * A model pass over the clauses the rules left as Other. It only ever fills an Other, never overrides a rule,
- * and it records MODEL as the source so a reader knows which labels came from where. Off unless AI_PROVIDER is
- * anthropic; the stub provider has no model and leaves clauses alone.
+ * A model pass over the clauses of a version. It names a subject for each clause (open vocabulary, a few
+ * words) and picks the closest closed type, or OTHER when none fits. The subject is written for every clause
+ * it sees; the type only ever replaces an Other the rules left, never a rule's answer. Off unless AI_PROVIDER
+ * is anthropic. Pure apart from the `complete` call, so tests hand it a fake.
  */
-export type UntypedClause = { id: string; clausePath: string; heading: string | null; text: string };
-export type ModelTyping = { id: string; clauseType: ClauseType; confidence: number };
+export type ClauseForModel = { id: string; clausePath: string; heading: string | null; text: string };
+export type ModelLabel = { id: string; subject: string | null; clauseType: ClauseType; confidence: number };
 
 export const MIN_CONFIDENCE = 0.6;
 const BATCH = 40;
 const EXCERPT = 700;
 
-const SYSTEM = `You label clauses of commercial contracts for a legal team. For each clause you are given an id and the start of its text. Return ONLY a JSON array of {"id": string, "type": one of ${CLAUSE_TYPES.join(', ')}, "confidence": number 0-1}. Use OTHER when no listed type fits; the list is of clause subjects, not of words that appear. A sub-clause takes the subject it actually regulates. Never invent ids.`;
+export const SYSTEM = `You label the clauses of a contract for a legal team. For each clause you are given an id, its position, its heading if it has one, and the start of its text.
 
-/** Model replies are text; this keeps only well-formed labels for known ids and known types. */
-export const parseTypings = (reply: string, knownIds: Set<string>): ModelTyping[] => {
+Return ONLY a JSON array, one item per id:
+{"id": string,
+ "subject": a short noun phrase naming what the clause regulates, 1 to 4 words, sentence case, singular, no trailing punctuation (examples: "Audit rights", "Negative covenants", "Subordination", "Multi-year budget", "Relocation assistance"),
+ "type": the closest entry from this list, or OTHER when none genuinely fits: ${CLAUSE_TYPES.filter((t) => t !== 'OTHER').join(', ')},
+ "confidence": number 0-1 for the type}
+
+Rules. The subject describes this clause, not the document. Prefer the heading's own words when the heading is a real subject; ignore headings that are party names, exhibit labels or page furniture. The type list names subjects, not words that appear: a clause mentioning "liability" in passing is not a liability clause. Choose OTHER freely; a good subject matters more than forcing a type. A sub-clause takes the subject it actually regulates, which may differ from its parent. Never invent ids and never skip one.`;
+
+/** Model replies are text; this keeps only well-formed labels for known ids and known types, one per id. */
+export const parseLabels = (reply: string, knownIds: Set<string>): ModelLabel[] => {
   const start = reply.indexOf('[');
   const end = reply.lastIndexOf(']');
   if (start < 0 || end <= start) return [];
@@ -28,18 +38,19 @@ export const parseTypings = (reply: string, knownIds: Set<string>): ModelTyping[
   if (!Array.isArray(parsed)) return [];
   const seen = new Set<string>();
   return parsed.flatMap((item) => {
-    const p = item as { id?: unknown; type?: unknown; confidence?: unknown };
+    const p = item as { id?: unknown; subject?: unknown; type?: unknown; confidence?: unknown };
     if (typeof p.id !== 'string' || !knownIds.has(p.id) || seen.has(p.id)) return [];
-    if (typeof p.type !== 'string' || !(CLAUSE_TYPES as readonly string[]).includes(p.type)) return [];
     seen.add(p.id);
+    const clauseType = typeof p.type === 'string' && (CLAUSE_TYPES as readonly string[]).includes(p.type) ? (p.type as ClauseType) : 'OTHER';
     const confidence = typeof p.confidence === 'number' ? Math.min(1, Math.max(0, p.confidence)) : 0.5;
-    return [{ id: p.id, clauseType: p.type as ClauseType, confidence }];
+    const subject = typeof p.subject === 'string' ? normaliseSubject(p.subject) || null : null;
+    return [{ id: p.id, subject, clauseType, confidence }];
   });
 };
 
 /** The prompt body for one batch: id, path, heading and an excerpt per clause. */
-export const batchPrompt = (clauses: UntypedClause[]): string =>
-  clauses.map((c) => `id: ${c.id}\npath: ${c.clausePath}${c.heading ? `\nheading: ${c.heading}` : ''}\ntext: ${c.text.replace(/\s+/g, ' ').slice(0, EXCERPT)}`).join('\n\n');
+export const batchPrompt = (clauses: ClauseForModel[]): string =>
+  clauses.map((c) => `id: ${c.id}\npath: ${c.clausePath}${c.heading ? `\nheading: ${c.heading.replace(/\s+/g, ' ')}` : ''}\ntext: ${c.text.replace(/\s+/g, ' ').slice(0, EXCERPT)}`).join('\n\n');
 
 export type Complete = (system: string, user: string) => Promise<string>;
 
@@ -48,23 +59,20 @@ export const anthropicComplete = (apiKey: string, model: string): Complete => as
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 4000, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: 6000, system, messages: [{ role: 'user', content: user }] }),
   });
   if (!response.ok) throw new Error(`Anthropic API ${response.status}: ${(await response.text()).slice(0, 200)}`);
   const body = (await response.json()) as { content?: { type: string; text?: string }[] };
   return (body.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n');
 };
 
-/**
- * Labels for the given Other clauses, in batches, keeping only labels above the confidence floor that are not
- * OTHER themselves. Pure apart from the `complete` call, so tests can hand it a fake.
- */
-export const typeClausesWithModel = async (clauses: UntypedClause[], complete: Complete): Promise<ModelTyping[]> => {
-  const out: ModelTyping[] = [];
+/** Labels for the given clauses, in batches. Every id the model answered for comes back; callers decide what to write. */
+export const labelClausesWithModel = async (clauses: ClauseForModel[], complete: Complete): Promise<ModelLabel[]> => {
+  const out: ModelLabel[] = [];
   for (let i = 0; i < clauses.length; i += BATCH) {
     const batch = clauses.slice(i, i + BATCH);
     const reply = await complete(SYSTEM, batchPrompt(batch));
-    for (const t of parseTypings(reply, new Set(batch.map((c) => c.id)))) if (t.clauseType !== 'OTHER' && t.confidence >= MIN_CONFIDENCE) out.push(t);
+    out.push(...parseLabels(reply, new Set(batch.map((c) => c.id))));
   }
   return out;
 };

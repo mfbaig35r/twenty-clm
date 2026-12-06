@@ -7,7 +7,7 @@ import { routeBody } from 'src/utils/route-body.util';
 type Input = { documentVersionId?: string };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-/** POST /s/clauses/type: ask the configured model to type the clauses of one version that the rules left as Other. */
+/** POST /s/clauses/type: ask the configured model to name a subject for each clause of one version and fill the types the rules left as Other. */
 const handler = async (event: unknown) => {
   const { documentVersionId } = routeBody<Input>(event);
   if (!documentVersionId) return json({ error: 'documentVersionId is required' }, 400);
@@ -20,7 +20,7 @@ const handler = async (event: unknown) => {
 export default defineLogicFunction({
   universalIdentifier: 'c6d7e8f9-a0b1-4c2d-8e3f-5a6b7c8d9e0f',
   name: 'clauses-type',
-  description: 'Type the clauses the rules left as Other, with the configured model; only ever fills an Other',
+  description: 'Name a subject for every clause of a version with the configured model, and fill the types the rules left as Other',
   timeoutSeconds: 300,
   handler,
   httpRouteTriggerSettings: { path: '/clauses/type', httpMethod: 'POST', isAuthRequired: true },

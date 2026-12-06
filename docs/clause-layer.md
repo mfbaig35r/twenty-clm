@@ -21,7 +21,8 @@ them (`docs/spike-vectors-in-twenty.md` says why they cannot live inside Twenty)
 
 **Document Clause** (app-written, immutable like the version it belongs to): version, contract, ordinal,
 level, clause path (`12.3`), heading, number, text, character start and end in the version's plain text,
-SHA-256 of the text, clause type (a fixed canonical list: definitions, term, termination, payment, pricing,
+SHA-256 of the text, subject (open vocabulary, a few words naming what the clause regulates, with its source:
+heading, model or inherited from the parent), clause type (a fixed canonical list: definitions, term, termination, payment, pricing,
 confidentiality, intellectual property, indemnity, limitation of liability, warranties, governing law,
 disputes, notices, assignment, force majeure, insurance, data protection, non-compete, parties, recitals,
 signatures, schedule, other), and how the type was assigned (rules or model).
@@ -41,12 +42,24 @@ duration, governing law, place, person, email, address), the raw value, a normal
    scores a little under 1. A document with no structure at all is cut into blocks of about 1,500 characters
    instead, so nothing is silently lost, and the version records that it fell back. Coverage and the clause
    count are stored on the version.
-5. Clause types from heading and first-sentence rules. With `AI_PROVIDER=anthropic` a model pass runs after
-   indexing (`src/clauses/type-version-clauses.util.ts`, also `POST /s/clauses/type`): it sees only the clauses
-   the rules left as Other, in batches of 40 with id, path, heading and a 700-character excerpt, and writes back
-   labels above 0.6 confidence with `typeSource = MODEL`. It never overrides a rule and a model outage never
-   fails indexing. Not yet run against a live key: the parsing, batching and confidence floor are unit-tested
-   with a fake transport.
+5. Two labels per clause. The **type** is closed (the list above) and comes from heading and first-sentence
+   rules; it is what charts, filters and playbook comparisons key on. The **subject** is open: a few words
+   naming what the clause regulates ("Audit rights", "Negative covenants", "Multi-year budget"). At cut time
+   the subject comes from the heading when the heading is a real subject (party names, exhibit labels and
+   furniture are refused) and unheaded sub-clauses inherit their parent's. With `AI_PROVIDER=anthropic` a model
+   pass runs after indexing (`src/clauses/type-version-clauses.util.ts`, also `POST /s/clauses/type`): top-level
+   and headed clauses first, then the longest sub-clauses, up to 240 per version, in batches of 40 with id,
+   path, heading and a 700-character excerpt. The model names a subject for every clause it sees and picks the
+   closest type or OTHER. Subjects are written as `subjectSource = MODEL`; a type only changes when the rules
+   left Other and the model is at least 0.6 confident, recorded as `typeSource = MODEL`. A model outage never
+   fails indexing. The prompt is `SYSTEM` in `src/clauses/type-clauses-with-model.util.ts`. Not yet run against
+   a live key: parsing, batching, selection and inheritance are unit-tested with a fake transport.
+
+   Why two fields rather than one open label: 77 percent of top-level clauses in the Plug Power repository are
+   Other because the paper (government awards, credit agreements, JV budgets, equity plans) is wider than a
+   commercial taxonomy, and the subject is what describes them; but open labels drift ("Insurance",
+   "Insurance requirements"), and a filter or a playbook check needs a stable key. Recurring subjects among the
+   Others are the evidence for growing the closed list.
 
 Typewriter text (pre-2001 EDGAR filings arrive as one pre-formatted block per page, hard-wrapped) is first split on
 blank lines with wrapped lines joined back, so its numbering reads like any other document. Scanned exhibits carry
