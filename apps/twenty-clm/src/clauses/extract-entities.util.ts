@@ -55,8 +55,9 @@ export const extractEntities = (text: string, options: { preamble?: boolean } = 
   }
   for (const m of text.matchAll(DEFINED)) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: (m.index ?? 0) + m[0].indexOf(m[1]), charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].length, confidence: 0.9 });
   for (const m of text.matchAll(DEFINED_MEANS)) {
-    const start = (m.index ?? 0) + m[0].indexOf(m[1]);
-    if (!out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === m[1])) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: start, charEnd: start + m[1].length, confidence: 0.9 });
+    const term = m[1].trim();
+    const start = (m.index ?? 0) + m[0].indexOf(m[1]) + (m[1].length - m[1].trimStart().length);
+    if (term && !out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === term)) push(out, { entityType: 'DEFINED_TERM', value: term, normalizedValue: term, role: term, charStart: start, charEnd: start + term.length, confidence: 0.9 });
   }
   // Terms defined in running text: each a “Party”, collectively the “Parties”, hereinafter the “Seller”.
   for (const m of text.matchAll(DEFINED_INLINE)) {
