@@ -20,9 +20,14 @@ export type IndexResult = { documentVersionId: string; clauses: number; entities
  */
 export const indexVersionClauses = async (documentVersionId: string, force = false): Promise<IndexResult> => {
   const client = new CoreApiClient({ runAs: 'application' });
+  // A missing id throws in the single-record query; anything else (a rate limit, a network blip) must surface as itself,
+  // or a transient error reads as "not found" and a backfill skips the version for good.
   const { documentVersion: version } = await client
     .query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, fileName: true, fileType: true, storageKey: true, contractId: true, isLocked: true, clauseCount: true } })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error: Error) => {
+      if (/rate limit|429|timeout|network|ECONN/i.test(error.message)) throw error;
+      return { documentVersion: null };
+    });
   if (!version?.storageKey || !version.contractId) throw new Error('Document version not found');
   const isDocx = version.fileType === DOCX || (version.fileName ?? '').toLowerCase().endsWith('.docx');
   if (!isDocx) return { documentVersionId, clauses: 0, entities: 0, coverage: 0, fallback: false, skipped: 'not a .docx' };
