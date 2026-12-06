@@ -1,5 +1,7 @@
 import { defineApplicationRole, SystemPermissionFlag } from 'twenty-sdk/define';
 
+import { STANDARD_OBJECT } from 'twenty-sdk/define';
+
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { APP_DISPLAY_NAME, DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
@@ -29,6 +31,8 @@ export default defineApplicationRole({
       { objectUniversalIdentifier: CLM_OBJECT.extractionProposal, canUpdateAllRecords: true, canCreateAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.documentClause, canReadAllRecords: true, canUpdateAllRecords: true, canCreateAllRecords: true, canSoftDeleteAllRecords: true },
       { objectUniversalIdentifier: CLM_OBJECT.documentEntity, canReadAllRecords: true, canUpdateAllRecords: true, canCreateAllRecords: true, canSoftDeleteAllRecords: true },
+      // The app may create a Company when an accepted counterparty has none yet; it never edits or removes companies.
+      { objectUniversalIdentifier: STANDARD_OBJECT.company.universalIdentifier, canReadAllRecords: true, canCreateAllRecords: true },
       // Append-only: the app may add events but never change or remove them.
       { objectUniversalIdentifier: CLM_OBJECT.documentEvent, canUpdateAllRecords: false, canCreateAllRecords: true },
     ],

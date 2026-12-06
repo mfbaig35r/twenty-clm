@@ -1,0 +1,68 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
+import { applyProposal } from 'src/extraction/apply-proposal.util';
+import { isExtractableField } from 'src/extraction/types';
+import { currentContractValue } from 'src/utils/current-contract-value.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { limit?: number; contractId?: string };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+/**
+ * POST /s/proposals/auto-accept: apply the auto-accept rule to proposals that are already open. Same rule as at
+ * creation: setting on, field empty, value verified in the cited clause, confidence at or above the floor. Never
+ * overwrites. Each acceptance is recorded in the audit log with the app as actor. Walks `limit` proposals per call.
+ */
+const handler = async (event: RoutePayload) => {
+  const { limit = 50, contractId } = routeBody<Input>(event);
+  if ((process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !== 'true') return json({ error: 'AUTO_ACCEPT_PROPOSALS is not on. Turn it on under Settings > Apps > Twenty CLM > Setup, Metadata from documents.' }, 409);
+  const floor = Number(process.env.AUTO_ACCEPT_MIN_CONFIDENCE ?? '0.8') || 0.8;
+  const client = new CoreApiClient({ runAs: 'application' });
+  const { extractionProposals } = await client.query({
+    extractionProposals: {
+      __args: { filter: { status: { eq: 'PROPOSED' }, verification: { eq: 'VERIFIED' }, confidence: { gte: floor }, ...(contractId ? { contractId: { eq: contractId } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 200) },
+      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true } } },
+    },
+  });
+  const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
+  let accepted = 0, skippedFilled = 0, failed = 0;
+  const applied: string[] = [];
+  const failures: string[] = [];
+  for (const p of rows) {
+    const field = p.contractField ?? '';
+    if (!p.contractId || !isExtractableField(field)) continue;
+    const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true } } });
+    if (!contract) continue;
+    const current = currentContractValue(contract, field);
+    // A title is never empty, so the rule can only ever fill truly empty fields; the migration's placeholder title stays until a person changes it.
+    if (current.trim() !== '' && field !== 'contractType') { skippedFilled += 1; continue; }
+    if (field === 'contractType' && current !== '' && current !== 'OTHER') { skippedFilled += 1; continue; }
+    let result;
+    try {
+      result = await applyProposal(client, p.contractId, field, p.proposedValue ?? '', { createCompany: true });
+    } catch (error) {
+      // A permission or coercion error on one proposal must not stop the sweep; the proposal simply stays open.
+      failures.push(`${contract.name}: ${field}: ${(error as Error).message.slice(0, 120)}`);
+      failed += 1;
+      continue;
+    }
+    if ('error' in result) { failed += 1; failures.push(`${contract.name}: ${field}: ${result.error.slice(0, 120)}`); continue; }
+    await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'ACCEPTED', decidedAt: new Date().toISOString(), autoAccepted: true } }, id: true } });
+    await recordDocumentEvent({ eventType: 'EXTRACTION_DECIDED', name: `Auto-accepted · ${p.name ?? field}`, actor: 'Twenty CLM (auto-accept)', contractId: p.contractId, documentVersionId: p.documentVersionId ?? null, detail: { proposalId: p.id, decision: 'ACCEPT', field, before: current, after: p.proposedValue, autoAccepted: true, confidence: p.confidence, clausePath: p.documentClause?.clausePath ?? null } });
+    accepted += 1;
+    applied.push(`${contract.name}: ${field} = ${p.proposedValue}`);
+  }
+  return { considered: rows.length, accepted, skippedFilled, failed, applied: applied.slice(0, 50), failures: failures.slice(0, 20) };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: 'a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d',
+  name: 'proposals-auto-accept',
+  description: 'Apply the auto-accept rule to open proposals: verified, confident, into empty fields only',
+  timeoutSeconds: 300,
+  handler,
+  httpRouteTriggerSettings: { path: '/proposals/auto-accept', httpMethod: 'POST', isAuthRequired: true },
+});

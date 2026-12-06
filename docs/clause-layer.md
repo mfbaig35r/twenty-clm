@@ -132,7 +132,9 @@ way). The counterparty is chosen by elimination from the resolved parties agains
 not by the model. For an amendment only the fields the amendment changes are proposed. Nothing is written to a
 contract field without acceptance, except under `AUTO_ACCEPT_PROPOSALS=true`: a verified proposal above
 `AUTO_ACCEPT_MIN_CONFIDENCE` into an empty field is applied by the app, marked auto-accepted, and recorded in the
-audit log with the app as actor. It never overwrites.
+audit log with the app as actor. It never overwrites; a type of Other counts as empty, a title never does.
+`POST /s/proposals/auto-accept` applies the same rule to proposals that were already open when the setting was
+turned on.
 
 Dry run on 2026-12-06, three document kinds: the Master Lease (primary contract; title, counterparty, governing
 law, notice period, auto-renew proposed, the first three verified), the First Amendment to a purchase and sale

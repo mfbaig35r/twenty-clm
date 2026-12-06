@@ -78,7 +78,7 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
     const proposalId = created.createExtractionProposal?.id;
     let autoAccepted = false;
     if (canAuto && proposalId) {
-      const result = await applyProposal(client, contract.id, f.field, f.value, { createCompany: true });
+      const result = await applyProposal(client, contract.id, f.field, f.value, { createCompany: true }).catch((error: Error) => ({ error: error.message, status: 500 }));
       if (!('error' in result)) {
         autoAccepted = true;
         await client.mutation({ updateExtractionProposal: { __args: { id: proposalId, data: { status: 'ACCEPTED', decidedAt: new Date().toISOString(), autoAccepted: true } }, id: true } });
