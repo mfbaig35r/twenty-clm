@@ -1,5 +1,6 @@
 // Model-labels every cut version: subjects and types for the clauses, parties from the opening.
-//   node infra/label-clauses.mjs [--limit=3] [--no-parties] [--no-subjects] [--no-digest]
+//   node infra/label-clauses.mjs [--limit=3] [--no-parties] [--no-subjects] [--no-digest] [--skip-done]
+//   --skip-done leaves alone versions whose clauses already have summaries and whose contract already has a digest.
 import fs from 'node:fs';
 
 const BASE = process.env.TWENTY_URL ?? 'http://localhost:2020';
@@ -8,13 +9,14 @@ const limit = Number(process.argv.find((a) => a.startsWith('--limit='))?.slice(8
 const parties = !process.argv.includes('--no-parties');
 const subjects = !process.argv.includes('--no-subjects');
 const digest = !process.argv.includes('--no-digest');
+const skipDone = process.argv.includes('--skip-done');
 
 let after = null, versions = 0, errors = 0, sent = 0, typed = 0, withParties = 0;
 const started = Date.now();
 for (let round = 1; ; round++) {
   let data;
   try {
-    const r = await fetch(`${BASE}/s/clauses/label-backfill`, { method: 'POST', headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ limit, after, parties, subjects, digest }) });
+    const r = await fetch(`${BASE}/s/clauses/label-backfill`, { method: 'POST', headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ limit, after, parties, subjects, digest, skipDone }) });
     if (!r.ok) { console.log(`round ${round}: HTTP ${r.status} ${(await r.text()).slice(0, 160)}; waiting 65 s`); await new Promise((f) => setTimeout(f, 65000)); continue; }
     data = await r.json();
   } catch (e) { console.log(`round ${round}: ${e.message}; waiting 30 s`); await new Promise((f) => setTimeout(f, 30000)); continue; }
