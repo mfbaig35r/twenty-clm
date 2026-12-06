@@ -76,6 +76,19 @@ record bound to its layout so it appears in the Dashboards list.
 
 ---
 
+---
+
+## 5. A vector field type
+
+**Problem.** Apps can declare text, JSON and string-array fields, and the server manages a `TS_VECTOR` for
+full-text search, but there is no field that holds an embedding and no filter or ordering by similarity.
+pgvector is not in the reference image. An app that wants semantic retrieval over its documents has to run a
+second database beside Twenty, with its own tenancy and permissions.
+
+**Ask.** A `VECTOR` field type with a declared dimension, a nearest-neighbour filter or `orderBy` by distance
+on the typed clients, and pgvector in the reference images. Record permissions would then apply to
+embeddings for free. Details in `docs/spike-vectors-in-twenty.md`.
+
 ## Smaller notes
 
 - Validation rules are "only enforced in workspaces where the feature is available", with no visible flag.
