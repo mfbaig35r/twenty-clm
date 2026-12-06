@@ -18,7 +18,7 @@ export const resolveVersionParties = async (documentVersionId: string, chosen = 
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
   const { documentClauses } = await client.query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 12 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, text: true } } },
+    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, text: true } } },
   });
   const clauses = (documentClauses?.edges ?? []).map((e) => ({ id: e.node.id, ordinal: e.node.ordinal ?? 0, clausePath: e.node.clausePath ?? '', clauseType: e.node.clauseType ?? 'OTHER', text: e.node.text ?? '' }));
   if (clauses.length === 0) return { status: 'done', documentVersionId, parties: [], replaced: 0, model: chosen.model };

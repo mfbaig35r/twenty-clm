@@ -29,6 +29,10 @@ describe('openingText and resolvePartiesWithModel', () => {
     const legendFirst = [{ ordinal: 0, clausePath: '0', clauseType: 'OTHER', text: 'THIS SECURITY HAS NOT BEEN REGISTERED UNDER THE SECURITIES ACT OF 1933.' }, { ordinal: 1, clausePath: '1', clauseType: 'OTHER', text: 'WARRANT issued by Plug Power, LLC (the "Company") to Michael J. Cudahy (the "Holder").' }];
     expect(openingText(legendFirst)).toContain('Cudahy');
     expect(openingText(clauses, 60)).toHaveLength(60);
+    const withSignatures = [...clauses, { ordinal: 9, clausePath: '9', clauseType: 'SIGNATURES', text: 'IN WITNESS WHEREOF: PLUG POWER ENERGY LOAN BORROWER LLC, By: /s/ Paul Middleton. CITIBANK, N.A., By: /s/ O. Smith' }];
+    const text = openingText(withSignatures, 6000);
+    expect(text).toContain('[signature block]');
+    expect(text.indexOf('[signature block]')).toBeGreaterThan(text.indexOf('five years'));
   });
   it('asks with the parties prompt and skips openings too short to hold a party', async () => {
     const systems: string[] = [];
