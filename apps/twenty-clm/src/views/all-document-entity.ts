@@ -4,7 +4,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 export default defineView({
   universalIdentifier: 'e3719737-e3e1-4352-ad7b-47dcd1b71065',
-  name: 'Entities',
+  name: 'Facts',
   objectUniversalIdentifier: CLM_OBJECT.documentEntity,
   type: 'TABLE',
   icon: 'IconTags',

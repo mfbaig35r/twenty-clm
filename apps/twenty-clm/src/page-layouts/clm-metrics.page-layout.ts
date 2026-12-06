@@ -172,7 +172,7 @@ export default definePageLayout({
     },
     {
       universalIdentifier: 'a1b2c3d4-0004-4e5f-8a9b-0c1d2e3f4a5b',
-      title: 'Entities read',
+      title: 'Facts read',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentEntity,
       position: { layoutMode: PageLayoutTabLayoutMode.GRID, row: 10, column: 9, rowSpan: 2, columnSpan: 3 },
@@ -213,7 +213,7 @@ export default definePageLayout({
     },
     {
       universalIdentifier: 'a1b2c3d4-0007-4e5f-8a9b-0c1d2e3f4a5b',
-      title: 'Entities by type',
+      title: 'Facts by type',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentEntity,
       position: { layoutMode: PageLayoutTabLayoutMode.GRID, row: 12, column: 9, rowSpan: 4, columnSpan: 3 },

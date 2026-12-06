@@ -112,7 +112,7 @@ const ContractClausesPanel = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
       <PanelHeader
         title="Clauses"
-        description={version ? `${version.name}: ${clauses?.length ?? 0} clauses${kinds ? `, read from them ${kinds}` : ''}${coverage !== null ? `; ${Math.round(coverage * 1000) / 10}% of the text is in a clause` : ''}.` : 'The latest version cut into its clauses, each typed and carrying the parties, dates, amounts and defined terms read from it.'}
+        description={version ? `${version.name}: ${clauses?.length ?? 0} clauses${kinds ? `, read from them ${kinds}` : ''}${coverage !== null ? `; ${Math.round(coverage * 1000) / 10}% of the text is in a clause` : ''}.` : 'The latest version cut into its clauses, each typed and summarised, with the facts it states: parties, dates, amounts, durations, defined terms.'}
         actions={
           <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>
             Refresh
@@ -210,7 +210,7 @@ const ContractClausesPanel = () => {
 export default defineFrontComponent({
   universalIdentifier: 'd2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f6a',
   name: 'contract-clauses-panel',
-  description: "The latest version's clauses, typed, with the entities read from each",
+  description: "The latest version's clauses, typed and summarised, with the facts read from each",
   component: ContractClausesPanel,
   widgetAvailability: { pageLayoutType: PageLayoutType.RECORD_PAGE, objectUniversalIdentifiers: [CLM_OBJECT.contract] },
 });

@@ -1,8 +1,8 @@
 # The clause layer
 
 Structure on ingestion. Every stored .docx version is segmented into clauses, deterministically, from the
-document's own numbering and headings, and the entities named in those clauses are read out and anchored to
-them. Clauses and entities are Twenty records, so they inherit permissions, search, views and the API, and
+document's own numbering and headings, and the facts those clauses state (parties, dates, amounts, durations,
+defined terms, governing law) are read out and anchored to them. Clauses and facts are Twenty records, so they inherit permissions, search, views and the API, and
 they are exposed to agents as tools. Embeddings come later, on top, in a sidecar; this layer does not need
 them (`docs/spike-vectors-in-twenty.md` says why they cannot live inside Twenty).
 
@@ -27,7 +27,7 @@ confidentiality, intellectual property, indemnity, limitation of liability, warr
 disputes, notices, assignment, force majeure, insurance, data protection, non-compete, parties, recitals,
 signatures, schedule, other), and how the type was assigned (rules or model).
 
-**Document Entity** (app-written): version, contract, clause, entity type (party, defined term, date, amount,
+**Document fact** (API name `documentEntity`, app-written): version, contract, clause, fact type (party, defined term, date, amount,
 duration, governing law, place, person, email, address), the raw value, a normalised value (ISO date,
 `GBP 125000`, days), a role or term name, character start and end, confidence, and source (rules or model).
 
@@ -74,12 +74,16 @@ OCR text without structure; they segment into blocks and say so in their coverag
 and writes a per-file report: clause counts, coverage, fallback, parties found, share typed Other. Judge every
 segmenter change on real paper with it before re-cutting a repository.
 
-## Entities
+## Facts
+
+The object is labelled Document fact in the product; its API name stays `documentEntity`. "Entity" is the
+machine-learning word for a thing a model picked out of text and means nothing to a lawyer; a party, a date or a
+defined term is a fact the document states.
 
 With a model configured, the parties come from a model read of the opening (`src/clauses/resolve-parties-with-model.util.ts`,
 `POST /s/parties/resolve`, and after indexing): canonical legal name, the role the document itself gives the party,
 every surface form (kept in `aliases`), and whether the party signs. Signatories replace the rule-based parties;
-referenced entities are not written. Everything else is rules: parties and their short names from the preamble and the signature block, defined
+referenced persons and bodies are not written. Everything else is rules: parties and their short names from the preamble and the signature block, defined
 terms from `(the "Term")` and `("Term")`, dates, amounts with currency, durations in days, months and years,
 governing law, emails. Every entity points at its clause and its offsets. Consolidation across the
 repository is a later step and is identity resolution, not model judgement.
@@ -92,11 +96,11 @@ repository is a later step and is identity resolution, not model judgement.
 - Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,
   `find_entities` (type, value, contract), `diff_clauses` (two version ids). Each result carries contract,
   version, clause path, offsets and the text, so an answer can cite it.
-- The Metrics page has a clause-layer row: clauses, share of versions cut, average coverage, entities, and
+- The Metrics page has a clause-layer row: clauses, share of versions cut, average coverage, facts, and
   breakdowns by clause type, by typing source (rules or model) and by entity type.
 - The Review tab names the clause each proposal was read from, next to the quote.
 - A Clauses tab on the contract: the latest version's clauses with their types, searchable, with the
-  entities read from each.
+  facts read from each, named by kind ("2 parties · 6 defined terms · 1 date").
 - Clause changes on the Versions tab: pick two versions and see which clauses were added, removed, changed
   (with the edited words marked, long unchanged stretches folded), renumbered or unchanged. Computed in the
   browser from the stored clauses by `src/clauses/diff-clauses.util.ts`: clauses are matched by path and heading,
@@ -153,7 +157,7 @@ Known limits of v0:
   Upstream ask #6.
 - Clause types come from heading rules, then a short list of body phrases. Unheaded clauses in older paper mostly
   land in Other until the model pass runs, and that pass has not yet been exercised against a live key.
-- Entities are rules only. Party names are tidied (`PLUG POWER INC.` becomes `Plug Power Inc.`) but not
+- Facts other than parties are rules only. Party names are tidied (`PLUG POWER INC.` becomes `Plug Power Inc.`) but not
   consolidated across contracts; the same company can appear under two spellings until v2.
 - Scanned exhibits segment into blocks (`fallback: true`) with coverage reported.
 

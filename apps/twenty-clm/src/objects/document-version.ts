@@ -237,7 +237,7 @@ export default defineObject({
       universalIdentifier: '06191ba5-6307-46de-8a8f-5c987eee8512',
       type: FieldType.RELATION,
       name: 'documentEntities',
-      label: 'Document entities',
+      label: 'Document facts',
       icon: 'IconTags',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEntity,
       relationTargetFieldMetadataUniversalIdentifier: 'f7ce27d9-38d0-4e6a-b2f4-c2620d148457',

@@ -7,14 +7,14 @@ export default defineObject({
   universalIdentifier: CLM_OBJECT.documentEntity,
   nameSingular: 'documentEntity',
   namePlural: 'documentEntities',
-  labelSingular: 'Document entity',
-  labelPlural: 'Document entities',
-  description: 'An entity read from a document clause, with its offsets, normalised value and confidence. Written only by the app.',
+  labelSingular: 'Document fact',
+  labelPlural: 'Document facts',
+  description: 'A fact the document states, read from a clause: a party, a defined term, a date, an amount, a duration, the governing law. Anchored to its clause with offsets, a normalised value and a confidence. Written only by the app.',
   icon: 'IconTags',
   disabledObjectPermissionActions: ['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords'],
   labelIdentifierFieldMetadataUniversalIdentifier: 'a5d18a89-3763-4ba7-bdc9-3d21dbcf2a62',
   fields: [
-    { universalIdentifier: 'a5d18a89-3763-4ba7-bdc9-3d21dbcf2a62', type: FieldType.TEXT, name: 'name', label: 'Entity', icon: 'IconAbc' },
+    { universalIdentifier: 'a5d18a89-3763-4ba7-bdc9-3d21dbcf2a62', type: FieldType.TEXT, name: 'name', label: 'Fact', icon: 'IconAbc' },
     {
       universalIdentifier: 'ac6d8f49-4df3-4cad-87ef-a02ee641eb22',
       type: FieldType.SELECT,
