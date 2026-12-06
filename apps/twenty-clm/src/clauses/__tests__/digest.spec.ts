@@ -27,6 +27,8 @@ describe('parseDigest', () => {
     expect(d.intent).toBe('PRIMARY_CONTRACT');
     expect(d.digest).toContain('Term of five years [§2].');
     expect(d.fields.map((f) => [f.field, f.value, f.clausePath])).toEqual([['endDate', '2029-12-31', '2'], ['governingLaw', 'New York', '14.3']]);
+    const bracketed = parseDigest('{"intent":"PRIMARY_CONTRACT","digest":"","fields":{"value":{"value":"USD 3000000","clausePath":"[§0.18, §5]","quote":"up to $3,000,000"},"noticePeriodDays":{"value":"30","clausePath":"§21.a","quote":"30 days"}}}', paths)!;
+    expect(bracketed.fields.map((f) => f.clausePath)).toEqual(['0.18', '21.a']);
     expect(parseDigest('nope', paths)).toBeNull();
     expect(parseDigest('{"intent":"WHATEVER","digest":"","fields":{}}', paths)?.intent).toBe('OTHER');
   });

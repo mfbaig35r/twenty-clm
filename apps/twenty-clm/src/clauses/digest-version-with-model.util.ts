@@ -53,7 +53,8 @@ export const parseDigest = (reply: string, knownPaths: Set<string>): Digest | nu
     if (!FIELD_KEYS.has(key) || !isExtractableField(key) || !v || typeof v !== 'object') continue;
     const f = v as { value?: unknown; clausePath?: unknown; quote?: unknown; confidence?: unknown };
     if (typeof f.value !== 'string' || !f.value.trim()) continue;
-    const clausePath = typeof f.clausePath === 'string' ? f.clausePath.replace(/^§/, '').trim() : '';
+    // The model may write the path as "§0.18", "[§0.18]" or "[§0.18, §5]": keep the first path, bare.
+    const clausePath = typeof f.clausePath === 'string' ? (f.clausePath.match(/[0-9][0-9A-Za-z.]*/)?.[0] ?? '') : '';
     fields.push({ field: key, value: f.value.trim(), clausePath, quote: typeof f.quote === 'string' ? f.quote.trim().slice(0, 1000) : '', confidence: typeof f.confidence === 'number' ? Math.min(1, Math.max(0, f.confidence)) : 0.5 });
   }
   return { intent, digest, droppedSentences: dropped, fields };
