@@ -46,7 +46,8 @@ duration, governing law, place, person, email, address), the raw value, a normal
    rules; it is what charts, filters and playbook comparisons key on. The **subject** is open: a few words
    naming what the clause regulates ("Audit rights", "Negative covenants", "Multi-year budget"). At cut time
    the subject comes from the heading when the heading is a real subject (party names, exhibit labels and
-   furniture are refused) and unheaded sub-clauses inherit their parent's. With `AI_PROVIDER=anthropic` a model
+   furniture are refused) and unheaded sub-clauses inherit their parent's. With `AI_PROVIDER=anthropic` or `openai` (the latter with
+   `AI_BASE_URL`, which also takes an Azure OpenAI deployment root) a model
    pass runs after indexing (`src/clauses/type-version-clauses.util.ts`, also `POST /s/clauses/type`): top-level
    and headed clauses first, then the longest sub-clauses, up to 240 per version, in batches of 40 with id,
    path, heading and a 700-character excerpt. The model names a subject for every clause it sees and picks the

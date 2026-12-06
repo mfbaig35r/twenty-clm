@@ -16,7 +16,7 @@ export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
-  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com', 'api.anthropic.com'],
+  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com', 'api.anthropic.com', 'api.openai.com', '*.openai.azure.com'],
   applicationVariables: {
     S3_ENDPOINT_INTERNAL: {
       universalIdentifier: 'c162c5c8-f7c6-47f0-9270-ac4c6cf83309',
@@ -90,23 +90,30 @@ export default defineApplication({
     AI_PROVIDER: {
       universalIdentifier: '6f1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b',
       label: 'AI extraction provider',
-      description: 'off (default), stub (built-in heuristics, no model, no data leaves the server) or anthropic (needs AI_API_KEY). Proposals are only ever written to a contract after a person accepts them.',
+      description: 'off (default), stub (built-in heuristics, no model, no data leaves the server), anthropic or openai (both need AI_API_KEY; openai also takes AI_BASE_URL for Azure or a compatible endpoint). Proposals are only ever written to a contract after a person accepts them.',
       type: 'TEXT',
       value: 'off',
     },
     AI_MODEL: {
       universalIdentifier: '7a2b3c4d-5e6f-4071-9b8c-0d1e2f3a4b5c',
       label: 'AI model',
-      description: 'Model id for the anthropic provider. Recorded on every proposal.',
+      description: 'Model id for the anthropic or openai provider (ignored by Azure, which routes by deployment). Recorded on every proposal and every model-named clause label.',
       type: 'TEXT',
       value: 'claude-sonnet-5',
     },
     AI_API_KEY: {
       universalIdentifier: '8b3c4d5e-6f70-4182-8c9d-1e2f3a4b5c6d',
       label: 'AI API key',
-      description: 'API key for the anthropic provider.',
+      description: 'API key for the anthropic or openai provider.',
       type: 'TEXT',
       isSecret: true,
+    },
+    AI_BASE_URL: {
+      universalIdentifier: 'b3ff3a9d-b3cb-4d73-b432-2fc699ada1c9',
+      label: 'AI base URL',
+      description: 'For the openai provider: the API root. https://api.openai.com/v1 by default; for Azure OpenAI use https://<resource>.openai.azure.com/openai/deployments/<deployment>.',
+      type: 'TEXT',
+      value: 'https://api.openai.com/v1',
     },
     INTAKE_WEBHOOK_SECRET: {
       universalIdentifier: '9c4d5e6f-7081-4293-9dae-2f3a4b5c6d7e',

@@ -1,6 +1,6 @@
 import { EXTRACTABLE_FIELDS, type ExtractionProvider, type Proposal, isExtractableField } from 'src/extraction/types';
 
-const SYSTEM = `You read commercial contracts for a legal team. Return ONLY a JSON array. Each item: {"field": one of ${EXTRACTABLE_FIELDS.join(', ')}, "value": string, "confidence": number 0-1, "quote": the exact passage you read it from}.
+export const EXTRACTION_SYSTEM = `You read commercial contracts for a legal team. Return ONLY a JSON array. Each item: {"field": one of ${EXTRACTABLE_FIELDS.join(', ')}, "value": string, "confidence": number 0-1, "quote": the exact passage you read it from}.
 Dates as YYYY-MM-DD. value as "<ISO currency> <amount>" e.g. "GBP 125000". autoRenew as "true" or "false". noticePeriodDays as a number of days. Omit a field you cannot support with a quote. Never invent.`;
 
 /** Pulls the first JSON array out of a model reply and keeps only well-formed proposals for known fields. */
@@ -31,7 +31,7 @@ export const anthropicProvider = (apiKey: string, model: string): ExtractionProv
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 2000, system: SYSTEM, messages: [{ role: 'user', content: text.slice(0, 60_000) }] }),
+      body: JSON.stringify({ model, max_tokens: 2000, system: EXTRACTION_SYSTEM, messages: [{ role: 'user', content: text.slice(0, 60_000) }] }),
     });
     if (!response.ok) throw new Error(`Anthropic API ${response.status}: ${(await response.text()).slice(0, 200)}`);
     const body = (await response.json()) as { content?: { type: string; text?: string }[] };

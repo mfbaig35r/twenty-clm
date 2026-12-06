@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { anthropicComplete, type Complete, labelClausesWithModel, MIN_CONFIDENCE } from 'src/clauses/type-clauses-with-model.util';
+import { openaiComplete } from 'src/extraction/openai-provider';
 
 export type TypeVersionResult =
   | { status: 'off' }
@@ -13,11 +14,18 @@ const MIN_TEXT = 40;
 
 /** The model to use, or null when the workspace has not turned one on. Mirrors the extraction switch. */
 export const selectComplete = (env: Record<string, string | undefined> = process.env): { complete: Complete; model: string } | null => {
-  if ((env.AI_PROVIDER ?? 'off').trim().toLowerCase() !== 'anthropic') return null;
+  const choice = (env.AI_PROVIDER ?? 'off').trim().toLowerCase();
   const key = env.AI_API_KEY?.trim();
   if (!key) return null;
-  const model = env.AI_MODEL?.trim() || 'claude-sonnet-5';
-  return { complete: anthropicComplete(key, model), model };
+  if (choice === 'anthropic') {
+    const model = env.AI_MODEL?.trim() || 'claude-sonnet-5';
+    return { complete: anthropicComplete(key, model), model };
+  }
+  if (choice === 'openai') {
+    const model = env.AI_MODEL?.trim() || 'gpt-4.1-mini';
+    return { complete: openaiComplete(env.AI_BASE_URL?.trim() || 'https://api.openai.com/v1', key, model), model };
+  }
+  return null;
 };
 
 type Row = { id: string; clausePath: string; heading: string | null; text: string; level: number; ordinal: number; clauseType: string; typeSource: string; subject: string | null };

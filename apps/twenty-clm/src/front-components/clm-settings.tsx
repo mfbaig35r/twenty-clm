@@ -64,9 +64,10 @@ const GROUPS: Group[] = [
     title: 'AI extraction',
     description: 'Values read from counterparty paper, proposed beside the current ones. Nothing is written without a person accepting it.',
     settings: [
-      { key: 'AI_PROVIDER', label: 'Provider', help: 'stub reads a few plain clauses with no model and sends nothing anywhere.', kind: 'select', options: [{ value: 'off', label: 'Off' }, { value: 'stub', label: 'Built-in heuristics' }, { value: 'anthropic', label: 'Anthropic' }] },
-      { key: 'AI_MODEL', label: 'Model', help: 'For the Anthropic provider. Recorded on every proposal.', kind: 'text' },
-      { key: 'AI_API_KEY', label: 'API key', help: 'For the Anthropic provider.', kind: 'secret' },
+      { key: 'AI_PROVIDER', label: 'Provider', help: 'stub reads a few plain clauses with no model and sends nothing anywhere.', kind: 'select', options: [{ value: 'off', label: 'Off' }, { value: 'stub', label: 'Built-in heuristics' }, { value: 'anthropic', label: 'Anthropic' }, { value: 'openai', label: 'OpenAI or compatible' }] },
+      { key: 'AI_MODEL', label: 'Model', help: 'For the Anthropic and OpenAI providers. Recorded on every proposal and clause label.', kind: 'text' },
+      { key: 'AI_API_KEY', label: 'API key', help: 'For the Anthropic and OpenAI providers.', kind: 'secret' },
+      { key: 'AI_BASE_URL', label: 'Base URL', help: 'OpenAI provider only. The API root; an Azure OpenAI deployment root also works.', kind: 'text' },
     ],
   },
   {
