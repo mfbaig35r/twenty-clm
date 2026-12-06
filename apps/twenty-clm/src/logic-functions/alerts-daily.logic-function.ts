@@ -51,7 +51,8 @@ const handler = async (): Promise<SweepSummary> => {
 
         const existing = await client.query({
           obligations: {
-            __args: { filter: { contractId: { eq: contract.id }, kind: { eq: deadline.kind }, dueDate: { eq: deadline.dueDate } }, first: 1 },
+            // A proposed obligation (read from the document, not yet accepted) does not stand in for the sweep's own deadline.
+            __args: { filter: { contractId: { eq: contract.id }, kind: { eq: deadline.kind }, dueDate: { eq: deadline.dueDate }, proposed: { eq: false } }, first: 1 },
             edges: { node: { id: true } },
           },
         });
@@ -66,6 +67,7 @@ const handler = async (): Promise<SweepSummary> => {
                 status: days < 0 ? 'OVERDUE' : 'OPEN',
                 dueDate: deadline.dueDate,
                 recurrence: 'NONE',
+                source: 'SWEEP',
                 description: alertDescription(contract.name ?? 'contract', deadline, days),
                 contractId: contract.id,
                 ...(contract.ownerId ? { ownerId: contract.ownerId } : {}),

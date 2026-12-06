@@ -154,6 +154,24 @@ Faults found and fixed on the way: citations after the full stop were being spli
 "U.S." was ending a sentence, repeated clause paths picked the wrong clause for the cross-check, "governed by,
 the laws of" and "the 14th day of January, 1999" escaped the rules.
 
+## Obligations from the clauses
+
+One call per version (`src/clauses/propose-obligations-with-model.util.ts`, `POST /s/obligations/propose`, and
+the label backfill with `obligations: true` or `infra/label-clauses.mjs --obligations`). The model sees the
+parties with their roles and each clause's path, heading, subject, summary and a 500-character excerpt, minus
+definitions, recitals, parties and signatures, and returns the duties a team would track: who must do what, to
+whom, the kind (payment, deliverable, reporting, renewal notice, other), when it falls due in the document's
+words, an absolute date when one is stated, recurrence, whether it is mutual, and a confidence. Each is written
+as an Obligation record with `proposed = true`, `source = MODEL`, the obligor, the trigger and the clause it came
+from, never twice for the same clause and duty. The Obligations tab lists them under "Read from the document"
+with Accept (it becomes a live obligation) and Dismiss (cancelled); `POST /s/obligations/decide` does the same
+and records the decision. The daily renewal sweep ignores proposed obligations.
+
+Dry run on the Master Lease on 2026-12-06: 29 proposals, every one a real duty with the right obligor, from
+rent and late charges through insurance, lien covenants, quarterly and annual financial statements, to the
+end-of-term notice. The Review tab's extraction eval found no obligation-specific faults yet; the eval method
+should be repeated on a sample once the repository run completes.
+
 ## Status (2026-12-06)
 
 v0 is built and applied to the dev workspace: objects, segmenter (deterministic, 18 unit specs including real EDGAR

@@ -1,0 +1,34 @@
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { Response } from 'twenty-sdk/logic-function';
+
+import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.util';
+import { routeBody } from 'src/utils/route-body.util';
+
+type Input = { documentVersionId?: string };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+/** POST /s/obligations/propose: read a version's obligations with the configured model and propose them on the contract. */
+const handler = async (event: unknown) => {
+  const { documentVersionId } = routeBody<Input>(event);
+  if (!documentVersionId) return json({ error: 'documentVersionId is required' }, 400);
+  let result;
+  try {
+    result = await proposeVersionObligations(documentVersionId);
+  } catch (error) {
+    if (/API \d{3}/.test((error as Error).message)) return json({ error: (error as Error).message.slice(0, 600) }, 502);
+    throw error;
+  }
+  if (result.status === 'off') return json({ error: 'Obligation proposals need AI_PROVIDER=anthropic or openai and AI_API_KEY under Settings > Apps > Twenty CLM > Setup.' }, 409);
+  if (result.status === 'not-found') return json({ error: 'Document version not found' }, 404);
+  if (result.status === 'no-clauses') return json({ error: 'Cut the version into clauses first (POST /s/clauses/index)' }, 409);
+  return result;
+};
+
+export default defineLogicFunction({
+  universalIdentifier: 'd3e4f5a6-b7c8-4d9e-8f0a-2b3c4d5e6f7a',
+  name: 'obligations-propose',
+  description: 'Read the obligations in a document version with the configured model and propose them on the contract, each citing its clause',
+  timeoutSeconds: 180,
+  handler,
+  httpRouteTriggerSettings: { path: '/obligations/propose', httpMethod: 'POST', isAuthRequired: true },
+});

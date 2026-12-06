@@ -169,3 +169,12 @@ the facts the rules read there; the counterparty comes by elimination against a 
 setting; amendments propose only what they change; and an opt-in auto-accept applies verified, confident
 proposals into empty fields with an audit event naming the app. Dry-run on a lease, an amendment and a 1999
 letter before touching the repository; the faults it found are in docs/clause-layer.md.
+
+**Eval of the written values, and obligations.** A graded sample of 44 of the 136 values the app had written
+found 86 percent right and the errors all of one shape: a date or amount present in the cited clause that is
+not the contract's end date or value (an extended closing date, a facility sub-limit, a par value). The prompt
+now says what those two fields mean, amendments no longer auto-fill them, values under 1,000 never do, and the
+revert reopened the ones already written (`docs/eval-auto-accept-2026-12-06.md`). Then obligations: the model
+reads each version's clauses and proposes the duties a team would track, as Obligation records marked proposed
+and citing their clause, with Accept and Dismiss on the Obligations tab. The Master Lease dry run produced 29,
+all real, from rent to quarterly financials to the end-of-term notice.

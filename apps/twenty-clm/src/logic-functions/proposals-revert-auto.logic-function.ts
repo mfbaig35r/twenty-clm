@@ -3,7 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
-import { counterpartyAutoAcceptable } from 'src/extraction/counterparty-sanity.util';
+import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
@@ -12,7 +12,7 @@ type Input = { since?: string; dryRun?: boolean };
 
 /**
  * POST /s/proposals/revert-auto: undo auto-accepted proposals that the current rule refuses: a placeholder counterparty,
- * a person written as a Company, an end date or value from an amendment, a value under 1,000. Clears the contract's counterparty when
+ * an end date or value from an amendment, a value under 1,000. (People are placed as the counterparty contact, which is valid.) Clears the contract's counterparty when
  * it still points at that company, reopens the proposal, lists the Company left without a contract for a person to
  * delete (the app may create companies but not remove them), and records every step. Runs as the app. `since` limits it to decisions after a time; `dryRun` only reports.
  */
@@ -33,7 +33,7 @@ const handler = async (event: RoutePayload) => {
     const field = p.contractField ?? '';
     if (!isExtractableField(field) || !p.contractId) continue;
     let reason: string | null = null;
-    if (field === 'counterpartyName') { const sane = counterpartyAutoAcceptable(value); if (!sane.ok) reason = sane.reason; }
+    if (field === 'counterpartyName') { if (isPlaceholderName(value)) reason = 'placeholder'; }
     else if (!mayAutoAccept(field, '', (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, 0.8, { intent: p.documentVersion?.documentIntent ?? null, value })) reason = 'rule';
     if (!reason) { kept.push(`${field}=${value}`); continue; }
     reverted.push(`${field}=${value} (${reason})`);

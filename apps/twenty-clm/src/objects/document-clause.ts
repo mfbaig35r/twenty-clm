@@ -191,5 +191,15 @@ export default defineObject({
       isSearchable: true,
       universalSettings: { displayedMaxRows: 3 },
     },
+    {
+      universalIdentifier: '97391e28-359b-46bf-bd3c-0c79c8589589',
+      type: FieldType.RELATION,
+      name: 'obligations',
+      label: 'Obligations',
+      icon: 'IconChecklist',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.obligation,
+      relationTargetFieldMetadataUniversalIdentifier: '712403c3-12ac-49bb-811c-237a6e5ad5dc',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });

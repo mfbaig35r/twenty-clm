@@ -3,11 +3,12 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { digestVersion } from 'src/clauses/digest-version.util';
+import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.util';
 import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util';
 import { selectComplete, typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
 import { routeBody } from 'src/utils/route-body.util';
 
-type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boolean; digest?: boolean; skipDone?: boolean };
+type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boolean; digest?: boolean; obligations?: boolean; skipDone?: boolean };
 
 /**
  * Model labelling for a repository that was cut before a model was configured: subjects and types, then parties,
@@ -15,7 +16,7 @@ type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boo
  */
 const handler = async (event: RoutePayload) => {
   // skipDone: leave alone what a model already did (clauses with summaries, versions with an intent), so a re-run only fills gaps.
-  const { limit = 3, after, parties = true, subjects = true, digest = true, skipDone = false } = routeBody<Input>(event);
+  const { limit = 3, after, parties = true, subjects = true, digest = true, obligations = false, skipDone = false } = routeBody<Input>(event);
   if (!selectComplete()) return new Response(JSON.stringify({ error: 'Needs AI_PROVIDER=anthropic or openai and AI_API_KEY.' }), { status: 409, headers: { 'content-type': 'application/json' } });
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersions } = await client.query({
@@ -30,6 +31,7 @@ const handler = async (event: RoutePayload) => {
       const summarised = skipDone ? (await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: node.id }, summary: { neq: '' } }, first: 1 }, edges: { node: { id: true } } } })).documentClauses?.edges?.length : 0;
       if (subjects && !(skipDone && summarised)) { const t = await typeVersionClausesWithModel(node.id); if (t.status === 'done') Object.assign(row, { sent: t.sent, subjects: t.subjects, typed: t.typed }); }
       if (parties) { const p = await resolveVersionParties(node.id); if (p.status === 'done') Object.assign(row, { parties: p.parties.map((x) => `${x.name} (${x.role})`) }); }
+      if (obligations) { const o = await proposeVersionObligations(node.id); if (o.status === 'done') Object.assign(row, { obligations: o.proposed, obligationDuplicates: o.duplicates }); }
       if (digest && !(skipDone && node.documentIntent && node.contract?.digest)) { const d = await digestVersion(node.id); if (d.status === 'done') Object.assign(row, { intent: d.intent, digestSentences: d.digestSentences, dropped: d.droppedSentences, proposed: d.proposed.map((x) => `${x.field}=${x.value}${x.verification === 'VERIFIED' ? ' ✓' : x.verification === 'UNVERIFIED' ? ' ?' : ''}${x.autoAccepted ? ' (auto)' : ''}`) }); }
     } catch (error) {
       row.error = (error as Error).message.slice(0, 200);

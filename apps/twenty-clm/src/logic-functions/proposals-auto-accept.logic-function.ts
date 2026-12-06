@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { applyProposal } from 'src/extraction/apply-proposal.util';
+import { sameValue } from 'src/clauses/verify-proposal.util';
 import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
@@ -31,7 +32,7 @@ const handler = async (event: RoutePayload) => {
     },
   });
   const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
-  let accepted = 0, skippedFilled = 0, failed = 0;
+  let accepted = 0, skippedFilled = 0, failed = 0, confirmed = 0;
   const applied: string[] = [];
   const failures: string[] = [];
   const skippedUnsafe: string[] = [];
@@ -41,6 +42,12 @@ const handler = async (event: RoutePayload) => {
     const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } });
     if (!contract) continue;
     const current = currentContractValue(contract, field);
+    if (sameValue(current, p.proposedValue ?? '')) {
+      // The contract already holds this value (a person accepted it, or an earlier run did): close the proposal as confirmed.
+      await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'ACCEPTED', decidedAt: new Date().toISOString(), autoAccepted: true } }, id: true } });
+      confirmed += 1;
+      continue;
+    }
     if (!mayAutoAccept(field, current, (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, floor, { intent: p.documentVersion?.documentIntent ?? null, value: p.proposedValue ?? '' })) { skippedFilled += 1; continue; }
     if (field === 'counterpartyName' && isPlaceholderName(p.proposedValue ?? '')) { skippedUnsafe.push(`${p.proposedValue} (placeholder)`); continue; }
     let result;
@@ -58,7 +65,7 @@ const handler = async (event: RoutePayload) => {
     accepted += 1;
     applied.push(`${contract.name}: ${field} = ${p.proposedValue}`);
   }
-  return { considered: rows.length, accepted, skippedFilled, skippedUnsafe: skippedUnsafe.length, failed, applied: applied.slice(0, 50), leftForAPerson: skippedUnsafe.slice(0, 30), failures: failures.slice(0, 20) };
+  return { considered: rows.length, accepted, confirmed, skippedFilled, skippedUnsafe: skippedUnsafe.length, failed, applied: applied.slice(0, 50), leftForAPerson: skippedUnsafe.slice(0, 30), failures: failures.slice(0, 20) };
 };
 
 export default defineLogicFunction({

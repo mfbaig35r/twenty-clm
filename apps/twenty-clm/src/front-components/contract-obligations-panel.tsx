@@ -18,7 +18,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { DateField } from 'src/front-components/ui/date-field';
 
 type Obligation = {
-  id: string; name: string; kind: string | null; status: string | null; outcome: string | null; dueDate: string | null; description: string; decidedAt: string | null;
+  id: string; name: string; kind: string | null; status: string | null; outcome: string | null; dueDate: string | null; description: string; decidedAt: string | null; proposed: boolean | null; obligor: string | null; trigger: string | null; confidence: number | null; documentClause: { clausePath: string; heading: string } | null;
   owner: { name: { firstName: string | null; lastName: string | null } | null } | null;
 };
 type ContractDates = { endDate: string | null; effectiveDate: string | null; status: string | null };
@@ -45,7 +45,7 @@ const ContractObligationsPanel = () => {
     try {
       const client = new CoreApiClient();
       const [{ obligations }, { contract: c }] = await Promise.all([
-        client.query({ obligations: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ dueDate: 'AscNullsLast' }], first: 100 }, edges: { node: { id: true, name: true, kind: true, status: true, outcome: true, dueDate: true, description: true, decidedAt: true, owner: { name: { firstName: true, lastName: true } } } } } }),
+        client.query({ obligations: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ dueDate: 'AscNullsLast' }], first: 100 }, edges: { node: { id: true, name: true, kind: true, status: true, outcome: true, dueDate: true, description: true, decidedAt: true, proposed: true, obligor: true, trigger: true, confidence: true, documentClause: { clausePath: true, heading: true }, owner: { name: { firstName: true, lastName: true } } } } } }),
         client.query({ contract: { __args: { filter: { id: { eq: contractId } } }, endDate: true, effectiveDate: true, status: true } }),
       ]);
       setRows((obligations?.edges ?? []).map((e) => e.node as Obligation));
@@ -66,6 +66,19 @@ const ContractObligationsPanel = () => {
     } catch (e) { await enqueueSnackbar({ message: 'Could not record the decision', detailedMessage: (e as Error).message, variant: 'error' }); } finally { setBusy(null); }
   };
 
+  const decideProposed = async (row: Obligation, decision: 'ACCEPT' | 'DISMISS') => {
+    setBusy(`${decision}:${row.id}`);
+    try {
+      await new RestApiClient().post('/s/obligations/decide', { obligationId: row.id, decision });
+      await enqueueSnackbar({ message: decision === 'ACCEPT' ? `Tracking: ${row.name}` : `Set aside: ${row.name}`, variant: decision === 'ACCEPT' ? 'success' : 'info' });
+      await refresh();
+    } catch (e) {
+      await enqueueSnackbar({ message: (e as Error).message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const update = async (row: Obligation, status: 'DONE' | 'CANCELLED' | 'OPEN') => {
     setBusy(`${status}:${row.id}`);
     try {
@@ -74,8 +87,10 @@ const ContractObligationsPanel = () => {
     } catch (e) { await enqueueSnackbar({ message: 'Could not update the obligation', detailedMessage: (e as Error).message, variant: 'error' }); } finally { setBusy(null); }
   };
 
-  const openRenewal = (rows ?? []).find((r) => isRenewalKind(r.kind) && (r.status === 'OPEN' || r.status === 'OVERDUE'));
-  const others = (rows ?? []).filter((r) => r !== openRenewal);
+  const live = (rows ?? []).filter((r) => !r.proposed);
+  const proposed = (rows ?? []).filter((r) => r.proposed);
+  const openRenewal = live.find((r) => isRenewalKind(r.kind) && (r.status === 'OPEN' || r.status === 'OVERDUE'));
+  const others = live.filter((r) => r !== openRenewal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
@@ -112,6 +127,28 @@ const ContractObligationsPanel = () => {
             <Button size="sm" variant="outline" startIcon={<IconMessageCircle size={14} />} loading={busy === 'RENEGOTIATE'} disabled={busy !== null} onClick={() => void decide('RENEGOTIATE', openRenewal.id)}>Renegotiate</Button>
             <Button size="sm" variant="outline" color="danger" startIcon={<IconX size={14} />} loading={busy === 'TERMINATE'} disabled={busy !== null} onClick={() => void decide('TERMINATE', openRenewal.id)}>Terminate</Button>
           </Card.Footer>
+        </Card.Root>
+      )}
+
+      {proposed.length > 0 && (
+        <Card.Root fullWidth>
+          <Card.Header>
+            <Text weight="medium">Read from the document</Text>
+            <Text size="xs" color="light">Obligations the model found in the clauses. Accept to track one; dismiss to set it aside. Each cites its clause.</Text>
+          </Card.Header>
+          {proposed.map((row) => (
+            <Card.Content key={row.id} divider style={{ display: 'flex', alignItems: 'center', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+              <Tag color="purple">{KIND_LABEL[row.kind ?? ''] ?? row.kind ?? 'Other'}</Tag>
+              <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                <Text truncate>{row.obligor ? `${row.obligor}: ${row.name}` : row.name}</Text>
+                <Text size="xs" color="light" truncate>
+                  {row.trigger ? `${row.trigger} · ` : ''}{row.dueDate ? `due ${row.dueDate} · ` : ''}{row.documentClause ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''}` : ''}{row.confidence !== null ? ` · ${Math.round(row.confidence * 100)}%` : ''}
+                </Text>
+              </div>
+              <Button size="sm" variant="solid" color="success" startIcon={<IconCheck size={14} />} loading={busy === `ACCEPT:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'ACCEPT')}>Accept</Button>
+              <Button size="sm" variant="ghost" startIcon={<IconX size={14} />} loading={busy === `DISMISS:${row.id}`} disabled={busy !== null} onClick={() => void decideProposed(row, 'DISMISS')}>Dismiss</Button>
+            </Card.Content>
+          ))}
         </Card.Root>
       )}
 
