@@ -33,6 +33,8 @@ export default defineApplicationRole({
       { objectUniversalIdentifier: CLM_OBJECT.documentEntity, canReadAllRecords: true, canUpdateAllRecords: true, canCreateAllRecords: true, canSoftDeleteAllRecords: true },
       // The app may create a Company when an accepted counterparty has none yet; it never edits or removes companies.
       { objectUniversalIdentifier: STANDARD_OBJECT.company.universalIdentifier, canReadAllRecords: true, canCreateAllRecords: true },
+      // ... and a Person when the counterparty is an individual (an employee, an option holder), placed as the counterparty contact.
+      { objectUniversalIdentifier: STANDARD_OBJECT.person.universalIdentifier, canReadAllRecords: true, canCreateAllRecords: true },
       // Append-only: the app may add events but never change or remove them.
       { objectUniversalIdentifier: CLM_OBJECT.documentEvent, canUpdateAllRecords: false, canCreateAllRecords: true },
     ],

@@ -10,6 +10,7 @@ export type ContractSnapshot = {
   governingLaw?: string | null;
   value?: { amountMicros?: number | string | null; currencyCode?: string | null } | null;
   counterparty?: { name?: string | null } | null;
+  counterpartyContact?: { name?: { firstName?: string | null; lastName?: string | null } | null } | null;
 };
 
 /** The contract's current value for a field, in the same display form proposals use, so the two compare. */
@@ -20,7 +21,7 @@ export const currentContractValue = (contract: ContractSnapshot, field: Extracta
     case 'contractType':
       return contract.contractType ?? '';
     case 'counterpartyName':
-      return contract.counterparty?.name ?? '';
+      return contract.counterparty?.name ?? [contract.counterpartyContact?.name?.firstName, contract.counterpartyContact?.name?.lastName].filter(Boolean).join(' ') ?? '';
     case 'effectiveDate':
       return contract.effectiveDate?.slice(0, 10) ?? '';
     case 'endDate':

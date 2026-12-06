@@ -24,7 +24,7 @@ export const looksLikePerson = (name: string, role = ''): boolean => {
   return words.length >= 2 && words.length <= 4 && words.every((w) => /^[A-Z][a-z'’\-]+\.?$|^[A-Z]\.$|^(van|von|de|der|den|la|le|du|da|di|del)$/i.test(w) || /^[A-Z][A-Z'’\-]+$/.test(w));
 };
 
-/** May this counterparty name be written to a contract without a person looking? */
+/** May this counterparty name be written as a Company without a person looking? (People are routed to the contact instead.) */
 export const counterpartyAutoAcceptable = (name: string, role = ''): { ok: true } | { ok: false; reason: string } => {
   if (isPlaceholderName(name)) return { ok: false, reason: 'placeholder' };
   if (looksLikePerson(name, role)) return { ok: false, reason: 'person' };

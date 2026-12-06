@@ -22,7 +22,7 @@ const DEFINED_INLINE = /\b(?:each,? an?|an?|the|collectively,?|together,?|herein
 const DEFINED_MEANS = /(?:^|[\n.;:]\s*)(?:\(?[a-z0-9]{1,3}\)\s*)?["“']([A-Z][^"”'\n]{1,70})["”']\s+(?:shall\s+|will\s+)?(?:means?|has the meanings?|have the meanings?|shall have the meanings?|includes?|refers? to|is defined)/g;
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 // "governed by the laws of", "construed in accordance with, and governed by, the laws of", "governed by and construed under the laws of"
-const LAW = /governed by[^.;]{0,60}?\b(?:internal |substantive )?laws? of (?:the )?(?:(?:State|Commonwealth|Province) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
+const LAW = /governed (?:by|in all respects by)[^.;]{0,60}?\b(?:internal |substantive )?laws? of (?:the )?(?:(?:[Ss]tate|[Cc]ommonwealth|[Pp]rovince) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
 const PARTY = /\b(?:between|among)\s+(.{3,1500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s)|$)/is;
 const CURRENCY: Record<string, string> = { '£': 'GBP', $: 'USD', '€': 'EUR', dollars: 'USD', pounds: 'GBP', euros: 'EUR' };
 const MULT: Record<string, number> = { thousand: 1e3, million: 1e6, billion: 1e9 };

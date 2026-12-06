@@ -139,9 +139,8 @@ contract field without acceptance, except under `AUTO_ACCEPT_PROPOSALS=true`: a 
 audit log with the app as actor. It never overwrites; a type of Other counts as empty, a title never does.
 `POST /s/proposals/auto-accept` applies the same rule to proposals that were already open when the setting was
 turned on. Two guards sit in front of any counterparty write: a placeholder from a blank form ("[Dealer]",
-"____", "Optionee") is never a party, and a natural person is never written as a Company, because the
-counterparty relation points at Companies and an employee or an option holder belongs in the counterparty
-contact; both stay as open proposals for a person. The first sweep on 2026-12-06 ran before these guards and
+"____", "Optionee") is never a party, and a natural person is never written as a Company: an employee or an option holder is placed as the
+counterparty contact (matched or created as a Person) instead. Placeholders stay as open proposals. The first sweep on 2026-12-06 ran before these guards and
 wrote 39 such counterparties; `POST /s/proposals/revert-auto` cleared them, reopened the proposals and listed
 the orphaned companies, which were then deleted. The app's role may create a Company but not remove one.
 

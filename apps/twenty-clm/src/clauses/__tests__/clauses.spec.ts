@@ -178,6 +178,8 @@ describe('extractEntities on a real preamble', () => {
   it('reads governing law with a comma or a construction clause in the way, and dates written as the 14th day of January, 1999', () => {
     const law = extractEntities('This Agreement shall be construed in accordance with, and governed by, the laws of the State of New York, without giving effect to conflicts principles.');
     expect(law.find((x) => x.entityType === 'GOVERNING_LAW')?.normalizedValue).toBe('New York');
+    const law3 = extractEntities('This is a New York contract and shall be construed under and be governed in all respects by the laws of the state of New York.');
+    expect(law3.find((x) => x.entityType === 'GOVERNING_LAW')?.normalizedValue).toBe('New York');
     const law2 = extractEntities('This Warrant shall be governed by and construed under the laws of Delaware.');
     expect(law2.find((x) => x.entityType === 'GOVERNING_LAW')?.normalizedValue).toBe('Delaware');
     const date = extractEntities('executed this modification as of the 14th day of January, 1999.');

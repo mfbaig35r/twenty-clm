@@ -23,8 +23,11 @@ export const verifyAgainstFacts = (field: ExtractableField, value: string, facts
       const ok = facts.some((f) => f.entityType === 'DURATION' && (f.normalizedValue === `${n} day${n === 1 ? '' : 's'}` || (n % 30 === 0 && f.normalizedValue === `${n / 30} month${n / 30 === 1 ? '' : 's'}`)));
       return ok ? 'VERIFIED' : 'UNVERIFIED';
     }
-    case 'governingLaw':
-      return facts.some((f) => f.entityType === 'GOVERNING_LAW' && (norm(f.normalizedValue).includes(norm(v)) || norm(v).includes(norm(f.normalizedValue)))) ? 'VERIFIED' : 'UNVERIFIED';
+    case 'governingLaw': {
+      if (facts.some((f) => f.entityType === 'GOVERNING_LAW' && (norm(f.normalizedValue).includes(norm(v)) || norm(v).includes(norm(f.normalizedValue))))) return 'VERIFIED';
+      // No fact, but the cited clause is a governing-law clause that names the jurisdiction: the text itself is the evidence.
+      return /\bgovern/i.test(clauseText) && norm(clauseText).includes(norm(v).replace(/^(the )?(state|commonwealth|province) of /, '')) ? 'VERIFIED' : 'UNVERIFIED';
+    }
     case 'value': {
       const amount = Number((v.match(/[\d,]+(?:\.\d+)?/)?.[0] ?? '').replace(/,/g, ''));
       return Number.isFinite(amount) && facts.some((f) => f.entityType === 'AMOUNT' && Number(f.normalizedValue.split(' ')[1]) === amount) ? 'VERIFIED' : 'UNVERIFIED';

@@ -3,7 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { applyProposal } from 'src/extraction/apply-proposal.util';
-import { counterpartyAutoAcceptable } from 'src/extraction/counterparty-sanity.util';
+import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
@@ -36,13 +36,13 @@ const handler = async (event: RoutePayload) => {
   for (const p of rows) {
     const field = p.contractField ?? '';
     if (!p.contractId || !isExtractableField(field)) continue;
-    const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true } } });
+    const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } });
     if (!contract) continue;
     const current = currentContractValue(contract, field);
     // A title is never empty, so the rule can only ever fill truly empty fields; the migration's placeholder title stays until a person changes it.
     if (current.trim() !== '' && field !== 'contractType') { skippedFilled += 1; continue; }
     if (field === 'contractType' && current !== '' && current !== 'OTHER') { skippedFilled += 1; continue; }
-    if (field === 'counterpartyName') { const sane = counterpartyAutoAcceptable(p.proposedValue ?? ''); if (!sane.ok) { skippedUnsafe.push(`${p.proposedValue} (${sane.reason})`); continue; } }
+    if (field === 'counterpartyName' && isPlaceholderName(p.proposedValue ?? '')) { skippedUnsafe.push(`${p.proposedValue} (placeholder)`); continue; }
     let result;
     try {
       result = await applyProposal(client, p.contractId, field, p.proposedValue ?? '', { createCompany: true });

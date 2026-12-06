@@ -30,7 +30,7 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
   const [{ documentClauses }, { documentEntities }, { contract }] = await Promise.all([
     client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, subject: true, summary: true, text: true, clauseType: true } } } }),
     client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 2000 }, edges: { node: { documentClauseId: true, entityType: true, value: true, normalizedValue: true, entityRole: true, aliases: true } } } }),
-    client.query({ contract: { __args: { filter: { id: { eq: documentVersion.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true } } }),
+    client.query({ contract: { __args: { filter: { id: { eq: documentVersion.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } }),
   ]);
   if (!contract) return { status: 'not-found' };
   const clauseRows = (documentClauses?.edges ?? []).map((e) => e.node);

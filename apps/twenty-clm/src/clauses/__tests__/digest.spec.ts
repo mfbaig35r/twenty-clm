@@ -73,6 +73,8 @@ describe('verifyAgainstFacts', () => {
     expect(verifyAgainstFacts('noticePeriodDays', '60', facts)).toBe('UNVERIFIED');
     expect(verifyAgainstFacts('value', 'USD 1250000', facts)).toBe('VERIFIED');
     expect(verifyAgainstFacts('governingLaw', 'State of New York', facts)).toBe('VERIFIED');
+    expect(verifyAgainstFacts('governingLaw', 'New York', [], 'Governing Law. This is a New York contract governed by New York law.')).toBe('VERIFIED');
+    expect(verifyAgainstFacts('governingLaw', 'Delaware', [], 'Governing Law. New York law governs.')).toBe('UNVERIFIED');
     expect(verifyAgainstFacts('counterpartyName', 'Olin Corporation', facts)).toBe('VERIFIED');
     expect(verifyAgainstFacts('contractType', 'LEASE', facts)).toBe('NOT_CHECKED');
     expect(verifyAgainstFacts('name', 'Supply Agreement', [], 'HYDROGEN SUPPLY AGREEMENT between...')).toBe('VERIFIED');
