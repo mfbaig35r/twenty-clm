@@ -65,10 +65,15 @@ repository is a later step and is identity resolution, not model judgement.
   one; `POST /s/clauses/backfill` (`{limit?, force?, after?}`) walks versions without clauses a few at a time and,
   with `force`, re-cuts everything in creation order using the returned `cursor`.
 - Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,
-  `find_entities` (type, value, contract). Each result carries contract, version, clause path, offsets and
-  the text, so an answer can cite it.
+  `find_entities` (type, value, contract), `diff_clauses` (two version ids). Each result carries contract,
+  version, clause path, offsets and the text, so an answer can cite it.
 - A Clauses tab on the contract: the latest version's clauses with their types, searchable, with the
   entities read from each.
+- Clause changes on the Versions tab: pick two versions and see which clauses were added, removed, changed
+  (with the edited words marked, long unchanged stretches folded), renumbered or unchanged. Computed in the
+  browser from the stored clauses by `src/clauses/diff-clauses.util.ts`: clauses are matched by path and heading,
+  then by heading alone (renumbering), then by text similarity; paths that repeat because an exhibit restarts
+  its numbering only match when the texts also look alike. `POST /s/clauses/diff` gives agents the same answer.
 - Extraction reads clauses when they exist and cites the clause on each proposal.
 
 ## Status (2026-12-06)
@@ -90,7 +95,7 @@ Known limits of v0:
   consolidated across contracts; the same company can appear under two spellings until v2.
 - Scanned exhibits segment into blocks (`fallback: true`) with coverage reported.
 
-## Not in v0
+## Not in v0 (updated)
 
-Embeddings and semantic search (sidecar, v1). Entity consolidation (v2). Model-assisted typing beyond the
-rules. Clause-level redline diffs (follows naturally once two versions are both segmented).
+Embeddings and semantic search (sidecar, v1). Entity consolidation (v2). Model-assisted clause typing beyond
+the rules.

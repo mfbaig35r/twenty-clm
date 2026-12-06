@@ -122,3 +122,13 @@ process was OOM-killed twice while dev, test and OnlyOffice containers all ran; 
 headings are sparse (about 73 percent of clauses in the HTML set, 64 percent in the text set, counting
 sub-clauses). Entities are not consolidated across contracts; the same company appears under two spellings. No
 embeddings: that is the v1 sidecar, and the spike note says why it cannot live inside Twenty.
+
+**Clause changes on the Versions tab.** Pick two versions and the tab lists which clauses were added, removed,
+changed (edited words marked, long unchanged text folded), renumbered or unchanged, computed in the browser
+from the stored clauses; `diff_clauses` gives agents the same answer. Verified on the Master Lease Agreement
+with a second version carrying two marked edits (`infra/make-demo-v2.mjs`, the note on v2 says it is a demo
+redline): it reported exactly those two, "(10)" to "(25)" days in Late Charges and an added Insurance paragraph
+in Miscellaneous, and nothing else across 69 unchanged clauses. Two more segmenter lessons came out of it:
+that lease writes "1.LEASE" with no space after the number, which had hidden half its structure (71 clauses
+now, 37 before; 42 of the 163 HTML exhibits gained clauses from the fix, none lost), and a word diff must trim
+the common head and tail before the quadratic step or an edit deep in a long clause falls outside the window.

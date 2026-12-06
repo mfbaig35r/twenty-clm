@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildAmendmentDocx, buildNumberedDocx, buildTypewriterDocx, REAL_PREAMBLE } from 'src/clauses/__tests__/clauses.fixture';
+import { buildAmendmentDocx, buildDocx, buildNumberedDocx, buildTypewriterDocx, REAL_PREAMBLE } from 'src/clauses/__tests__/clauses.fixture';
 import { classifyClause } from 'src/clauses/classify-clause.util';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { segmentDocx } from 'src/clauses/segment-docx.util';
@@ -116,6 +116,14 @@ describe('segmentDocx on an EDGAR amendment', () => {
     expect(result.clauses[result.clauses.length - 1].clauseType).toBe('SCHEDULE');
     // Header furniture and the signature-page notice are left out on purpose and count against coverage.
     expect(result.coverage).toBeGreaterThanOrEqual(0.95);
+  });
+});
+
+describe('segmentDocx when the number is glued to the heading', () => {
+  it('reads "1.LEASE; DEMO AGREEMENT." as clause 1', () => {
+    const r = segmentDocx(buildDocx([{ text: 'MASTER LEASE AGREEMENT', bold: true }, { text: 'This Master Lease Agreement is made between A and B.' }, { text: '1.LEASE; DEMO AGREEMENT. (a) Lessor agrees to lease to Lessee the Equipment.' }, { text: '2.TERM. The term is 78 months.' }, { text: '2024 shall be the base year for all adjustments.' }]));
+    expect(r.clauses.map((c) => [c.clausePath, c.heading])).toEqual([['0', 'MASTER LEASE AGREEMENT'], ['1', 'LEASE; DEMO AGREEMENT'], ['2', 'TERM']]);
+    expect(r.clauses[2].text).toContain('2024 shall be the base year');
   });
 });
 

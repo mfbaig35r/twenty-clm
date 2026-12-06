@@ -83,7 +83,8 @@ const explodePreformatted = (paragraphs: Paragraph[]): Paragraph[] => {
   });
 };
 
-const NUMBERED = /^(?:(Article|ARTICLE|Section|SECTION|Clause|CLAUSE|Schedule|SCHEDULE|Exhibit|EXHIBIT|Annex|ANNEX|Part|PART)\s+)?((?:\d+|[IVXLC]+)(?:\.\d+)*)([.):]?)(?=\s|$)\s*(.*)$/s;
+// "1. Term", "2.1 Renewal", "(a)" handled below; also "1.LEASE" where the typist left no space after the number.
+const NUMBERED = /^(?:(Article|ARTICLE|Section|SECTION|Clause|CLAUSE|Schedule|SCHEDULE|Exhibit|EXHIBIT|Annex|ANNEX|Part|PART)\s+)?((?:\d+|[IVXLC]+)(?:\.\d+)*)([.):]?)(?=\s|$|(?<=[.)])[A-Z("“])\s*(.*)$/s;
 const LETTERED = /^\(([a-z]|[ivxlc]+|\d+|[A-Z])\)\s+(.*)$/s;
 const PAGE_FURNITURE = /^<PAGE>|^(exhibit|ex-)\s*\d+(\.\d+)*[a-z]?$|^ex-\d+(\.\d+)*\s+\d+\s+\S+\.(htm|html|txt)\b.*$|^page \d+( of \d+)?$|^-\s*\d+\s*-$|^\d{1,3}$|^\[?\s*(signature pages? follows?|remainder of (this )?page (is )?intentionally left blank)\.?\s*\]?$/i;
 const SCHEDULE_HEADING = /^(schedule|exhibit|annex|appendix|attachment)\b/i;
@@ -140,7 +141,7 @@ const looksLikeHeading = (s: string): boolean => {
 };
 
 const splitInlineHeading = (rest: string): { heading: string | null; body: string } => {
-  const m = rest.match(/^([A-Z][A-Za-z0-9'’&,()\- ]{1,70}?)[.:]\s+(?=[A-Z("“])(.*)$/s);
+  const m = rest.match(/^([A-Z][A-Za-z0-9'’&,;/()\- ]{1,70}?)[.:]\s+(?=[A-Z("“])(.*)$/s);
   if (m && looksLikeHeading(m[1])) return { heading: m[1].trim(), body: m[2].trim() };
   // "Amendments." or "Pricing and Payment" standing alone, with or without a full stop.
   if (/^[^.;:]{1,90}\.?$/.test(rest) && looksLikeHeading(rest)) return { heading: rest.replace(/\.$/, ''), body: '' };

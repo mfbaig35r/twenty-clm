@@ -19,6 +19,7 @@ import { SelectField } from 'src/front-components/ui/select-field';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { formatBytes } from 'src/front-components/utils/format-bytes.util';
 import { uploadVersion } from 'src/front-components/utils/upload-version.util';
+import { ClauseChanges } from 'src/front-components/clause-changes';
 import { type DocumentVersionSummary } from 'src/types/document-version-summary';
 
 const SOURCE_COLOR: Record<string, 'blue' | 'orange' | 'yellow' | 'green' | 'gray'> = {
@@ -271,6 +272,8 @@ const ContractVersionsPanel = () => {
           ))}
         </Card.Root>
       )}
+
+      {versions !== null && versions.length > 1 && <ClauseChanges versions={versions} narrow={narrow} />}
     </div>
   );
 };

@@ -112,6 +112,8 @@ describe('routes', () => {
       expect((await route('clauses/index', { documentVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
       expect((await route('clauses/get', {})).status).toBe(400);
       expect((await route('clauses/get', { clauseId: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
+      expect((await route('clauses/diff', { fromVersionId: '00000000-0000-4000-8000-000000000000' })).status).toBe(400);
+      expect((await route('clauses/diff', { fromVersionId: '00000000-0000-4000-8000-000000000000', toVersionId: '00000000-0000-4000-8000-000000000001' })).status).toBe(404);
     });
 
     it('searches clauses and entities with the shape agents rely on', async () => {
