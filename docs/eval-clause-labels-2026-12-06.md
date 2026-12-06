@@ -50,6 +50,13 @@ returned "Additional Project Companies party hereto from time to time", a class,
   only when the heading is missing or is not a subject. This removes most of the between-document drift and
   the plural pairs at the cost of some descriptive subjects on vague headings.
 - Attorneys' fees type as Disputes, not Pricing.
+- Re-running the warrant after the first fixes showed a regression: the model dropped the holder, because the
+  prompt defined a party as one who signs and a warrant is signed by the issuer alone. A party is now "a party
+  to the instrument": a signatory, or the named holder, grantee, beneficiary or addressee of a unilateral
+  instrument. The holder came back with the right role.
+- The model also sees the signature block, so it knows who countersigned. On the Department of Energy
+  termination letter it still returns the sender and the collateral agent who acknowledged, not the borrower
+  the notice is addressed to; whether the notified party is a party to a notice is a judgment call, left as is.
 
 Versions labelled before these fixes keep their labels; re-running `infra/label-clauses.mjs` relabels.
 
