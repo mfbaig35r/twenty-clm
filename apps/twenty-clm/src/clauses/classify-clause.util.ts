@@ -7,6 +7,7 @@ const RULES: [RegExp, ClauseType][] = [
   [/\brecitals?\b|\bbackground\b|\bwhereas\b/i, 'RECITALS'],
   [/\btermination\b|\bterminate\b|\bexpir/i, 'TERMINATION'],
   [/\bterm\b|\bduration\b|\brenewal\b|\bcommencement\b/i, 'TERM'],
+  [/attorneys?['’]?\s*fees|legal fees|prevailing party/i, 'DISPUTES'],
   [/\bpric(e|ing)\b|\bfees?\b|\brates?\b|\bcharges\b/i, 'PRICING'],
   [/\bpayment\b|\binvoic|\bbilling\b/i, 'PAYMENT'],
   [/\bconfidential|\bnon-?disclosure\b|\bsecrecy\b/i, 'CONFIDENTIALITY'],

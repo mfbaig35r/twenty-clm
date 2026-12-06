@@ -191,5 +191,6 @@ describe('classifyClause', () => {
     expect(classifyClause('Tax Status', 'The Company has timely filed all returns in each jurisdiction in which it is organized.')).toBe('OTHER');
     expect(classifyClause(null, 'The Buyer is an entity duly organized under the laws of the jurisdiction of its organization.')).toBe('OTHER');
     expect(classifyClause(null, 'This Agreement shall be governed by the laws of Delaware.')).toBe('GOVERNING_LAW');
+    expect(classifyClause('Attorneys’ Fees', 'The prevailing Party shall recover its reasonable attorneys’ fees.')).toBe('DISPUTES');
   });
 });

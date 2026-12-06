@@ -22,7 +22,7 @@ Return ONLY a JSON array, one item per id:
  "type": the closest entry from this list, or OTHER when none genuinely fits: ${CLAUSE_TYPES.filter((t) => t !== 'OTHER').join(', ')},
  "confidence": number 0-1 for the type}
 
-Rules. The subject describes this clause, not the document. Prefer the heading's own words when the heading is a real subject; ignore headings that are party names, exhibit labels or page furniture. The type list names subjects, not words that appear: a clause mentioning "liability" in passing is not a liability clause. Choose OTHER freely; a good subject matters more than forcing a type. A sub-clause takes the subject it actually regulates, which may differ from its parent. Never invent ids and never skip one.`;
+Rules. The subject describes this clause, not the document. When the heading names a real subject, the subject IS the heading, in sentence case, trimmed of numbering (heading "Representations and Warranties of Seller" gives subject "Representations and warranties of seller"); only when the heading is missing, a party name, an exhibit label or page furniture do you compose a subject from the text. Use the singular ("Purchase option", not "Purchase options"). The type list names subjects, not words that appear: a clause mentioning "liability" in passing is not a liability clause. Choose OTHER freely; a good subject matters more than forcing a type. A sub-clause takes the subject it actually regulates, which may differ from its parent. Never invent ids and never skip one.`;
 
 /** Model replies are text; this keeps only well-formed labels for known ids and known types, one per id. */
 export const parseLabels = (reply: string, knownIds: Set<string>): ModelLabel[] => {

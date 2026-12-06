@@ -22,11 +22,13 @@ describe('openingText and resolvePartiesWithModel', () => {
     { ordinal: 1, clausePath: '1', clauseType: 'TERM', text: 'The term is five years.' },
     { ordinal: 2, clausePath: '2', clauseType: 'RECITALS', text: 'WHEREAS the parties wish to lease equipment.' },
   ];
-  it('shows the model the front matter and recitals, not the body', () => {
+  it('shows the model the front matter and recitals first, then what follows until the budget is spent', () => {
     const opening = openingText(clauses);
-    expect(opening).toContain('Wells Fargo');
-    expect(opening).toContain('WHEREAS');
-    expect(opening).not.toContain('five years');
+    expect(opening.indexOf('Wells Fargo')).toBeLessThan(opening.indexOf('WHEREAS'));
+    expect(opening.indexOf('WHEREAS')).toBeLessThan(opening.indexOf('five years'));
+    const legendFirst = [{ ordinal: 0, clausePath: '0', clauseType: 'OTHER', text: 'THIS SECURITY HAS NOT BEEN REGISTERED UNDER THE SECURITIES ACT OF 1933.' }, { ordinal: 1, clausePath: '1', clauseType: 'OTHER', text: 'WARRANT issued by Plug Power, LLC (the "Company") to Michael J. Cudahy (the "Holder").' }];
+    expect(openingText(legendFirst)).toContain('Cudahy');
+    expect(openingText(clauses, 60)).toHaveLength(60);
   });
   it('asks with the parties prompt and skips openings too short to hold a party', async () => {
     const systems: string[] = [];

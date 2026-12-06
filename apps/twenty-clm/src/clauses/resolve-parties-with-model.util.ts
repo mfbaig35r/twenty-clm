@@ -18,7 +18,7 @@ For each party:
 - surfaceForms: every distinct way the text refers to the party: the full name, any shorter name, the defined term, and "the <Term>". No possessives.
 - isCounterparty: true when the party signs this document; false for affiliates, guarantors mentioned in passing, governmental bodies and other referenced entities.
 
-Rules. One entry per party: a formal name and its defined term are the same party. A typical two-party agreement returns two counterparties; a unilateral document (an option grant, a guaranty, a notice) may return one. Never invent a party that is not in the text. Never return the drafter's firm, a notary or a witness as a party.`;
+Rules. One entry per party: a formal name and its defined term are the same party. A typical two-party agreement returns two counterparties; a unilateral document (an option grant, a guaranty, a notice) may return one. In a letter agreement the parties are the sender and the addressee who countersigns; copy recipients are not parties. A class of unnamed persons ("each Additional Project Company party hereto from time to time", "the Holders") is not a party; return only named persons and legal entities. Never invent a party that is not in the text. Never return the drafter's firm, a notary, a witness, an escrow or title agent, or a copied recipient as a party.`;
 
 /** Model replies are text; keep well-formed parties with a name, dropping duplicates by name. */
 export const parseParties = (reply: string): ResolvedParty[] => {
@@ -50,10 +50,12 @@ export const parseParties = (reply: string): ResolvedParty[] => {
 /** The opening to show the model: at most `max` characters. */
 export const openingText = (clauses: { ordinal: number | null; clausePath: string; clauseType: string; text: string }[], max = 6000): string => {
   const ordered = [...clauses].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0));
+  // Front matter first, then the clauses that follow it until the budget is spent: a securities legend or a cover
+  // page at path 0 must not hide the preamble that comes two clauses later.
   const front = ordered.filter((c) => c.clausePath === '0' || c.clausePath.startsWith('0.') || c.clauseType === 'PARTIES' || c.clauseType === 'RECITALS');
-  const pick = front.length > 0 ? front : ordered.slice(0, 3);
+  const rest = ordered.filter((c) => !front.includes(c));
   let out = '';
-  for (const c of pick) {
+  for (const c of [...front, ...rest]) {
     if (out.length + c.text.length > max) { out += c.text.slice(0, Math.max(0, max - out.length)); break; }
     out += `${c.text}\n\n`;
   }
