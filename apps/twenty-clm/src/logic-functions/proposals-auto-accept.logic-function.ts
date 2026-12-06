@@ -3,6 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { applyProposal } from 'src/extraction/apply-proposal.util';
+import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
@@ -24,8 +25,9 @@ const handler = async (event: RoutePayload) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { extractionProposals } = await client.query({
     extractionProposals: {
-      __args: { filter: { status: { eq: 'PROPOSED' }, verification: { eq: 'VERIFIED' }, confidence: { gte: floor }, ...(contractId ? { contractId: { eq: contractId } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 200) },
-      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true } } },
+      // Verified proposals, plus type proposals (which the rules cannot verify); the rule below decides.
+      __args: { filter: { status: { eq: 'PROPOSED' }, confidence: { gte: floor }, or: [{ verification: { eq: 'VERIFIED' } }, { contractField: { eq: 'contractType' } }], ...(contractId ? { contractId: { eq: contractId } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 200) },
+      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true } } },
     },
   });
   const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
@@ -39,9 +41,7 @@ const handler = async (event: RoutePayload) => {
     const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } });
     if (!contract) continue;
     const current = currentContractValue(contract, field);
-    // A title is never empty, so the rule can only ever fill truly empty fields; the migration's placeholder title stays until a person changes it.
-    if (current.trim() !== '' && field !== 'contractType') { skippedFilled += 1; continue; }
-    if (field === 'contractType' && current !== '' && current !== 'OTHER') { skippedFilled += 1; continue; }
+    if (!mayAutoAccept(field, current, (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, floor)) { skippedFilled += 1; continue; }
     if (field === 'counterpartyName' && isPlaceholderName(p.proposedValue ?? '')) { skippedUnsafe.push(`${p.proposedValue} (placeholder)`); continue; }
     let result;
     try {

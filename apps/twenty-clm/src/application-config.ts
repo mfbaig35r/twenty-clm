@@ -118,7 +118,7 @@ export default defineApplication({
     AUTO_ACCEPT_PROPOSALS: {
       universalIdentifier: 'f873d66f-9305-4c5d-9af0-4702f885c6fb',
       label: 'Auto-accept verified proposals into empty fields',
-      description: 'false (default): every proposed value waits for a person. true: a proposal whose field is empty, whose value the rules verified in the cited clause, and whose confidence meets AUTO_ACCEPT_MIN_CONFIDENCE is applied by the app and recorded in the audit log as such. Never overwrites a value.',
+      description: 'false (default): every proposed value waits for a person. true: a proposal whose field is empty, whose value the rules verified in the cited clause, and whose confidence meets AUTO_ACCEPT_MIN_CONFIDENCE is applied by the app and recorded in the audit log as such. A contract type of at least 0.9 confidence may replace Other. Never overwrites any other value.',
       type: 'TEXT',
       value: 'false',
     },

@@ -136,7 +136,9 @@ way). The counterparty is chosen by elimination from the resolved parties agains
 not by the model. For an amendment only the fields the amendment changes are proposed. Nothing is written to a
 contract field without acceptance, except under `AUTO_ACCEPT_PROPOSALS=true`: a verified proposal above
 `AUTO_ACCEPT_MIN_CONFIDENCE` into an empty field is applied by the app, marked auto-accepted, and recorded in the
-audit log with the app as actor. It never overwrites; a type of Other counts as empty, a title never does.
+audit log with the app as actor. It never overwrites, with one agreed exception: a contract type proposed with at least 0.9 confidence may replace
+Other, because a type can never be verified by the rules and Other is the field's own way of saying empty. A title is
+never auto-accepted.
 `POST /s/proposals/auto-accept` applies the same rule to proposals that were already open when the setting was
 turned on. Two guards sit in front of any counterparty write: a placeholder from a blank form ("[Dealer]",
 "____", "Optionee") is never a party, and a natural person is never written as a Company: an employee or an option holder is placed as the

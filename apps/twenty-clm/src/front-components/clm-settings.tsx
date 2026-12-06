@@ -75,7 +75,7 @@ const GROUPS: Group[] = [
     description: 'How values the model reads from a document reach the contract fields. Proposals always carry the clause they came from.',
     settings: [
       { key: 'OUR_ENTITIES', label: 'Our legal entities', help: 'Names and aliases of your own side, separated by " | ". The counterparty is the other party.', kind: 'text' },
-      { key: 'AUTO_ACCEPT_PROPOSALS', label: 'Auto-accept into empty fields', help: 'Only verified, confident proposals, only into fields that are empty, always recorded in the audit log. Never overwrites.', kind: 'select', options: [{ value: 'false', label: 'No, a person accepts every value' }, { value: 'true', label: 'Yes, for empty fields' }] },
+      { key: 'AUTO_ACCEPT_PROPOSALS', label: 'Auto-accept into empty fields', help: 'Verified, confident proposals into empty fields; a type of at least 90% confidence may replace Other. Always recorded in the audit log. Never overwrites anything else.', kind: 'select', options: [{ value: 'false', label: 'No, a person accepts every value' }, { value: 'true', label: 'Yes, for empty fields' }] },
       { key: 'AUTO_ACCEPT_MIN_CONFIDENCE', label: 'Auto-accept confidence floor', help: '0 to 1.', kind: 'text' },
     ],
   },
