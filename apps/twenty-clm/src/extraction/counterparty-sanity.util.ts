@@ -3,7 +3,7 @@
  * party, and a natural person is not a Company: the contract's counterparty relation points at Companies, so a
  * person stays an open proposal for someone to place (the counterparty contact is a different field).
  */
-const CORPORATE = /\b(inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|co|company|plc|gmbh|ag|sa|s\.a|nv|n\.v|bv|b\.v|lp|l\.p|llp|trust|bank|authority|department|university|association|partners|holdings|group|fund|capital|ventures|enterprises|systems|technologies|industries|international|agency|commission|board|council|institute|foundation|society|state of|city of|county of)\b\.?/i;
+const CORPORATE = /\b(inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|co|company|plc|gmbh|ag|sa|s\.a|nv|n\.v|bv|b\.v|lp|l\.p|llp|trust|bank|authority|department|university|association|partners|holdings|group|fund|capital|ventures|enterprises|systems|technologies|industries|international|agency|commission|board|council|institute|foundation|society|secretary|minister|ministry|treasurer|administration|office of|state of|city of|county of)\b\.?/i;
 const PERSON_ROLE = /\b(employee|executive|officer|director|consultant|individual|optionee|grantee|participant|holder|you|chairman|president|ceo|cfo|chief|manager|advisor|adviser)\b/i;
 
 export const isPlaceholderName = (name: string): boolean => {

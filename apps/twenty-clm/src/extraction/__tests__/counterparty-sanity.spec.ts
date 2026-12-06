@@ -9,7 +9,7 @@ describe('counterparty sanity', () => {
   });
   it('tells people from organisations', () => {
     for (const [n, r] of [['Gary Mittleman', 'employee'], ['Paul B. Middleton', ''], ['Gerard L. Conway, Jr.', 'executive'], ['Benjamin HAYCRAFT', 'employee'], ['Jos van der Hyden', '']]) expect(looksLikePerson(n, r), n).toBe(true);
-    for (const [n, r] of [['Tech Opportunities LLC', 'buyer'], ['CVI Investments, Inc.', ''], ['968 Albany Shaker Road Associates, LLC', 'purchaser'], ['U.S. Department of Energy', 'guarantor'], ['New York State Energy Research and Development Authority', 'party'], ['Southern California Gas Company', 'investor']]) expect(looksLikePerson(n, r), n).toBe(false);
+    for (const [n, r] of [['Tech Opportunities LLC', 'buyer'], ['CVI Investments, Inc.', ''], ['968 Albany Shaker Road Associates, LLC', 'purchaser'], ['U.S. Department of Energy', 'guarantor'], ['New York State Energy Research and Development Authority', 'party'], ['Southern California Gas Company', 'investor'], ['Secretary of Energy', 'lender']]) expect(looksLikePerson(n, r), n).toBe(false);
   });
   it('allows only organisations through auto-accept', () => {
     expect(counterpartyAutoAcceptable('Tech Opportunities LLC', 'buyer')).toEqual({ ok: true });

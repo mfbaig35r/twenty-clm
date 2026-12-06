@@ -134,7 +134,12 @@ contract field without acceptance, except under `AUTO_ACCEPT_PROPOSALS=true`: a 
 `AUTO_ACCEPT_MIN_CONFIDENCE` into an empty field is applied by the app, marked auto-accepted, and recorded in the
 audit log with the app as actor. It never overwrites; a type of Other counts as empty, a title never does.
 `POST /s/proposals/auto-accept` applies the same rule to proposals that were already open when the setting was
-turned on.
+turned on. Two guards sit in front of any counterparty write: a placeholder from a blank form ("[Dealer]",
+"____", "Optionee") is never a party, and a natural person is never written as a Company, because the
+counterparty relation points at Companies and an employee or an option holder belongs in the counterparty
+contact; both stay as open proposals for a person. The first sweep on 2026-12-06 ran before these guards and
+wrote 39 such counterparties; `POST /s/proposals/revert-auto` cleared them, reopened the proposals and listed
+the orphaned companies, which were then deleted. The app's role may create a Company but not remove one.
 
 Dry run on 2026-12-06, three document kinds: the Master Lease (primary contract; title, counterparty, governing
 law, notice period, auto-renew proposed, the first three verified), the First Amendment to a purchase and sale
