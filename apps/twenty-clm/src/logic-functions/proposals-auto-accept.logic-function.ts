@@ -27,7 +27,7 @@ const handler = async (event: RoutePayload) => {
     extractionProposals: {
       // Verified proposals, plus type proposals (which the rules cannot verify); the rule below decides.
       __args: { filter: { status: { eq: 'PROPOSED' }, confidence: { gte: floor }, or: [{ verification: { eq: 'VERIFIED' } }, { contractField: { eq: 'contractType' } }], ...(contractId ? { contractId: { eq: contractId } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 200) },
-      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true } } },
+      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true }, documentVersion: { documentIntent: true } } },
     },
   });
   const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
@@ -41,7 +41,7 @@ const handler = async (event: RoutePayload) => {
     const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } });
     if (!contract) continue;
     const current = currentContractValue(contract, field);
-    if (!mayAutoAccept(field, current, (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, floor)) { skippedFilled += 1; continue; }
+    if (!mayAutoAccept(field, current, (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, floor, { intent: p.documentVersion?.documentIntent ?? null, value: p.proposedValue ?? '' })) { skippedFilled += 1; continue; }
     if (field === 'counterpartyName' && isPlaceholderName(p.proposedValue ?? '')) { skippedUnsafe.push(`${p.proposedValue} (placeholder)`); continue; }
     let result;
     try {

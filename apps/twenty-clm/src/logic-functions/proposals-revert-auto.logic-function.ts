@@ -2,15 +2,17 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { counterpartyAutoAcceptable } from 'src/extraction/counterparty-sanity.util';
+import { isExtractableField } from 'src/extraction/types';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { since?: string; dryRun?: boolean };
 
 /**
- * POST /s/proposals/revert-auto: undo auto-accepted counterparty proposals that the sanity guards refuse (a
- * placeholder from a blank form, a natural person written as a Company). Clears the contract's counterparty when
+ * POST /s/proposals/revert-auto: undo auto-accepted proposals that the current rule refuses: a placeholder counterparty,
+ * a person written as a Company, an end date or value from an amendment, a value under 1,000. Clears the contract's counterparty when
  * it still points at that company, reopens the proposal, lists the Company left without a contract for a person to
  * delete (the app may create companies but not remove them), and records every step. Runs as the app. `since` limits it to decisions after a time; `dryRun` only reports.
  */
@@ -19,8 +21,8 @@ const handler = async (event: RoutePayload) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { extractionProposals } = await client.query({
     extractionProposals: {
-      __args: { filter: { autoAccepted: { eq: true }, contractField: { eq: 'counterpartyName' }, ...(since ? { decidedAt: { gte: since } } : {}) }, first: 500 },
-      edges: { node: { id: true, name: true, proposedValue: true, contractId: true, documentVersionId: true, contract: { counterpartyId: true, counterparty: { id: true, name: true } } } },
+      __args: { filter: { autoAccepted: { eq: true }, ...(since ? { decidedAt: { gte: since } } : {}) }, first: 500 },
+      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentVersion: { documentIntent: true }, contract: { counterpartyId: true, endDate: true, counterparty: { id: true, name: true }, value: { amountMicros: true } } } },
     },
   });
   const reverted: string[] = [];
@@ -28,10 +30,21 @@ const handler = async (event: RoutePayload) => {
   const orphaned = new Set<string>();
   for (const { node: p } of extractionProposals?.edges ?? []) {
     const value = p.proposedValue ?? '';
-    const sane = counterpartyAutoAcceptable(value);
-    if (sane.ok) { kept.push(value); continue; }
-    reverted.push(`${value} (${sane.reason})`);
-    if (dryRun || !p.contractId) continue;
+    const field = p.contractField ?? '';
+    if (!isExtractableField(field) || !p.contractId) continue;
+    let reason: string | null = null;
+    if (field === 'counterpartyName') { const sane = counterpartyAutoAcceptable(value); if (!sane.ok) reason = sane.reason; }
+    else if (!mayAutoAccept(field, '', (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, 0.8, { intent: p.documentVersion?.documentIntent ?? null, value })) reason = 'rule';
+    if (!reason) { kept.push(`${field}=${value}`); continue; }
+    reverted.push(`${field}=${value} (${reason})`);
+    if (dryRun) continue;
+    if (field === 'endDate' || field === 'value') {
+      // Put the field back to what it was before the app wrote it (empty in every case the rule covers).
+      await client.mutation({ updateContract: { __args: { id: p.contractId, data: field === 'endDate' ? { endDate: null } : { value: { amountMicros: null, currencyCode: '' } } }, id: true } });
+      await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'PROPOSED', decidedAt: null, autoAccepted: false } }, id: true } });
+      await recordDocumentEvent({ eventType: 'EXTRACTION_DECIDED', name: `Reverted auto-accept · ${p.name ?? field}`, actor: 'Twenty CLM (auto-accept)', contractId: p.contractId, documentVersionId: p.documentVersionId ?? null, detail: { proposalId: p.id, decision: 'REVERT', field, value, reason } });
+      continue;
+    }
     const company = p.contract?.counterparty;
     // The app may create a Company but not remove one: the link is cleared here and the orphaned record is listed for a person to delete.
     if (company && (company.name ?? '').trim().toLowerCase() === value.trim().toLowerCase()) {
@@ -39,7 +52,7 @@ const handler = async (event: RoutePayload) => {
       orphaned.add(company.name ?? value);
     }
     await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'PROPOSED', decidedAt: null, autoAccepted: false } }, id: true } });
-    await recordDocumentEvent({ eventType: 'EXTRACTION_DECIDED', name: `Reverted auto-accept · ${p.name ?? 'counterparty'}`, actor: 'Twenty CLM (auto-accept)', contractId: p.contractId, documentVersionId: p.documentVersionId ?? null, detail: { proposalId: p.id, decision: 'REVERT', field: 'counterpartyName', value, reason: sane.reason } });
+    await recordDocumentEvent({ eventType: 'EXTRACTION_DECIDED', name: `Reverted auto-accept · ${p.name ?? 'counterparty'}`, actor: 'Twenty CLM (auto-accept)', contractId: p.contractId, documentVersionId: p.documentVersionId ?? null, detail: { proposalId: p.id, decision: 'REVERT', field: 'counterpartyName', value, reason } });
   }
   return new Response(JSON.stringify({ dryRun, reverted: reverted.length, kept: kept.length, revertedValues: reverted, orphanedCompanies: [...orphaned] }), { status: 200, headers: { 'content-type': 'application/json' } });
 };

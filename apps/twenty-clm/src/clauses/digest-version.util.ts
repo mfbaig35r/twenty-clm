@@ -70,7 +70,7 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
     if (open.has(`${f.field}=${f.value}`)) continue;
     const clause = pickCitedClause((byPath.get(f.clausePath) ?? []).map((c) => ({ ...c, text: c.text ?? '', factCount: (factsByClause.get(c.id) ?? []).length })), f.quote);
     const verification = clause ? verifyAgainstFacts(f.field, f.value, factsByClause.get(clause.id) ?? [], clause.text ?? '') : 'UNVERIFIED';
-    const canAuto = autoAccept && mayAutoAccept(f.field, current, verification, f.confidence, floor);
+    const canAuto = autoAccept && mayAutoAccept(f.field, current, verification, f.confidence, floor, { intent: digest.intent, value: f.value });
     const created = await client.mutation({
       createExtractionProposal: {
         __args: { data: { name: `${FIELD_LABEL[f.field]}: ${f.value}`, contractField: f.field, proposedValue: f.value, currentValue: current, confidence: f.confidence, quote: f.quote.slice(0, 1000), status: 'PROPOSED', provider: 'digest', model: chosen.model, verification, autoAccepted: false, contractId: contract.id, documentVersionId, documentClauseId: clause?.id ?? undefined } },
