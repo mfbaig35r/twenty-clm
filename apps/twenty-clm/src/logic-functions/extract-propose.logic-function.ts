@@ -5,6 +5,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { focusTextFromClauses, locateQuote, type ClauseForExtraction } from 'src/clauses/clauses-for-extraction.util';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { selectProvider } from 'src/extraction/select-provider';
+import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { FIELD_LABEL } from 'src/extraction/types';
 import { type RunContext } from 'src/types/run-context';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
@@ -34,6 +35,10 @@ const handler = async (event: unknown, context?: RunContext) => {
 
   const provider = selectProvider();
   if (!provider) return fromEvent ? { skipped: 'AI_PROVIDER is off' } : json({ error: 'Extraction is off. Set AI_PROVIDER to stub or anthropic under Settings > Apps > Twenty CLM > Variables.' }, 409);
+  // On a created version, the clause layer's digest pass proposes the same fields from the clauses when a model is
+  // configured; two writers deduping against the same snapshot of open proposals wrote duplicates. The event path
+  // therefore runs only for the built-in provider; the route (the Extract button) always runs.
+  if (fromEvent && selectComplete()) return { skipped: 'the digest pass proposes from the clauses when a model is configured' };
 
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersion } = await client
