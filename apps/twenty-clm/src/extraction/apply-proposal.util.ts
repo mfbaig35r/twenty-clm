@@ -7,6 +7,7 @@ import {
   looksLikePerson,
 } from 'src/extraction/counterparty-sanity.util';
 import { type ExtractableField } from 'src/extraction/types';
+import { escapeLike } from 'src/utils/escape-like.util';
 
 export type ApplyResult =
   { applied: Record<string, unknown> } | { error: string; status: number };
@@ -16,14 +17,15 @@ const norm = (s: string) =>
 
 /**
  * Writes one accepted value into the contract. A counterparty name resolves to a Company: an exact or normalised
- * match by name, else, when `createCompany` is set, a new Company; otherwise the caller is told to create it.
+ * match by name (exact only under `strict`, the automatic path), else, when `createCompany` is set, a new
+ * Company; otherwise the caller is told to create it.
  */
 export const applyProposal = async (
   client: CoreApiClient,
   contractId: string,
   field: ExtractableField,
   value: string,
-  options: { createCompany?: boolean; role?: string } = {},
+  options: { createCompany?: boolean; role?: string; strict?: boolean } = {},
 ): Promise<ApplyResult> => {
   let applied: Record<string, unknown> = {};
   if (
@@ -81,16 +83,20 @@ export const applyProposal = async (
     const { companies } = await client.query({
       companies: {
         __args: {
-          filter: { name: { ilike: `%${value.split(/[,(]/)[0].trim()}%` } },
+          filter: {
+            name: { ilike: `%${escapeLike(value.split(/[,(]/)[0].trim())}%` },
+          },
           first: 20,
         },
         edges: { node: { id: true, name: true } },
       },
     });
     const candidates = (companies?.edges ?? []).map((e) => e.node);
+    // A single substring hit is enough when a person is deciding; the automatic path takes only an exact match,
+    // or "Plug" would land on the one company whose name contains it.
     const match =
       candidates.find((c) => norm(c.name ?? '') === norm(value)) ??
-      (candidates.length === 1 ? candidates[0] : undefined);
+      (!options.strict && candidates.length === 1 ? candidates[0] : undefined);
     if (match) applied = { counterpartyId: match.id };
     else if (options.createCompany) {
       const sane = counterpartyAutoAcceptable(value, options.role ?? '');

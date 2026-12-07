@@ -14,6 +14,7 @@ import {
 } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type CreatedEvent = {
   recordId?: string;
@@ -51,7 +52,7 @@ const handler = async (event: unknown, context?: RunContext) => {
         value: { amountMicros: true },
       },
     })
-    .catch(() => ({ contract: null }));
+    .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) return json({ error: 'Contract not found' }, 404);
   if (!asEvent.recordId) {
     try {

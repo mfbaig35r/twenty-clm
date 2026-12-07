@@ -10,6 +10,7 @@ import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { renderDocxTemplate } from 'src/utils/render-docx-template.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 const DOCX =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -63,7 +64,7 @@ export const generateDraft = async (
         owner: { name: { firstName: true, lastName: true } },
       },
     })
-    .catch(() => ({ contract: null }));
+    .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) throw new DraftError('Contract not found', 404);
 
   const templateId = templateIdInput ?? contract.templateId ?? undefined;

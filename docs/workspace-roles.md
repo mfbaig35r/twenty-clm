@@ -20,6 +20,10 @@ Soft delete is the GraphQL `delete<Object>` mutation; REST `DELETE` is a destroy
 The app's routes check the caller's role before acting (`docs/security-matrix.md`): a member who cannot update a
 contract cannot upload to it, generate a draft, request approval or decide its renewal, whatever the UI shows.
 
+The app's own function role reads only the CLM objects, Company, Person and the member directory; a front
+component runs as the member intersected with that role, so a member sees at most what they could see anyway.
+An approval step is decided by its assigned approver; an administrator may decide it in their place.
+
 Document Versions are app-write-only whatever the role grants (`disabledObjectPermissionActions` on the object);
 people create them only through the Versions panel, the Word add-in, the editor and the template generator.
 

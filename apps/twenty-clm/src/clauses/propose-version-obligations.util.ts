@@ -10,6 +10,7 @@ import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export type ProposeObligationsResult =
   | { status: 'off' }
@@ -49,7 +50,7 @@ export const proposeVersionObligations = async (
         versionNumber: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
   // Obligations belong to the contract, read from its latest document; an older version would propose the same duties twice.
   const { documentVersions: newer } = await client.query({

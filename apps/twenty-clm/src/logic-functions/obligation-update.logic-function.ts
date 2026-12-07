@@ -15,6 +15,7 @@ import {
 } from 'src/utils/next-occurrence.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = {
   obligationId?: string;
@@ -53,7 +54,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         ownerId: true,
       },
     })
-    .catch(() => ({ obligation: null }));
+    .catch((error) => notFoundAs(error, { obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
   try {
     await assertCallerCanUpdate(event, 'obligation', obligation.id, context);
@@ -117,7 +118,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       obligationId,
       status,
       outcome,
-      note: note ?? '',
+      hasNote: Boolean(note),
       nextObligationId,
       nextDue,
     },

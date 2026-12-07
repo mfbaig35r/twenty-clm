@@ -6,6 +6,7 @@ import {
   guessContractType,
 } from 'src/utils/guess-contract-type.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Payload = { from?: string; subject?: string; text?: string };
 
@@ -37,7 +38,7 @@ const handler = async (event: unknown) => {
           edges: { node: { id: true } },
         },
       })
-      .catch(() => ({ companies: null }));
+      .catch((error) => notFoundAs(error, { companies: null }));
     counterpartyId = companies?.edges?.[0]?.node?.id ?? null;
   }
 
@@ -65,9 +66,12 @@ const handler = async (event: unknown) => {
     name: `Request received by email · ${contract.name ?? subject}`,
     actor: 'Email intake',
     contractId: contract.id,
+    // The sender's address and the subject stay on the contract; the 7-year export carries only the domain.
     detail: {
-      from,
-      subject: payload.subject ?? '',
+      senderDomain: from.includes('@')
+        ? from.split('@').pop()?.replace(/>.*$/, '')
+        : null,
+      subjectLength: (payload.subject ?? '').length,
       guessedType: contract.contractType,
       counterpartyMatched: Boolean(counterpartyId),
     },

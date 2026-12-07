@@ -22,15 +22,12 @@ const memberName = async (workspaceMemberId: string): Promise<string> => {
       workspaceMember: {
         __args: { filter: { id: { eq: workspaceMemberId } } },
         name: { firstName: true, lastName: true },
-        userEmail: true,
       },
     });
     name =
       [workspaceMember?.name?.firstName, workspaceMember?.name?.lastName]
         .filter(Boolean)
-        .join(' ') ||
-      workspaceMember?.userEmail ||
-      '';
+        .join(' ') || '';
   } catch {
     name = '';
   }

@@ -10,6 +10,7 @@ import {
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type CreatedEvent = {
   recordId?: string;
@@ -56,7 +57,7 @@ const handler = async (event: unknown, context?: RunContext) => {
               contractId: true,
             },
           })
-          .catch(() => ({ documentVersion: null }));
+          .catch((error) => notFoundAs(error, { documentVersion: null }));
         if (!documentVersion?.contractId)
           return json({ error: 'Document version not found' }, 404);
         await assertCallerCanUpdate(

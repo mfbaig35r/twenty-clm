@@ -181,7 +181,7 @@ export default defineObject({
         'db47dce0-8eef-4e9b-94fa-48f1fefeaed6',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
-        onDelete: OnDeleteAction.CASCADE,
+        onDelete: OnDeleteAction.RESTRICT,
         joinColumnName: 'contractId',
       },
     },

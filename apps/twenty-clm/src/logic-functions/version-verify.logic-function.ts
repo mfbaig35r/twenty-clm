@@ -11,6 +11,7 @@ import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { documentVersionId?: string };
 
@@ -38,7 +39,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         fileName: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
 
   if (!documentVersion?.storageKey) {
     return new Response(

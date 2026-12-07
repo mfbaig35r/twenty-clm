@@ -12,6 +12,7 @@ import {
 } from 'src/clauses/type-clauses-with-model.util';
 import { openaiComplete } from 'src/extraction/openai-provider';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export type TypeVersionResult =
   | { status: 'off' }
@@ -127,7 +128,7 @@ export const typeVersionClausesWithModel = async (
         contractId: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion) return { status: 'not-found' };
   const logged = withModelLog(chosen, {
     purpose: 'labels',

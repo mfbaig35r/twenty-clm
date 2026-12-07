@@ -4,4 +4,6 @@ export type EditorSession = {
   contractId: string;
   fileName: string;
   userName: string;
+  /** The member who opened the editor, so saves are recorded under their name. */
+  memberId?: string | null;
 };

@@ -15,6 +15,7 @@ import {
 } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = {
   contractId?: string;
@@ -59,7 +60,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         noticePeriodDays: true,
       },
     })
-    .catch(() => ({ contract: null }));
+    .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
     await assertCallerCanUpdate(event, 'contract', contract.id, context);
@@ -146,7 +147,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       previousEndDate: contract.endDate ?? null,
       newEndDate: effect.newEndDate,
       obligationsClosed: toClose.length,
-      note: input.note ?? '',
+      hasNote: Boolean(input.note),
     },
   });
 

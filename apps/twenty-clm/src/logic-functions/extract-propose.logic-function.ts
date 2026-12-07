@@ -22,6 +22,7 @@ import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type CreatedEvent = {
   recordId?: string;
@@ -85,7 +86,7 @@ const handler = async (event: unknown, context?: RunContext) => {
         contractId: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId)
     return json({ error: 'Document version not found' }, 404);
   if (fromEvent && !AUTO_SOURCES.includes(documentVersion.source ?? ''))

@@ -3,6 +3,7 @@ import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { routeBody } from 'src/utils/route-body.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { clauseId?: string };
 
@@ -50,7 +51,7 @@ const handler = async (event: unknown) => {
         },
       },
     })
-    .catch(() => ({ documentClause: null }));
+    .catch((error) => notFoundAs(error, { documentClause: null }));
   if (!clause)
     return new Response(JSON.stringify({ error: 'Clause not found' }), {
       status: 404,

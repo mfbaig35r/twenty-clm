@@ -9,6 +9,8 @@ import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util'
 import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
+import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 const DOCX =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -26,6 +28,12 @@ export const indexState = (
   return hasClauseRows ? 'partial' : 'fresh';
 };
 
+export type ModelStep = 'labels' | 'parties' | 'digest';
+export type ModelPipeline = {
+  status: 'done' | 'failed' | 'off';
+  failed: ModelStep[];
+};
+
 export type IndexResult = {
   documentVersionId: string;
   clauses: number;
@@ -34,6 +42,8 @@ export type IndexResult = {
   fallback: boolean;
   skipped?: string;
   modelTyped?: number;
+  /** The model steps after cutting: done, or which ones failed (each is also a failed model-call event). */
+  model?: ModelPipeline;
 };
 
 /**
@@ -46,8 +56,6 @@ export const indexVersionClauses = async (
   force = false,
 ): Promise<IndexResult> => {
   const client = new CoreApiClient({ runAs: 'application' });
-  // A missing id throws in the single-record query; anything else (a rate limit, a network blip) must surface as itself,
-  // or a transient error reads as "not found" and a backfill skips the version for good.
   const { documentVersion: version } = await client
     .query({
       documentVersion: {
@@ -61,11 +69,7 @@ export const indexVersionClauses = async (
         clauseCount: true,
       },
     })
-    .catch((error: Error) => {
-      if (/rate limit|429|timeout|network|ECONN/i.test(error.message))
-        throw error;
-      return { documentVersion: null };
-    });
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!version?.storageKey || !version.contractId)
     throw new Error('Document version not found');
   const isDocx =
@@ -276,19 +280,54 @@ export const indexVersionClauses = async (
     },
   });
 
-  // With a model configured, let it type what the rules left as Other. Best effort: a model outage never fails indexing.
+  // With a model configured, type what the rules left as Other, resolve the parties and write the digest. Each
+  // step fails on its own and is recorded as a failed model call, so a version whose digest failed can be told
+  // apart from one that was never attempted. A model outage never fails the indexing itself.
   let modelTyped: number | undefined;
-  try {
-    const typed = await typeVersionClausesWithModel(documentVersionId);
-    if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
-    if (typed.status === 'done') {
-      await resolveVersionParties(documentVersionId);
-      await digestVersion(documentVersionId);
+  const model: ModelPipeline = { status: 'off', failed: [] };
+  const steps: [ModelStep, () => Promise<void>][] = [
+    [
+      'labels',
+      async () => {
+        const typed = await typeVersionClausesWithModel(documentVersionId);
+        if (typed.status === 'off') return;
+        model.status = 'done';
+        if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
+      },
+    ],
+    [
+      'parties',
+      async () => void (await resolveVersionParties(documentVersionId)),
+    ],
+    ['digest', async () => void (await digestVersion(documentVersionId))],
+  ];
+  for (const [step, run] of steps) {
+    if (step !== 'labels' && model.status === 'off') break;
+    try {
+      await run();
+    } catch (error) {
+      model.status = 'failed';
+      model.failed.push(step);
+      await recordDocumentEvent({
+        eventType: 'MODEL_CALL',
+        name: `Model pass failed · ${step}`,
+        actor: 'Twenty CLM',
+        contractId: version.contractId,
+        documentVersionId,
+        detail: {
+          purpose: step,
+          provider: 'pipeline',
+          model: '',
+          ms: 0,
+          ok: false,
+          error: ((error as Error)?.message ?? String(error)).slice(0, 200),
+          promptChars: 0,
+          replyChars: 0,
+          inputTokens: null,
+          outputTokens: null,
+        },
+      }).catch(() => undefined);
     }
-  } catch (error) {
-    console.warn(
-      `model typing skipped for ${documentVersionId}: ${(error as Error).message.slice(0, 160)}`,
-    );
   }
   return {
     documentVersionId,
@@ -297,5 +336,6 @@ export const indexVersionClauses = async (
     coverage: segmentation.coverage,
     fallback: segmentation.fallback,
     ...(modelTyped === undefined ? {} : { modelTyped }),
+    ...(model.status === 'off' ? {} : { model }),
   };
 };

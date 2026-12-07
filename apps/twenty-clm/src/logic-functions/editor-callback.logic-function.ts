@@ -109,7 +109,8 @@ const handler = async (event: RoutePayload) => {
   );
 
   const stored = await storeDocumentVersion(s3, storage, {
-    actor: 'Browser editor',
+    actor: session.userName || 'Browser editor',
+    actorMemberId: session.memberId ?? null,
     contractId: session.contractId,
     storageKey,
     fileName: session.fileName,

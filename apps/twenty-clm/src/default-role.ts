@@ -16,9 +16,10 @@ import {
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: `${APP_DISPLAY_NAME} function role`,
-  description: `${APP_DISPLAY_NAME}: read records, write contracts, versions, obligations, approvals and signature requests; never destroys a record`,
+  description: `${APP_DISPLAY_NAME}: read the CLM objects, companies, people and members; write contracts, versions, obligations, approvals and signature requests; never destroys a record`,
   recordsPermissions: {
-    canReadAllRecords: true,
+    // Read only what the functions and panels touch: the CLM objects, Company, Person and the member directory.
+    canReadAllRecords: false,
     canCreateAllRecords: false,
     canUpdateAllRecords: false,
     canSoftDeleteAllRecords: false,
@@ -26,41 +27,49 @@ export default defineApplicationRole({
     objects: [
       {
         objectUniversalIdentifier: CLM_OBJECT.contract,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.documentVersion,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.obligation,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.approval,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.signatureRequest,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.template,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.routingRule,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.extractionProposal,
+        canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
       },
@@ -97,9 +106,18 @@ export default defineApplicationRole({
         canUpdateAllRecords: true,
         canSoftDeleteAllRecords: true,
       },
+      { objectUniversalIdentifier: CLM_OBJECT.matter, canReadAllRecords: true },
+      { objectUniversalIdentifier: CLM_OBJECT.clause, canReadAllRecords: true },
+      // Members are read to name actors on audit events and to route approvals.
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT.workspaceMember.universalIdentifier,
+        canReadAllRecords: true,
+      },
       // Append-only: the app may add events but never change or remove them.
       {
         objectUniversalIdentifier: CLM_OBJECT.documentEvent,
+        canReadAllRecords: true,
         canUpdateAllRecords: false,
         canCreateAllRecords: true,
       },

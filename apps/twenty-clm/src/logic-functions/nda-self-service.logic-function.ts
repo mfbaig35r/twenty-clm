@@ -13,6 +13,7 @@ import { DraftError, generateDraft } from 'src/utils/generate-draft.util';
 import { ndaSelfServiceEligibility } from 'src/utils/nda-self-service-eligibility.util';
 import { ApprovalError, openApproval } from 'src/utils/open-approval.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { contractId?: string };
 const bad = (message: string, status = 400) =>
@@ -53,7 +54,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         value: { amountMicros: true },
       },
     })
-    .catch(() => ({ contract: null }));
+    .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) return bad('Contract not found', 404);
   const { templates } = await client.query({
     templates: {

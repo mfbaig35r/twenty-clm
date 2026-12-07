@@ -164,7 +164,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         p.contractId,
         field,
         p.proposedValue ?? '',
-        { createCompany: true },
+        { createCompany: true, strict: true },
       );
     } catch (error) {
       // A permission or coercion error on one proposal must not stop the sweep; the proposal simply stays open.

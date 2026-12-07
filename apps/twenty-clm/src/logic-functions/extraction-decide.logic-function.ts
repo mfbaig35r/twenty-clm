@@ -13,6 +13,7 @@ import {
 import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { proposalId?: string; decision?: 'ACCEPT' | 'REJECT' };
 
@@ -43,7 +44,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         documentVersionId: true,
       },
     })
-    .catch(() => ({ extractionProposal: null }));
+    .catch((error) => notFoundAs(error, { extractionProposal: null }));
   if (!proposal?.contractId) return bad('Proposal not found', 404);
   if (proposal.status !== 'PROPOSED')
     return bad(`Proposal already ${proposal.status?.toLowerCase()}`, 409);

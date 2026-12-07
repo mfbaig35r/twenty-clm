@@ -6,12 +6,14 @@ import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
   assertCallerCanUpdate,
+  assertCallerIsWorkspaceAdmin,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { resolveContractApprovalStatus } from 'src/utils/resolve-contract-approval-status.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = {
   approvalId?: string;
@@ -42,9 +44,10 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         contractId: true,
         decision: true,
         step: true,
+        approverId: true,
       },
     })
-    .catch(() => ({ approval: null }));
+    .catch((error) => notFoundAs(error, { approval: null }));
   if (!approval?.contractId) return bad('Approval not found', 404);
   try {
     await assertCallerCanUpdate(event, 'approval', approval.id, context);
@@ -54,6 +57,25 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   }
   if (approval.decision !== 'PENDING')
     return bad(`Approval already ${approval.decision}`, 409);
+  // The step belongs to its approver. Anyone else needs to be an administrator to decide it for them.
+  if (
+    approval.approverId &&
+    approval.approverId !== (context?.workspaceMemberId ?? null)
+  ) {
+    try {
+      await assertCallerIsWorkspaceAdmin(
+        event as { userWorkspaceId?: string | null; requestContext?: unknown },
+        context,
+      );
+    } catch (error) {
+      if (error instanceof CallerForbiddenError)
+        return bad(
+          'Only the assigned approver, or an administrator, may decide this step',
+          403,
+        );
+      throw error;
+    }
+  }
 
   await client.mutation({
     updateApproval: {
@@ -95,7 +117,12 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     name: `Approval ${decision.toLowerCase()} · step ${approval.step ?? '?'}`,
     ...(await describeActor(event, context)),
     contractId: approval.contractId,
-    detail: { approvalId, decision, comment: comment ?? '', contractStatus },
+    detail: {
+      approvalId,
+      decision,
+      hasComment: Boolean(comment),
+      contractStatus,
+    },
   });
 
   return {

@@ -7,6 +7,7 @@ import {
 import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export type ResolvePartiesResult =
   | { status: 'off' }
@@ -37,7 +38,7 @@ export const resolveVersionParties = async (
         contractId: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
   const documentClauses = {
     edges: await pageAll((after) =>
@@ -126,13 +127,6 @@ export const resolveVersionParties = async (
     },
   };
   const oldIds = (existing.documentEntities?.edges ?? []).map((e) => e.node.id);
-  if (oldIds.length > 0)
-    await client.mutation({
-      deleteDocumentEntities: {
-        __args: { filter: { id: { in: oldIds } } },
-        id: true,
-      },
-    });
   await client.mutation({
     createDocumentEntities: {
       __args: {
@@ -169,6 +163,14 @@ export const resolveVersionParties = async (
       id: true,
     },
   });
+  // The old parties go only once the new ones are written; a failure in between leaves the version with parties.
+  if (oldIds.length > 0)
+    await client.mutation({
+      deleteDocumentEntities: {
+        __args: { filter: { id: { in: oldIds } } },
+        id: true,
+      },
+    });
   return {
     status: 'done',
     documentVersionId,

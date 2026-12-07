@@ -11,6 +11,7 @@ import {
 import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = {
   obligationId?: string;
@@ -40,7 +41,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         documentClauseId: true,
       },
     })
-    .catch(() => ({ obligation: null }));
+    .catch((error) => notFoundAs(error, { obligation: null }));
   if (!obligation?.contractId) return bad('Obligation not found', 404);
   if (!obligation.proposed)
     return bad('This obligation is not a proposal', 409);

@@ -10,6 +10,7 @@ import {
 } from 'src/clauses/verify-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export type RefreshResult = {
   documentVersionId: string;
@@ -40,7 +41,7 @@ export const refreshVersionFacts = async (
         contractId: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId) return null;
   const documentClauses = {
     edges: await pageAll((after) =>
@@ -93,41 +94,28 @@ export const refreshVersionFacts = async (
     });
   const retyped = [...retypes.values()].reduce((n, ids) => n + ids.length, 0);
 
-  // Out with the old rule facts, in batches; model parties stay.
-  let factsBefore = 0;
-  for (;;) {
-    const page = {
-      documentEntities: {
-        edges: await pageAll((after) =>
-          client
-            .query({
-              documentEntities: {
-                __args: {
-                  filter: {
-                    documentVersionId: { eq: documentVersionId },
-                    source: { eq: 'RULES' },
-                  },
-                  first: PAGE,
-                  after,
-                },
-                edges: { node: { id: true } },
-                pageInfo: PAGE_INFO,
+  // The rule facts to replace; model parties stay. They are removed only after the new rows are written.
+  const oldFactIds = (
+    await pageAll((after) =>
+      client
+        .query({
+          documentEntities: {
+            __args: {
+              filter: {
+                documentVersionId: { eq: documentVersionId },
+                source: { eq: 'RULES' },
               },
-            })
-            .then((r) => r.documentEntities),
-        ),
-      },
-    };
-    const ids = (page.documentEntities?.edges ?? []).map((e) => e.node.id);
-    if (ids.length === 0) break;
-    factsBefore += ids.length;
-    await client.mutation({
-      deleteDocumentEntities: {
-        __args: { filter: { id: { in: ids } } },
-        id: true,
-      },
-    });
-  }
+              first: PAGE,
+              after,
+            },
+            edges: { node: { id: true } },
+            pageInfo: PAGE_INFO,
+          },
+        })
+        .then((r) => r.documentEntities),
+    )
+  ).map((e) => e.node.id);
+  const factsBefore = oldFactIds.length;
   const { documentEntities: modelParties } = await client.query({
     documentEntities: {
       __args: {
@@ -174,6 +162,13 @@ export const refreshVersionFacts = async (
     await client.mutation({
       createDocumentEntities: {
         __args: { data: rows.slice(i, i + BATCH) },
+        id: true,
+      },
+    });
+  for (let i = 0; i < oldFactIds.length; i += PAGE)
+    await client.mutation({
+      deleteDocumentEntities: {
+        __args: { filter: { id: { in: oldFactIds.slice(i, i + PAGE) } } },
         id: true,
       },
     });

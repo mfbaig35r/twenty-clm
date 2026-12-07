@@ -2,6 +2,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type ActorDescription } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export class ApprovalError extends Error {
   constructor(
@@ -47,7 +48,7 @@ export const openApproval = async (
         approvals: { __args: { first: 100 }, edges: { node: { step: true } } },
       },
     })
-    .catch(() => ({ contract: null }));
+    .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) throw new ApprovalError('Contract not found', 404);
 
   const documentVersionId =

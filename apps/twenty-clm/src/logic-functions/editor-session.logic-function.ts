@@ -15,6 +15,7 @@ import {
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { signSessionToken } from 'src/utils/sign-session-token.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { documentVersionId?: string };
 
@@ -44,7 +45,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         isLocked: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId) {
     return new Response(
       JSON.stringify({ error: 'Document version not found' }),
@@ -64,11 +65,13 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   }
 
   const editor = readEditorConfig();
+  const who = await describeActor(event, context);
   const session = {
     documentVersionId,
     contractId: documentVersion.contractId,
     fileName: documentVersion.fileName ?? 'document.docx',
-    userName: 'Twenty member',
+    userName: who.actor,
+    memberId: who.actorMemberId ?? null,
   };
   const sessionToken = await signSessionToken(
     session,
@@ -83,7 +86,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   await recordDocumentEvent({
     eventType: 'EDITOR_OPENED',
     name: `Editor opened · ${session.fileName}`,
-    ...(await describeActor(event, context)),
+    ...who,
     contractId: documentVersion.contractId,
     documentVersionId,
     detail: {

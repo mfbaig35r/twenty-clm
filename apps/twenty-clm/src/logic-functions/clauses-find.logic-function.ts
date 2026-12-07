@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { CLAUSE_TYPES, type ClauseType } from 'src/clauses/clause-types';
 import { routeBody } from 'src/utils/route-body.util';
+import { escapeLike } from 'src/utils/escape-like.util';
 
 type Input = {
   query?: string;
@@ -17,7 +18,6 @@ const words = (q?: string) =>
     .map((w) => w.trim())
     .filter((w) => w.length > 1)
     .slice(0, 8);
-const escapeLike = (w: string) => w.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /**
  * find_clauses: full-text search over clauses, optionally within one contract or one clause type.

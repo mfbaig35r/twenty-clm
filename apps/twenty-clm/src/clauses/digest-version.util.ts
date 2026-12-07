@@ -22,6 +22,7 @@ import { FIELD_LABEL } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { notFoundAs } from 'src/utils/not-found-as.util';
 
 export type DigestResult =
   | { status: 'off' }
@@ -72,7 +73,7 @@ export const digestVersion = async (
         contractId: true,
       },
     })
-    .catch(() => ({ documentVersion: null }));
+    .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
   const [{ documentClauses }, { documentEntities }, { contract }] =
     await Promise.all([
@@ -334,7 +335,7 @@ export const digestVersion = async (
         contract.id,
         f.field,
         f.value,
-        { createCompany: true },
+        { createCompany: true, strict: true },
       ).catch((error: Error) => ({ error: error.message, status: 500 }));
       if (!('error' in result)) {
         autoAccepted = true;
