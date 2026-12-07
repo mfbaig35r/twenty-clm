@@ -19,3 +19,4 @@ apps/word-addin/node_modules/
 apps/word-addin/dist/
 infra/.twenty-role-keys.json
 infra/fidelity-report.json
+infra/.last-editor-url
