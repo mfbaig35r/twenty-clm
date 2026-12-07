@@ -225,7 +225,7 @@ describe('routes', () => {
             documentVersionId: '00000000-0000-4000-8000-000000000000',
           })
         ).status,
-      ).toBe(409);
+      ).toBe(404);
       expect(
         (
           await route('obligations/decide', {
