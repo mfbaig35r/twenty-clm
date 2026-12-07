@@ -143,3 +143,14 @@ ignore, and it cannot see field-level restrictions.
 What would help: `client.can('update', 'contract', id)` (or the same through the metadata API) returning the
 effective object, row and field permissions of the calling member for one record, with no write.
 
+## 10. Recreating an entity under the same source path leaves it without a build
+
+What we hit: after changing the universal identifiers of 25 logic functions and 6 front components (their
+source paths unchanged), one `twenty app apply` reported 56 creates and 56 deletes and succeeded, but every
+recreated function then failed with `Logic function execution failed ... File not found`. The delete of the old
+entity removed the built file at `built-logic-function/<sourceHandlerPath>.mjs` after the create had uploaded
+the same path. A second apply with no changes re-uploaded the build and everything ran.
+
+What would help: order deletes before creates when a built path is shared, or key built files by entity rather
+than by source path.
+
