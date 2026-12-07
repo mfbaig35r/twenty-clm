@@ -13,6 +13,15 @@ import { readStorageConfig } from 'src/utils/read-storage-config.util';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const BATCH = 60;
 
+/**
+ * The count is written last, after every clause and fact batch, so it is the marker of a finished index.
+ * Rows without a count mean an earlier run died part-way; that version must be cut again, not skipped.
+ */
+export const indexState = (clauseCount: number | null | undefined, hasClauseRows: boolean): 'fresh' | 'partial' | 'indexed' => {
+  if (clauseCount !== null && clauseCount !== undefined) return 'indexed';
+  return hasClauseRows ? 'partial' : 'fresh';
+};
+
 export type IndexResult = { documentVersionId: string; clauses: number; entities: number; coverage: number; fallback: boolean; skipped?: string; modelTyped?: number };
 
 /**
@@ -32,11 +41,17 @@ export const indexVersionClauses = async (documentVersionId: string, force = fal
     });
   if (!version?.storageKey || !version.contractId) throw new Error('Document version not found');
   const isDocx = version.fileType === DOCX || (version.fileName ?? '').toLowerCase().endsWith('.docx');
-  if (!isDocx) return { documentVersionId, clauses: 0, entities: 0, coverage: 0, fallback: false, skipped: 'not a .docx' };
+  if (!isDocx) {
+    // A count of zero marks the version as seen, so the backfill (which walks versions with no count) drains.
+    if (version.clauseCount === null || version.clauseCount === undefined) await client.mutation({ updateDocumentVersion: { __args: { id: documentVersionId, data: { clauseCount: 0, clauseCoverage: 0 } }, id: true } });
+    return { documentVersionId, clauses: 0, entities: 0, coverage: 0, fallback: false, skipped: 'not a .docx' };
+  }
 
   const existing = await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 1 }, edges: { node: { id: true } } } });
-  if ((existing.documentClauses?.edges ?? []).length > 0) {
-    if (!force) return { documentVersionId, clauses: version.clauseCount ?? 0, entities: 0, coverage: 0, fallback: false, skipped: 'already indexed' };
+  const state = indexState(version.clauseCount, (existing.documentClauses?.edges ?? []).length > 0);
+  if (state === 'indexed' && !force) return { documentVersionId, clauses: version.clauseCount ?? 0, entities: 0, coverage: 0, fallback: false, skipped: 'already indexed' };
+  if (state !== 'fresh') {
+    // Indexed and forced, or left half-done by an earlier run (rows but no count): clear and cut again.
     for (const plural of ['documentEntities', 'documentClauses'] as const) {
       for (;;) {
         const page = await client.query({ [plural]: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 200 }, edges: { node: { id: true } } } } as never);

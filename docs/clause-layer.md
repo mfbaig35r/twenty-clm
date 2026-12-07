@@ -195,6 +195,10 @@ Hardening pass, same day:
   Every per-version and per-contract list now walks the cursor (`src/utils/page-all.util.ts`), and those
   versions were run again.
 - Counterparty consolidation shipped as its own page; see `consolidation.md`.
+- The clause count is the marker of a finished index: it is written last, so a run that died between writing
+  rows and writing the count leaves rows without a count, and the next index call clears and re-cuts that version
+  instead of skipping it. Versions that are not .docx get a count of zero, so the backfill, which walks versions
+  with no count, drains on a mixed repository.
 
 Known limits:
 
