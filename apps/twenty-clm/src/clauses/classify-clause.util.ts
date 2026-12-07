@@ -6,17 +6,21 @@ const RULES: [RegExp, ClauseType][] = [
   [/^(the )?parties\b|\bpreamble\b/i, 'PARTIES'],
   [/\brecitals?\b|\bbackground\b|\bwhereas\b/i, 'RECITALS'],
   [/\btermination\b|\bterminate\b|\bexpir/i, 'TERMINATION'],
-  [/\bterm\b|\bduration\b|\brenewal\b|\bcommencement\b/i, 'TERM'],
+  // "Term" the period, not "term loan", "term sheet" or "term note"
+  [/\bterm\b(?!\s+(loan|loans|sheet|note|notes|commitment|facility|promissory|b\b))|\bduration\b|\brenewal\b|\bcommencement\b/i, 'TERM'],
   [/attorneys?['’]?\s*fees|legal fees|prevailing party/i, 'DISPUTES'],
-  [/\bpric(e|ing)\b|\bfees?\b|\brates?\b|\bcharges\b/i, 'PRICING'],
+  // prices and charges for the goods or services, not brokers' or finders' fees, exercise or conversion prices, interest rates
+  [/(?<!broker[s'’]{0,2}\s|finder[s'’]{0,2}\s|exercise\s|conversion\s|option\s|strike\s|interest\s|discount\s)\b(pric(e|ing)|rates?|charges|fees?|royalt(y|ies))\b(?!\s+owner)/i, 'PRICING'],
   [/\bpayment\b|\binvoic|\bbilling\b/i, 'PAYMENT'],
-  [/\bconfidential|\bnon-?disclosure\b|\bsecrecy\b/i, 'CONFIDENTIALITY'],
+  [/\bconfidential(?!\s+(information|treatment)\s+(has been|requested|omitted))|\bnon-?disclosure\b|\bsecrecy\b/i, 'CONFIDENTIALITY'],
   [/intellectual property|\bip rights\b|\bpatent|\bcopyright|\btrademark|\blicen[cs]e grant\b|\bownership of/i, 'INTELLECTUAL_PROPERTY'],
   [/\bindemnif|\bhold harmless\b/i, 'INDEMNITY'],
-  [/limitation of liability|\bliabilit(y|ies)\b(?! (company|partnership))|consequential damages|exclusion of/i, 'LIABILITY'],
-  [/\bwarrant|\brepresentations?\b|\bdisclaimer\b/i, 'WARRANTIES'],
-  [/governing law|\bapplicable law\b|\bchoice of law\b|\bjurisdiction\b/i, 'GOVERNING_LAW'],
-  [/\bdisputes?\b|\barbitration\b|\bmediation\b|\bvenue\b/i, 'DISPUTES'],
+  // the limitation clause, not representations about undisclosed or contingent liabilities
+  [/limitation (of|on) (the )?(parties['’] )?liabilit|exclusion of (other )?remedies|consequential damages|\bno liability\b|liability cap|^liability$|limitations? on liability/i, 'LIABILITY'],
+  // warranties and representations, not the Warrant as a security
+  [/\bwarrant(y|ies)\b|\brepresentations?\b|\bdisclaimer\b/i, 'WARRANTIES'],
+  [/governing law|\bchoice of law\b|(?<!compliance with )\bapplicable laws?\b(?!.*compliance)/i, 'GOVERNING_LAW'],
+  [/\bdisputes?\b|\barbitration\b|\bmediation\b|\bvenue\b|\bjurisdiction\b/i, 'DISPUTES'],
   [/\bnotices?\b/i, 'NOTICES'],
   [/\bassign|\bsubcontract|\bsuccessors\b|change of control/i, 'ASSIGNMENT'],
   [/force majeure|\bact of god\b/i, 'FORCE_MAJEURE'],
@@ -44,8 +48,11 @@ const BODY_RULES: [RegExp, ClauseType][] = [
   [/(the following terms|as used (herein|in this agreement)).{0,40}(mean|meaning)|shall have the (following )?meaning/i, 'DEFINITIONS'],
 ];
 
+const REDACTION_LEGEND = /(confidential|certain)\s+(information|portions?|treatment).{0,80}(omitted|excluded|redacted|requested)|portions of this exhibit|marked (by )?\[\*+\]/i;
+
 export const classifyClause = (heading: string | null, text: string): ClauseType => {
   const head = heading ?? '';
+  if (REDACTION_LEGEND.test(head) || (head === '' && REDACTION_LEGEND.test(text.slice(0, 160)))) return 'OTHER';
   for (const [pattern, type] of RULES) if (head && pattern.test(head)) return type;
   const opening = text.slice(0, 300);
   for (const [pattern, type] of BODY_RULES) if (pattern.test(opening)) return type;

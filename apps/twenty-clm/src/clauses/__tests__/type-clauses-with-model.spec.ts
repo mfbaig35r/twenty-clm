@@ -53,6 +53,17 @@ describe('labelClausesWithModel', () => {
   });
 });
 
+describe('transient failures', () => {
+  it('splits a batch in two and retries when the model call times out, and gives up on a real error', async () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ id: `c${i}`, clausePath: String(i), heading: null, text: 'text' }));
+    let calls = 0;
+    const flaky = async (_s: string, user: string) => { calls += 1; if ((user.match(/^id: /gm) ?? []).length > 10) throw new Error('fetch failed'); return '[]'; };
+    await labelClausesWithModel(many, flaky);
+    expect(calls).toBe(3);
+    await expect(labelClausesWithModel(many, async () => { throw new Error('OpenAI API 401: bad key'); })).rejects.toThrow('401');
+  });
+});
+
 describe('choosing what the model sees', () => {
   const row = (id: string, clausePath: string, level: number, ordinal: number, heading: string | null, text: string) => ({ id, clausePath, level, ordinal, heading, text, clauseType: 'OTHER', typeSource: 'RULES', subject: null });
   it('prefers top-level and headed clauses, skips stubs, caps the rest by length, and lets sub-clauses inherit', () => {

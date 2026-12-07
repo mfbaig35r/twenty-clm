@@ -86,7 +86,7 @@ const explodePreformatted = (paragraphs: Paragraph[]): Paragraph[] => {
 // "1. Term", "2.1 Renewal", "(a)" handled below; also "1.LEASE" where the typist left no space after the number.
 const NUMBERED = /^(?:(Article|ARTICLE|Section|SECTION|Clause|CLAUSE|Schedule|SCHEDULE|Exhibit|EXHIBIT|Annex|ANNEX|Part|PART)\s+)?((?:\d+|[IVXLC]+)(?:\.\d+)*)([.):]?)(?=\s|$|(?<=[.)])[A-Z("“])\s*(.*)$/s;
 const LETTERED = /^\(([a-z]|[ivxlc]+|\d+|[A-Z])\)\s+(.*)$/s;
-const PAGE_FURNITURE = /^<PAGE>|^microsoft word - |\.(docx?|pdf|htm|html)$|^(exhibit|ex-)\s*\d+(\.\d+)*[a-z]?$|^ex-\d+(\.\d+)*\s+\d+\s+\S+\.(htm|html|txt)\b.*$|^page \d+( of \d+)?$|^-\s*\d+\s*-$|^\d{1,3}$|^\[?\s*(signature pages? follows?|remainder of (this )?page (is )?intentionally left blank)\.?\s*\]?$/i;
+const PAGE_FURNITURE = /^<PAGE>|^microsoft word - |^(certain |\[\*+\]\s*)?(confidential |identified )?(information|portions?)\b.{0,120}\b(omitted|excluded|redacted)\b.{0,200}$|^confidential treatment requested\.?$|^confidential information redacted\.?$|\.(docx?|pdf|htm|html)$|^(exhibit|ex-)\s*\d+(\.\d+)*[a-z]?$|^ex-\d+(\.\d+)*\s+\d+\s+\S+\.(htm|html|txt)\b.*$|^page \d+( of \d+)?$|^-\s*\d+\s*-$|^\d{1,3}$|^\[?\s*(signature pages? follows?|remainder of (this )?page (is )?intentionally left blank)\.?\s*\]?$/i;
 const SCHEDULE_HEADING = /^(schedule|exhibit|annex|appendix|attachment)\b/i;
 const WITNESS = /^IN WITNESS WHEREOF\b/i;
 const HEADING_MAX = 90;

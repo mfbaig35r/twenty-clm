@@ -1,11 +1,13 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { locateQuote } from 'src/clauses/clauses-for-extraction.util';
+import { classifyClause } from 'src/clauses/classify-clause.util';
+import { type ClauseType } from 'src/clauses/clause-types';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { pickCitedClause, verifyAgainstFacts } from 'src/clauses/verify-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
 
-export type RefreshResult = { documentVersionId: string; clauses: number; factsBefore: number; factsAfter: number; reverified: number; nowVerified: number };
+export type RefreshResult = { documentVersionId: string; clauses: number; factsBefore: number; factsAfter: number; reverified: number; nowVerified: number; retyped: number };
 
 const BATCH = 60;
 
@@ -18,9 +20,20 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) return null;
-  const { documentClauses } = await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, text: true } } } });
+  const { documentClauses } = await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, typeSource: true, heading: true, text: true } } } });
   const clauses = (documentClauses?.edges ?? []).map((e) => e.node);
   if (clauses.length === 0) return null;
+
+  // Rules improve; re-type what the rules typed. A type the model set stays.
+  const retypes = new Map<ClauseType, string[]>();
+  for (const c of clauses) {
+    if (c.typeSource === 'MODEL') continue;
+    const next = classifyClause(c.heading || null, c.text ?? '');
+    if (next !== c.clauseType) { retypes.set(next, [...(retypes.get(next) ?? []), c.id]); c.clauseType = next; }
+  }
+  // One write per new type, not per clause: the app shares a 500-requests-a-minute budget.
+  for (const [clauseType, ids] of retypes) await client.mutation({ updateDocumentClauses: { __args: { filter: { id: { in: ids } }, data: { clauseType } }, id: true } });
+  const retyped = [...retypes.values()].reduce((n, ids) => n + ids.length, 0);
 
   // Out with the old rule facts, in batches; model parties stay.
   let factsBefore = 0;
@@ -69,5 +82,5 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
     if (verification !== p.verification || relink) { await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { verification, ...(relink ? { documentClauseId: clause.id } : {}) } }, id: true } }); reverified += 1; }
     if (verification === 'VERIFIED') nowVerified += 1;
   }
-  return { documentVersionId, clauses: clauses.length, factsBefore, factsAfter: rows.length, reverified, nowVerified };
+  return { documentVersionId, clauses: clauses.length, factsBefore, factsAfter: rows.length, reverified, nowVerified, retyped };
 };

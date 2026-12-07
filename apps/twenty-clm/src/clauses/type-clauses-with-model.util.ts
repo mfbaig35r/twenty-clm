@@ -58,24 +58,34 @@ export const batchPrompt = (clauses: ClauseForModel[]): string =>
 export type Complete = (system: string, user: string) => Promise<string>;
 
 /** Anthropic Messages API as a plain text-in, text-out function; the only place a key is used. */
-export const anthropicComplete = (apiKey: string, model: string): Complete => async (system, user) => {
+export const anthropicComplete = (apiKey: string, model: string, onUsage?: (usage: { inputTokens: number | null; outputTokens: number | null }) => void): Complete => async (system, user) => {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model, max_tokens: 6000, system, messages: [{ role: 'user', content: user }] }),
   });
   if (!response.ok) throw new Error(`Anthropic API ${response.status}: ${(await response.text()).slice(0, 200)}`);
-  const body = (await response.json()) as { content?: { type: string; text?: string }[] };
+  const body = (await response.json()) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+  onUsage?.({ inputTokens: body.usage?.input_tokens ?? null, outputTokens: body.usage?.output_tokens ?? null });
   return (body.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n');
 };
 
 /** Labels for the given clauses, in batches. Every id the model answered for comes back; callers decide what to write. */
+export const isTransientModelError = (error: unknown): boolean => /fetch failed|timeout|timed out|ECONNRESET|socket hang up|API 5\d\d|API 429/i.test((error as Error)?.message ?? '');
+
+/** One batch; on a transient failure (a slow model outrunning the outbound timeout) it is split in two and retried once. */
+const labelBatch = async (batch: ClauseForModel[], complete: Complete, depth = 0): Promise<ModelLabel[]> => {
+  try {
+    return parseLabels(await complete(SYSTEM, batchPrompt(batch)), new Set(batch.map((c) => c.id)));
+  } catch (error) {
+    if (!isTransientModelError(error) || batch.length < 4 || depth >= 2) throw error;
+    const half = Math.ceil(batch.length / 2);
+    return [...(await labelBatch(batch.slice(0, half), complete, depth + 1)), ...(await labelBatch(batch.slice(half), complete, depth + 1))];
+  }
+};
+
 export const labelClausesWithModel = async (clauses: ClauseForModel[], complete: Complete): Promise<ModelLabel[]> => {
   const out: ModelLabel[] = [];
-  for (let i = 0; i < clauses.length; i += BATCH) {
-    const batch = clauses.slice(i, i + BATCH);
-    const reply = await complete(SYSTEM, batchPrompt(batch));
-    out.push(...parseLabels(reply, new Set(batch.map((c) => c.id))));
-  }
+  for (let i = 0; i < clauses.length; i += BATCH) out.push(...(await labelBatch(clauses.slice(i, i + BATCH), complete)));
   return out;
 };
