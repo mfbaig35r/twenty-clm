@@ -178,3 +178,11 @@ revert reopened the ones already written (`docs/eval-auto-accept-2026-12-06.md`)
 reads each version's clauses and proposes the duties a team would track, as Obligation records marked proposed
 and citing their clause, with Accept and Dismiss on the Obligations tab. The Master Lease dry run produced 29,
 all real, from rent to quarterly financials to the end-of-term notice.
+
+**Where the repository ended up, 6 December evening.** Every version cut (27,381 clauses, 12,952 facts); 255 of
+256 digested with an intent, the one miss a very long LLC agreement the slow model timed out on twice; 14,397
+clauses with a model subject and the rest inheriting one; clauses typed Other down from 71 to 55 percent. The
+app filled 256 contract values on its own under the rule, 633 proposals wait for a person. Contracts typed
+Other 210 to 156; with no governing law 251 to 190; with no counterparty or contact 140 to 54. End dates and
+notice periods moved little, which is right: most of this paper has no fixed end and amendments are excluded by
+the rule. 4,559 obligations proposed across 243 contracts, grouped for review.
