@@ -40,7 +40,7 @@ the calling member may update the target record; see `docs/security-matrix.md`.
 
 ## Run it locally
 
-Prerequisites: Node 24, Docker, the Twenty CLI (`npm i -g twenty-sdk`), Python 3 for two helper scripts.
+Prerequisites: Node 24, Docker, the Twenty CLI (`npm i -g twenty-sdk`), Python 3 for two helper scripts, pandoc for the sample corpus.
 
 ```sh
 # 1. Twenty itself (seeded dev workspace on :2020) and the supporting services
@@ -58,10 +58,13 @@ cd apps/twenty-clm && yarn && twenty app apply && cd ../..
 
 # 4. Roles, demo data
 node infra/setup-workspace-roles.mjs
-node infra/seed-demo.mjs                        # synthetic pipeline; see docs/demo-data.md for a real repository from EDGAR
+node infra/seed-edgar.mjs                       # 22 real Plug Power contracts from SEC EDGAR (infra/samples/edgar)
+node infra/seed-demo.mjs                        # or a synthetic pipeline with requests, approvals and renewals
 ```
 
-Open http://localhost:2020, sign in as the seeded user (`tim@apple.dev`), and look under Contracts.
+Open http://localhost:2020, sign in as the seeded user (`tim@apple.dev`), and look under Contracts. To have the
+clause layer label, digest and propose on upload, set AI_PROVIDER and AI_API_KEY under Settings > Apps > Twenty CLM >
+Setup (`anthropic`, or `openai` with any Chat Completions endpoint via AI_BASE_URL); without a key the rules run alone.
 
 ## Tests and checks
 

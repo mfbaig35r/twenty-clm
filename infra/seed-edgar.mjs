@@ -2,8 +2,9 @@
 // as a migrated repository: one contract per exhibit, the counterparty as a Company, the executed copy as a
 // .docx version (converted with pandoc), and extraction proposals from the configured provider.
 //
-// usage: node infra/seed-edgar.mjs --source <kit download folder> --self "Plug Power" [--since 2018] [--limit 80]
+// usage: node infra/seed-edgar.mjs [--source <kit download folder>] --self "Plug Power" [--since 2018] [--limit 80]
 //        [--include-pay] [--dry-run]
+// Without --source it loads the bundled sample: 22 public Plug Power exhibits in infra/samples/edgar (1999 to 2026).
 // Needs pandoc on PATH. Idempotent: an exhibit already loaded (by accession in the summary) is skipped.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,9 +12,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] === undefined ? true : all[i + 1]] : [])).filter((p) => p.length));
-const SOURCE = args.source; const SELF = args.self ?? 'Plug Power'; const SINCE = Number(args.since ?? 2018); const LIMIT = Number(args.limit ?? 80);
-const INCLUDE_PAY = args['include-pay'] === true; const DRY = args['dry-run'] === true;
-if (!SOURCE) { console.error('usage: node infra/seed-edgar.mjs --source <folder> --self "<own company name>" [--since 2018] [--limit 80] [--include-pay] [--dry-run]'); process.exit(2); }
+const BUNDLED = !args.source;
+const SOURCE = args.source ?? new URL('./samples/edgar/', import.meta.url).pathname; const SELF = args.self ?? 'Plug Power'; const SINCE = Number(args.since ?? (BUNDLED ? 1999 : 2018)); const LIMIT = Number(args.limit ?? 80);
+const INCLUDE_PAY = args['include-pay'] === true || BUNDLED; const DRY = args['dry-run'] === true;
 const BASE = process.env.TWENTY_URL ?? 'http://localhost:2020';
 const KEY = process.env.TWENTY_API_KEY ?? fs.readFileSync(new URL('../.twenty-local-api-key', import.meta.url), 'utf8').trim();
 const H = { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' };
