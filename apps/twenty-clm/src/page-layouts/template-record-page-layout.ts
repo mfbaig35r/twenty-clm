@@ -5,7 +5,8 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
 } from 'twenty-sdk/define';
 
-const TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER = '93f55ad8-ff09-46fd-9f82-eb6e50fda149';
+const TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER =
+  '93f55ad8-ff09-46fd-9f82-eb6e50fda149';
 
 export default definePageLayout({
   universalIdentifier: '8879f447-58ce-4521-9c0d-fdbb745b4808',
@@ -42,8 +43,13 @@ export default definePageLayout({
           universalIdentifier: '556d5e4d-3279-441a-ae4b-b362b56fa125',
           title: 'Template file',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
-          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER },
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier:
+              TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER,
+          },
         },
       ],
     },

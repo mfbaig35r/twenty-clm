@@ -25,10 +25,18 @@ describe('readStorageConfig', () => {
   });
 
   it('treats empty endpoints as AWS defaults', () => {
-    expect(readStorageConfig({ ...env, S3_ENDPOINT_INTERNAL: '', S3_ENDPOINT_PUBLIC: '  ' }).endpointInternal).toBeUndefined();
+    expect(
+      readStorageConfig({
+        ...env,
+        S3_ENDPOINT_INTERNAL: '',
+        S3_ENDPOINT_PUBLIC: '  ',
+      }).endpointInternal,
+    ).toBeUndefined();
   });
 
   it('names the missing variable', () => {
-    expect(() => readStorageConfig({ ...env, S3_BUCKET_SIGNED: undefined })).toThrow(/S3_BUCKET_SIGNED/);
+    expect(() =>
+      readStorageConfig({ ...env, S3_BUCKET_SIGNED: undefined }),
+    ).toThrow(/S3_BUCKET_SIGNED/);
   });
 });

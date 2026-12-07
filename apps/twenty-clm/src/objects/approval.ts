@@ -17,7 +17,8 @@ export default defineObject({
   labelPlural: 'Approvals',
   description: 'An approval step on a contract version.',
   icon: 'IconCircleCheck',
-  labelIdentifierFieldMetadataUniversalIdentifier: 'bb3460f8-e6b6-4458-9520-84ca52fa9f18',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    'bb3460f8-e6b6-4458-9520-84ca52fa9f18',
   fields: [
     {
       universalIdentifier: 'bb3460f8-e6b6-4458-9520-84ca52fa9f18',
@@ -73,7 +74,8 @@ export default defineObject({
       label: 'Contract',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: '936c311e-5294-4526-b034-ce3028aa969e',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '936c311e-5294-4526-b034-ce3028aa969e',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
@@ -86,8 +88,10 @@ export default defineObject({
       name: 'documentVersion',
       label: 'Version',
       icon: 'IconVersions',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentVersion,
-      relationTargetFieldMetadataUniversalIdentifier: '2492d71f-435a-4b27-8501-d968c5f10b31',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentVersion,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '2492d71f-435a-4b27-8501-d968c5f10b31',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -100,8 +104,10 @@ export default defineObject({
       name: 'approver',
       label: 'Approver',
       icon: 'IconUserCircle',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.workspaceMember.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: 'aaea6475-9e4b-48c1-ac93-59e4fa0b06e6',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.workspaceMember.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'aaea6475-9e4b-48c1-ac93-59e4fa0b06e6',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,

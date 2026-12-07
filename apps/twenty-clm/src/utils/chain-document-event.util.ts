@@ -16,15 +16,23 @@ export type ChainedEventInput = {
 
 /** Stable serialisation: sorted keys, no whitespace, so the same event always hashes the same. */
 export const canonicalEvent = (input: ChainedEventInput): string =>
-  JSON.stringify(Object.fromEntries(Object.entries(input).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))));
+  JSON.stringify(
+    Object.fromEntries(
+      Object.entries(input).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ),
+  );
 
 /** SHA-256 over the canonical event, which includes the previous hash: tampering with any event breaks every later one. */
-export const chainDocumentEvent = (input: ChainedEventInput): string => createHash('sha256').update(canonicalEvent(input)).digest('hex');
+export const chainDocumentEvent = (input: ChainedEventInput): string =>
+  createHash('sha256').update(canonicalEvent(input)).digest('hex');
 
 type StoredEvent = ChainedEventInput & { hash: string };
 
 /** Walks events in sequence order from a known head (the genesis hash, or the previous export's head) and reports the first break, if any. */
-export const verifyEventChain = (events: StoredEvent[], startHash: string = GENESIS_HASH): { ok: boolean; brokenAtSequence: number | null } => {
+export const verifyEventChain = (
+  events: StoredEvent[],
+  startHash: string = GENESIS_HASH,
+): { ok: boolean; brokenAtSequence: number | null } => {
   let previous = startHash;
   for (const event of events) {
     // Only the chained fields count; callers may pass richer records.
@@ -38,7 +46,11 @@ export const verifyEventChain = (events: StoredEvent[], startHash: string = GENE
       documentVersionId: event.documentVersionId,
       detail: event.detail,
     };
-    if (input.previousHash !== previous || chainDocumentEvent(input) !== event.hash) return { ok: false, brokenAtSequence: event.sequence };
+    if (
+      input.previousHash !== previous ||
+      chainDocumentEvent(input) !== event.hash
+    )
+      return { ok: false, brokenAtSequence: event.sequence };
     previous = event.hash;
   }
   return { ok: true, brokenAtSequence: null };

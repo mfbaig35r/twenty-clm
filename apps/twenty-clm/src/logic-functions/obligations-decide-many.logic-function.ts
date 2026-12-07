@@ -3,18 +3,38 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
 
-type Input = { contractId?: string; obligationIds?: string[]; decision?: 'ACCEPT' | 'DISMISS' };
-const bad = (error: string, status = 400) => new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json' } });
+type Input = {
+  contractId?: string;
+  obligationIds?: string[];
+  decision?: 'ACCEPT' | 'DISMISS';
+};
+const bad = (error: string, status = 400) =>
+  new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /** Accept or dismiss several proposed obligations of one contract at once, for example every proposed payment. One audit event names them all. */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   const { contractId, obligationIds, decision } = routeBody<Input>(event);
-  if (!contractId || !Array.isArray(obligationIds) || obligationIds.length === 0 || (decision !== 'ACCEPT' && decision !== 'DISMISS')) return bad('contractId, obligationIds and decision (ACCEPT or DISMISS) are required');
+  if (
+    !contractId ||
+    !Array.isArray(obligationIds) ||
+    obligationIds.length === 0 ||
+    (decision !== 'ACCEPT' && decision !== 'DISMISS')
+  )
+    return bad(
+      'contractId, obligationIds and decision (ACCEPT or DISMISS) are required',
+    );
   try {
     await assertCallerCanUpdate(event, 'contract', contractId, context);
   } catch (error) {
@@ -22,17 +42,42 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     throw error;
   }
   const client = new CoreApiClient({ runAs: 'application' });
-  const { obligations } = await client.query({ obligations: { __args: { filter: { id: { in: obligationIds.slice(0, 200) }, contractId: { eq: contractId }, proposed: { eq: true } }, first: 200 }, edges: { node: { id: true, name: true } } } });
+  const { obligations } = await client.query({
+    obligations: {
+      __args: {
+        filter: {
+          id: { in: obligationIds.slice(0, 200) },
+          contractId: { eq: contractId },
+          proposed: { eq: true },
+        },
+        first: 200,
+      },
+      edges: { node: { id: true, name: true } },
+    },
+  });
   const rows = (obligations?.edges ?? []).map((e) => e.node);
-  if (rows.length === 0) return bad('No proposed obligations among those ids on this contract', 404);
-  const data = decision === 'ACCEPT' ? { proposed: false, status: 'OPEN' as const } : { proposed: false, status: 'CANCELLED' as const };
-  await client.mutation({ updateObligations: { __args: { filter: { id: { in: rows.map((r) => r.id) } }, data }, id: true } });
+  if (rows.length === 0)
+    return bad('No proposed obligations among those ids on this contract', 404);
+  const data =
+    decision === 'ACCEPT'
+      ? { proposed: false, status: 'OPEN' as const }
+      : { proposed: false, status: 'CANCELLED' as const };
+  await client.mutation({
+    updateObligations: {
+      __args: { filter: { id: { in: rows.map((r) => r.id) } }, data },
+      id: true,
+    },
+  });
   await recordDocumentEvent({
     eventType: 'OBLIGATION_UPDATED',
     name: `${decision === 'ACCEPT' ? 'Accepted' : 'Dismissed'} ${rows.length} proposed obligation${rows.length === 1 ? '' : 's'}`,
     ...(await describeActor(event, context)),
     contractId,
-    detail: { decision, obligationIds: rows.map((r) => r.id), names: rows.map((r) => r.name).slice(0, 50) },
+    detail: {
+      decision,
+      obligationIds: rows.map((r) => r.id),
+      names: rows.map((r) => r.name).slice(0, 50),
+    },
   });
   return { contractId, decision, count: rows.length };
 };
@@ -40,8 +85,13 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 export default defineLogicFunction({
   universalIdentifier: 'e66c838b-3b5b-44fe-a704-fcf60b2c8cdb',
   name: 'obligations-decide-many',
-  description: 'Accept or dismiss several proposed obligations of a contract in one step',
+  description:
+    'Accept or dismiss several proposed obligations of a contract in one step',
   timeoutSeconds: 60,
   handler,
-  httpRouteTriggerSettings: { path: '/obligations/decide-many', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/obligations/decide-many',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

@@ -1,4 +1,7 @@
-import { defineNavigationMenuItem, NavigationMenuItemType } from 'twenty-sdk/define';
+import {
+  defineNavigationMenuItem,
+  NavigationMenuItemType,
+} from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 

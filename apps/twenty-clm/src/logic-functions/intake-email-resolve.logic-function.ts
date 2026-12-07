@@ -3,9 +3,16 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { INTAKE_EMAIL_RESOLVE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
-export const INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER = 'efe4fe7e-9abe-497d-bdb6-d555b26f0431';
+export const INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER =
+  'efe4fe7e-9abe-497d-bdb6-d555b26f0431';
 
-type InboundEmail = { from?: string; subject?: string; text?: string; html?: string; metadata?: { twentyWorkspaceId?: string } };
+type InboundEmail = {
+  from?: string;
+  subject?: string;
+  text?: string;
+  html?: string;
+  metadata?: { twentyWorkspaceId?: string };
+};
 
 /**
  * INT-5: one public endpoint for inbound email webhooks (Postmark, SendGrid Inbound Parse, Mailgun, or a
@@ -17,28 +24,50 @@ const handler = async (event: RoutePayload) => {
   const secret = process.env.INTAKE_WEBHOOK_SECRET?.trim();
   if (!secret) throw new Error('INTAKE_WEBHOOK_SECRET is not configured');
   const provided = event.headers['x-clm-signature'] ?? '';
-  const expected = createHmac('sha256', secret).update(event.rawBody ?? '').digest('hex');
+  const expected = createHmac('sha256', secret)
+    .update(event.rawBody ?? '')
+    .digest('hex');
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   // A Response from the resolver is echoed synchronously and nothing is enqueued.
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return new Response(JSON.stringify({ error: 'invalid signature' }), { status: 401, headers: { 'content-type': 'application/json' } });
+  if (a.length !== b.length || !timingSafeEqual(a, b))
+    return new Response(JSON.stringify({ error: 'invalid signature' }), {
+      status: 401,
+      headers: { 'content-type': 'application/json' },
+    });
 
   const body = (event.body ?? {}) as InboundEmail;
-  const workspaceId = event.queryStringParameters.workspaceId ?? body.metadata?.twentyWorkspaceId;
-  if (!workspaceId) return new Response(JSON.stringify({ error: 'workspaceId is required (query string or metadata.twentyWorkspaceId)' }), { status: 400, headers: { 'content-type': 'application/json' } });
-  const text = (body.text ?? body.html?.replace(/<[^>]+>/g, ' ') ?? '').replace(/\s+\n/g, '\n').trim();
+  const workspaceId =
+    event.queryStringParameters.workspaceId ?? body.metadata?.twentyWorkspaceId;
+  if (!workspaceId)
+    return new Response(
+      JSON.stringify({
+        error:
+          'workspaceId is required (query string or metadata.twentyWorkspaceId)',
+      }),
+      { status: 400, headers: { 'content-type': 'application/json' } },
+    );
+  const text = (body.text ?? body.html?.replace(/<[^>]+>/g, ' ') ?? '')
+    .replace(/\s+\n/g, '\n')
+    .trim();
 
   return {
     workspaceId,
-    targetLogicFunctionUniversalIdentifier: INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER,
-    payload: { from: body.from ?? 'unknown sender', subject: body.subject ?? '', text: text.slice(0, 20_000) },
+    targetLogicFunctionUniversalIdentifier:
+      INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER,
+    payload: {
+      from: body.from ?? 'unknown sender',
+      subject: body.subject ?? '',
+      text: text.slice(0, 20_000),
+    },
   };
 };
 
 export default defineLogicFunction({
   universalIdentifier: INTAKE_EMAIL_RESOLVE_UNIVERSAL_IDENTIFIER,
   name: 'intake-email-resolve',
-  description: 'Public inbound-email endpoint: verifies the signature and routes the email to the workspace',
+  description:
+    'Public inbound-email endpoint: verifies the signature and routes the email to the workspace',
   timeoutSeconds: 10,
   handler,
   serverRouteTriggerSettings: { forwardedRequestHeaders: ['x-clm-signature'] },

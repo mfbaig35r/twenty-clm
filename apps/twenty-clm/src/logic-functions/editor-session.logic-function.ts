@@ -7,7 +7,11 @@ import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { signSessionToken } from 'src/utils/sign-session-token.util';
@@ -24,25 +28,53 @@ const SESSION_TTL_SECONDS = 10 * 60;
 const handler = async (event: RoutePayload, context?: RunContext) => {
   const { documentVersionId } = routeBody<Input>(event);
   if (!documentVersionId) {
-    return new Response(JSON.stringify({ error: 'documentVersionId is required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+    return new Response(
+      JSON.stringify({ error: 'documentVersionId is required' }),
+      { status: 400, headers: { 'content-type': 'application/json' } },
+    );
   }
 
-  const { documentVersion } = await new CoreApiClient().query({
-    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, fileName: true, contractId: true, isLocked: true },
-  }).catch(() => ({ documentVersion: null }));
+  const { documentVersion } = await new CoreApiClient()
+    .query({
+      documentVersion: {
+        __args: { filter: { id: { eq: documentVersionId } } },
+        id: true,
+        fileName: true,
+        contractId: true,
+        isLocked: true,
+      },
+    })
+    .catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) {
-    return new Response(JSON.stringify({ error: 'Document version not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    return new Response(
+      JSON.stringify({ error: 'Document version not found' }),
+      { status: 404, headers: { 'content-type': 'application/json' } },
+    );
   }
   try {
-    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId, context);
+    await assertCallerCanUpdate(
+      event,
+      'contract',
+      documentVersion.contractId,
+      context,
+    );
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
 
   const editor = readEditorConfig();
-  const session = { documentVersionId, contractId: documentVersion.contractId, fileName: documentVersion.fileName ?? 'document.docx', userName: 'Twenty member' };
-  const sessionToken = await signSessionToken(session, editor.onlyofficeJwtSecret, SESSION_TTL_SECONDS);
+  const session = {
+    documentVersionId,
+    contractId: documentVersion.contractId,
+    fileName: documentVersion.fileName ?? 'document.docx',
+    userName: 'Twenty member',
+  };
+  const sessionToken = await signSessionToken(
+    session,
+    editor.onlyofficeJwtSecret,
+    SESSION_TTL_SECONDS,
+  );
   const base = (process.env.TWENTY_API_URL ?? '').replace(/\/$/, '');
 
   // standaloneUrl opens the editor on the OnlyOffice origin (not sandboxed). shellUrl is the /s/ route, usable once app routes run on a custom domain.
@@ -54,7 +86,10 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     ...(await describeActor(event, context)),
     contractId: documentVersion.contractId,
     documentVersionId,
-    detail: { readOnly: documentVersion.isLocked === true, documentKey: shell.config.document.key },
+    detail: {
+      readOnly: documentVersion.isLocked === true,
+      documentKey: shell.config.document.key,
+    },
   });
 
   return {
@@ -70,8 +105,13 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 export default defineLogicFunction({
   universalIdentifier: '3f09c30b-3e10-44f2-8643-fd9e84eebdce',
   name: 'editor-session',
-  description: 'Start a browser-editor session on a document version and return the shell URL to frame',
+  description:
+    'Start a browser-editor session on a document version and return the shell URL to frame',
   timeoutSeconds: 10,
   handler,
-  httpRouteTriggerSettings: { path: '/editor/session', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/editor/session',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

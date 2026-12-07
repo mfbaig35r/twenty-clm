@@ -1,6 +1,26 @@
 /** Contract fields a provider may propose. counterpartyName resolves to the Company relation on accept. */
-export const CONTRACT_TYPES = ['NDA', 'MSA', 'SOW', 'SAAS', 'VENDOR', 'EMPLOYMENT', 'LICENSE', 'LEASE', 'OTHER'] as const;
-export const EXTRACTABLE_FIELDS = ['name', 'contractType', 'counterpartyName', 'effectiveDate', 'endDate', 'noticePeriodDays', 'autoRenew', 'governingLaw', 'value'] as const;
+export const CONTRACT_TYPES = [
+  'NDA',
+  'MSA',
+  'SOW',
+  'SAAS',
+  'VENDOR',
+  'EMPLOYMENT',
+  'LICENSE',
+  'LEASE',
+  'OTHER',
+] as const;
+export const EXTRACTABLE_FIELDS = [
+  'name',
+  'contractType',
+  'counterpartyName',
+  'effectiveDate',
+  'endDate',
+  'noticePeriodDays',
+  'autoRenew',
+  'governingLaw',
+  'value',
+] as const;
 export type ExtractableField = (typeof EXTRACTABLE_FIELDS)[number];
 
 export const FIELD_LABEL: Record<ExtractableField, string> = {
@@ -31,4 +51,5 @@ export type ExtractionProvider = {
   extract: (text: string) => Promise<Proposal[]>;
 };
 
-export const isExtractableField = (field: string): field is ExtractableField => (EXTRACTABLE_FIELDS as readonly string[]).includes(field);
+export const isExtractableField = (field: string): field is ExtractableField =>
+  (EXTRACTABLE_FIELDS as readonly string[]).includes(field);

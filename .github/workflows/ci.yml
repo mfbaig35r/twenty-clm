@@ -23,6 +23,7 @@ jobs:
       - run: yarn client:restore          # typed client from the committed schema snapshot; no Twenty needed
       - run: yarn typecheck
       - run: yarn lint
+      - run: yarn format:check
       - run: yarn test:unit
 
   integration:

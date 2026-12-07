@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useLocale } from 'twenty-sdk/front-component';
 import { DatePicker } from 'twenty-ui/components/input';
-import { IconCalendar, IconChevronDown, IconChevronUp, IconX } from 'twenty-ui/icon';
+import {
+  IconCalendar,
+  IconChevronDown,
+  IconChevronUp,
+  IconX,
+} from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -18,7 +23,12 @@ type DateFieldProps = {
 const today = () => new Date().toISOString().slice(0, 10);
 
 const formatDate = (iso: string, locale: string): string =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /**
  * Twenty's calendar behind a button that sits at the same height as the other controls.
@@ -28,15 +38,31 @@ const formatDate = (iso: string, locale: string): string =>
  * clips everything to the widget box, and a floating calendar is taller than most widgets.
  * Inline, the widget grows to fit it.
  */
-export const DateField = ({ value, onValueChange, ariaLabel, placeholder = 'Pick a date', size = 'md', minDate }: DateFieldProps) => {
+export const DateField = ({
+  value,
+  onValueChange,
+  ariaLabel,
+  placeholder = 'Pick a date',
+  size = 'md',
+  minDate,
+}: DateFieldProps) => {
   const theme = useTheme();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const [viewedMonth, setViewedMonth] = useState((value ?? today()).slice(0, 7));
+  const [viewedMonth, setViewedMonth] = useState(
+    (value ?? today()).slice(0, 7),
+  );
   const Chevron = open ? IconChevronUp : IconChevronDown;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['2'], minWidth: 0 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing['2'],
+        minWidth: 0,
+      }}
+    >
       <Button
         variant="outline"
         size={size}
@@ -48,7 +74,15 @@ export const DateField = ({ value, onValueChange, ariaLabel, placeholder = 'Pick
         onClick={() => setOpen((current) => !current)}
         style={{ justifyContent: 'flex-start' }}
       >
-        <span style={{ flex: 1, textAlign: 'left', color: value ? undefined : theme.font.color.light }}>{value ? formatDate(value, locale) : placeholder}</span>
+        <span
+          style={{
+            flex: 1,
+            textAlign: 'left',
+            color: value ? undefined : theme.font.color.light,
+          }}
+        >
+          {value ? formatDate(value, locale) : placeholder}
+        </span>
       </Button>
       {open && (
         <div
@@ -79,7 +113,14 @@ export const DateField = ({ value, onValueChange, ariaLabel, placeholder = 'Pick
             yearLabel="Year"
             isDateUnavailable={minDate ? (date) => date < minDate : undefined}
           />
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: theme.spacing['2'], paddingTop: theme.spacing['2'] }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: theme.spacing['2'],
+              paddingTop: theme.spacing['2'],
+            }}
+          >
             <Button
               size="sm"
               variant="ghost"

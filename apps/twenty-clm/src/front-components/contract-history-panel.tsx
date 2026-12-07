@@ -14,9 +14,29 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
-type EventRow = { id: string; name: string; eventType: string | null; occurredAt: string | null; actor: string; detail: string; sequence: number | null; hash: string; documentVersion: { name: string } | null };
+type EventRow = {
+  id: string;
+  name: string;
+  eventType: string | null;
+  occurredAt: string | null;
+  actor: string;
+  detail: string;
+  sequence: number | null;
+  hash: string;
+  documentVersion: { name: string } | null;
+};
 
-type TagColor = 'blue' | 'sky' | 'turquoise' | 'purple' | 'yellow' | 'orange' | 'pink' | 'red' | 'green' | 'gray';
+type TagColor =
+  | 'blue'
+  | 'sky'
+  | 'turquoise'
+  | 'purple'
+  | 'yellow'
+  | 'orange'
+  | 'pink'
+  | 'red'
+  | 'green'
+  | 'gray';
 const TYPE: Record<string, { label: string; color: TagColor }> = {
   VERSION_CREATED: { label: 'Version', color: 'blue' },
   VERSION_DOWNLOADED: { label: 'Download', color: 'sky' },
@@ -44,9 +64,18 @@ const summarise = (detail: string): string => {
   try {
     const parsed = JSON.parse(detail) as Record<string, unknown>;
     return Object.entries(parsed)
-      .filter(([k, v]) => !/id$|sha256|hash|removedParts|placeholders/i.test(k) && v !== null && v !== '' && typeof v !== 'object')
+      .filter(
+        ([k, v]) =>
+          !/id$|sha256|hash|removedParts|placeholders/i.test(k) &&
+          v !== null &&
+          v !== '' &&
+          typeof v !== 'object',
+      )
       .slice(0, 5)
-      .map(([k, v]) => `${k.replace(/([A-Z])/g, ' $1').toLowerCase()}: ${String(v)}`)
+      .map(
+        ([k, v]) =>
+          `${k.replace(/([A-Z])/g, ' $1').toLowerCase()}: ${String(v)}`,
+      )
       .join(' · ');
   } catch {
     return '';
@@ -55,7 +84,34 @@ const summarise = (detail: string): string => {
 
 const load = async (contractId: string): Promise<EventRow[]> => {
   const documentEvents = {
-    edges: await pageAll((after) => new CoreApiClient().query({ documentEvents: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ sequence: 'DescNullsLast' }], first: PAGE, after }, edges: { node: { id: true, name: true, eventType: true, occurredAt: true, actor: true, detail: true, sequence: true, hash: true, documentVersion: { name: true } } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEvents)),
+    edges: await pageAll((after) =>
+      new CoreApiClient()
+        .query({
+          documentEvents: {
+            __args: {
+              filter: { contractId: { eq: contractId } },
+              orderBy: [{ sequence: 'DescNullsLast' }],
+              first: PAGE,
+              after,
+            },
+            edges: {
+              node: {
+                id: true,
+                name: true,
+                eventType: true,
+                occurredAt: true,
+                actor: true,
+                detail: true,
+                sequence: true,
+                hash: true,
+                documentVersion: { name: true },
+              },
+            },
+            pageInfo: PAGE_INFO,
+          },
+        })
+        .then((r) => r.documentEvents),
+    ),
   };
   return (documentEvents?.edges ?? []).map((e) => e.node as EventRow);
 };
@@ -82,31 +138,82 @@ const ContractHistoryPanel = () => {
   }, [refresh]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['3'], padding: theme.spacing['3'] }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing['3'],
+        padding: theme.spacing['3'],
+      }}
+    >
       <PanelHeader
         title="History"
         description="Every recorded action on this contract's documents, newest first. Each entry is hash-chained to the one before it and exported daily to write-once storage."
         actions={
-          <Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} onClick={() => void refresh()}>
+          <Button
+            size="sm"
+            variant="outline"
+            startIcon={<IconRefresh size={14} />}
+            onClick={() => void refresh()}
+          >
             Refresh
           </Button>
         }
       />
-      {error && <Callout status="error" title="Could not load the history" description={error} fullWidth />}
-      {rows !== null && rows.length === 0 && <Callout status="info" title="Nothing recorded yet" description="Uploads, downloads, drafts, approvals, renewals and status changes will appear here as they happen." fullWidth />}
+      {error && (
+        <Callout
+          status="error"
+          title="Could not load the history"
+          description={error}
+          fullWidth
+        />
+      )}
+      {rows !== null && rows.length === 0 && (
+        <Callout
+          status="info"
+          title="Nothing recorded yet"
+          description="Uploads, downloads, drafts, approvals, renewals and status changes will appear here as they happen."
+          fullWidth
+        />
+      )}
       {rows !== null && rows.length > 0 && (
         <Card.Root fullWidth>
           {rows.map((row) => {
-            const type = TYPE[row.eventType ?? ''] ?? { label: row.eventType ?? 'Event', color: 'gray' as TagColor };
+            const type = TYPE[row.eventType ?? ''] ?? {
+              label: row.eventType ?? 'Event',
+              color: 'gray' as TagColor,
+            };
             const summary = summarise(row.detail);
             return (
-              <Card.Content key={row.id} divider style={{ display: 'flex', alignItems: 'flex-start', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
+              <Card.Content
+                key={row.id}
+                divider
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: theme.spacing['2'],
+                  flexWrap: 'wrap',
+                }}
+              >
                 <Tag color={type.color}>{type.label}</Tag>
-                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1, gap: 2 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minWidth: 0,
+                    flex: 1,
+                    gap: 2,
+                  }}
+                >
                   <Text truncate>{row.name}</Text>
                   <Text size="xs" color="light" truncate>
-                    {row.actor} · {row.occurredAt ? new Date(row.occurredAt).toLocaleString(locale) : ''}
-                    {row.documentVersion?.name ? ` · ${row.documentVersion.name}` : ''}
+                    {row.actor} ·{' '}
+                    {row.occurredAt
+                      ? new Date(row.occurredAt).toLocaleString(locale)
+                      : ''}
+                    {row.documentVersion?.name
+                      ? ` · ${row.documentVersion.name}`
+                      : ''}
                     {summary ? ` · ${summary}` : ''}
                   </Text>
                 </div>
@@ -127,5 +234,8 @@ export default defineFrontComponent({
   name: 'contract-history-panel',
   description: "This contract's audit events, newest first",
   component: ContractHistoryPanel,
-  widgetAvailability: { pageLayoutType: PageLayoutType.RECORD_PAGE, objectUniversalIdentifiers: [CLM_OBJECT.contract] },
+  widgetAvailability: {
+    pageLayoutType: PageLayoutType.RECORD_PAGE,
+    objectUniversalIdentifiers: [CLM_OBJECT.contract],
+  },
 });

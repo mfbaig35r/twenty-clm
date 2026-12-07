@@ -15,10 +15,16 @@ export default defineObject({
   namePlural: 'documentVersions',
   labelSingular: 'Document version',
   labelPlural: 'Document versions',
-  description: 'An immutable file version of a contract. Created only by the app: every save, upload, export and signed copy is a new version.',
+  description:
+    'An immutable file version of a contract. Created only by the app: every save, upload, export and signed copy is a new version.',
   icon: 'IconVersions',
-  disabledObjectPermissionActions: ['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords'],
-  labelIdentifierFieldMetadataUniversalIdentifier: 'da092ce2-566c-41ec-aa25-6f2a505f488f',
+  disabledObjectPermissionActions: [
+    'canUpdateObjectRecords',
+    'canSoftDeleteObjectRecords',
+    'canDestroyObjectRecords',
+  ],
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    'da092ce2-566c-41ec-aa25-6f2a505f488f',
   fields: [
     {
       universalIdentifier: 'da092ce2-566c-41ec-aa25-6f2a505f488f',
@@ -86,8 +92,18 @@ export default defineObject({
       defaultValue: "'INTERNAL'",
       options: [
         { value: 'INTERNAL', label: 'Internal', position: 0, color: 'blue' },
-        { value: 'COUNTERPARTY', label: 'Counterparty', position: 1, color: 'orange' },
-        { value: 'EXPORTED', label: 'Exported to counterparty', position: 2, color: 'amber' },
+        {
+          value: 'COUNTERPARTY',
+          label: 'Counterparty',
+          position: 1,
+          color: 'orange',
+        },
+        {
+          value: 'EXPORTED',
+          label: 'Exported to counterparty',
+          position: 2,
+          color: 'amber',
+        },
         { value: 'SIGNED', label: 'Signed', position: 3, color: 'green' },
       ],
     },
@@ -100,10 +116,30 @@ export default defineObject({
       defaultValue: "'UPLOAD'",
       options: [
         { value: 'UPLOAD', label: 'Upload', position: 0, color: 'gray' },
-        { value: 'GENERATED', label: 'Generated from template', position: 1, color: 'sky' },
-        { value: 'WORD_ADDIN', label: 'Word add-in', position: 2, color: 'blue' },
-        { value: 'BROWSER_EDITOR', label: 'Browser editor', position: 3, color: 'violet' },
-        { value: 'SIGNATURE', label: 'Signature provider', position: 4, color: 'green' },
+        {
+          value: 'GENERATED',
+          label: 'Generated from template',
+          position: 1,
+          color: 'sky',
+        },
+        {
+          value: 'WORD_ADDIN',
+          label: 'Word add-in',
+          position: 2,
+          color: 'blue',
+        },
+        {
+          value: 'BROWSER_EDITOR',
+          label: 'Browser editor',
+          position: 3,
+          color: 'violet',
+        },
+        {
+          value: 'SIGNATURE',
+          label: 'Signature provider',
+          position: 4,
+          color: 'green',
+        },
         { value: 'MIGRATION', label: 'Migration', position: 5, color: 'brown' },
       ],
     },
@@ -120,7 +156,8 @@ export default defineObject({
       type: FieldType.TEXT,
       name: 'extractedText',
       label: 'Extracted text',
-      description: 'Plain text of the document (first 100,000 characters), extracted when the version is stored. Feeds workspace search; not shown on the record page.',
+      description:
+        'Plain text of the document (first 100,000 characters), extracted when the version is stored. Feeds workspace search; not shown on the record page.',
       icon: 'IconSearch',
       isSearchable: true,
       universalSettings: { displayedMaxRows: 4 },
@@ -140,7 +177,8 @@ export default defineObject({
       label: 'Contract',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: 'db47dce0-8eef-4e9b-94fa-48f1fefeaed6',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'db47dce0-8eef-4e9b-94fa-48f1fefeaed6',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
@@ -153,8 +191,10 @@ export default defineObject({
       name: 'uploadedBy',
       label: 'Uploaded by',
       icon: 'IconUserCircle',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.workspaceMember.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: '8c4c4f4b-8f41-40f2-ad38-17c29f641e58',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.workspaceMember.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '8c4c4f4b-8f41-40f2-ad38-17c29f641e58',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -168,7 +208,8 @@ export default defineObject({
       label: 'Approvals',
       icon: 'IconCircleCheck',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.approval,
-      relationTargetFieldMetadataUniversalIdentifier: '917fd00d-9e78-42db-90c9-f3ca4d739117',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '917fd00d-9e78-42db-90c9-f3ca4d739117',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -177,8 +218,10 @@ export default defineObject({
       name: 'signatureRequests',
       label: 'Signature requests',
       icon: 'IconSignature',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.signatureRequest,
-      relationTargetFieldMetadataUniversalIdentifier: 'd1dead94-ee2b-4792-ae00-4590c3239143',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.signatureRequest,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'd1dead94-ee2b-4792-ae00-4590c3239143',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -188,7 +231,8 @@ export default defineObject({
       label: 'Document events',
       icon: 'IconHistory',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEvent,
-      relationTargetFieldMetadataUniversalIdentifier: 'feffada6-8af1-4ba7-a0de-92f795a0a368',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'feffada6-8af1-4ba7-a0de-92f795a0a368',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -197,8 +241,10 @@ export default defineObject({
       name: 'extractionProposals',
       label: 'Extraction proposals',
       icon: 'IconSparkles',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.extractionProposal,
-      relationTargetFieldMetadataUniversalIdentifier: '23ce51f6-df31-4cbd-a7fb-0c43f83565f9',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.extractionProposal,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '23ce51f6-df31-4cbd-a7fb-0c43f83565f9',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -207,7 +253,8 @@ export default defineObject({
       name: 'clauseCoverage',
       label: 'Clause coverage',
       icon: 'IconPercentage',
-      description: 'Share of the text the clauses account for, 0 to 1. Below 0.98 the version fell back to block segmentation.',
+      description:
+        'Share of the text the clauses account for, 0 to 1. Below 0.98 the version fell back to block segmentation.',
       defaultValue: null,
       isNullable: true,
       universalSettings: { dataType: NumberDataType.FLOAT },
@@ -229,8 +276,10 @@ export default defineObject({
       name: 'documentClauses',
       label: 'Document clauses',
       icon: 'IconListNumbers',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentClause,
-      relationTargetFieldMetadataUniversalIdentifier: 'c08daefc-3909-4b0a-9d32-36472b59dceb',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentClause,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'c08daefc-3909-4b0a-9d32-36472b59dceb',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -239,8 +288,10 @@ export default defineObject({
       name: 'documentEntities',
       label: 'Document facts',
       icon: 'IconTags',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEntity,
-      relationTargetFieldMetadataUniversalIdentifier: 'f7ce27d9-38d0-4e6a-b2f4-c2620d148457',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentEntity,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'f7ce27d9-38d0-4e6a-b2f4-c2620d148457',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -249,14 +300,35 @@ export default defineObject({
       name: 'documentIntent',
       label: 'Document intent',
       icon: 'IconFileDescription',
-      description: 'What this document does to the relationship, as the model read it: establishes it, modifies it, or scopes work under it',
+      description:
+        'What this document does to the relationship, as the model read it: establishes it, modifies it, or scopes work under it',
       defaultValue: null,
       isNullable: true,
       options: [
-        { value: 'PRIMARY_CONTRACT', label: 'Primary contract', position: 0, color: 'blue' },
-        { value: 'AMENDMENT', label: 'Amendment', position: 1, color: 'orange' },
-        { value: 'SCOPED_ENGAGEMENT', label: 'Scoped engagement', position: 2, color: 'turquoise' },
-        { value: 'UNILATERAL', label: 'Unilateral instrument', position: 3, color: 'gray' },
+        {
+          value: 'PRIMARY_CONTRACT',
+          label: 'Primary contract',
+          position: 0,
+          color: 'blue',
+        },
+        {
+          value: 'AMENDMENT',
+          label: 'Amendment',
+          position: 1,
+          color: 'orange',
+        },
+        {
+          value: 'SCOPED_ENGAGEMENT',
+          label: 'Scoped engagement',
+          position: 2,
+          color: 'turquoise',
+        },
+        {
+          value: 'UNILATERAL',
+          label: 'Unilateral instrument',
+          position: 3,
+          color: 'gray',
+        },
         { value: 'OTHER', label: 'Other', position: 4, color: 'gray' },
       ],
     },

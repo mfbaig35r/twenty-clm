@@ -4,13 +4,25 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { resolveContractApprovalStatus } from 'src/utils/resolve-contract-approval-status.util';
 
-type Input = { approvalId?: string; decision?: 'APPROVED' | 'REJECTED'; comment?: string };
-const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
+type Input = {
+  approvalId?: string;
+  decision?: 'APPROVED' | 'REJECTED';
+  comment?: string;
+};
+const bad = (message: string, status = 400) =>
+  new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /**
  * Record a decision on an approval step, then derive the contract's status from all of its steps:
@@ -18,10 +30,21 @@ const bad = (message: string, status = 400) => new Response(JSON.stringify({ err
  */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   const { approvalId, decision, comment } = routeBody<Input>(event);
-  if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED')) return bad('approvalId and decision (APPROVED or REJECTED) are required');
+  if (!approvalId || (decision !== 'APPROVED' && decision !== 'REJECTED'))
+    return bad('approvalId and decision (APPROVED or REJECTED) are required');
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } }).catch(() => ({ approval: null }));
+  const { approval } = await client
+    .query({
+      approval: {
+        __args: { filter: { id: { eq: approvalId } } },
+        id: true,
+        contractId: true,
+        decision: true,
+        step: true,
+      },
+    })
+    .catch(() => ({ approval: null }));
   if (!approval?.contractId) return bad('Approval not found', 404);
   try {
     await assertCallerCanUpdate(event, 'approval', approval.id, context);
@@ -29,17 +52,44 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-  if (approval.decision !== 'PENDING') return bad(`Approval already ${approval.decision}`, 409);
+  if (approval.decision !== 'PENDING')
+    return bad(`Approval already ${approval.decision}`, 409);
 
   await client.mutation({
-    updateApproval: { __args: { id: approvalId, data: { decision, comment: comment ?? '', decidedAt: new Date().toISOString() } }, id: true },
+    updateApproval: {
+      __args: {
+        id: approvalId,
+        data: {
+          decision,
+          comment: comment ?? '',
+          decidedAt: new Date().toISOString(),
+        },
+      },
+      id: true,
+    },
   });
 
   const { approvals } = await client.query({
-    approvals: { __args: { filter: { contractId: { eq: approval.contractId } }, orderBy: [{ step: 'AscNullsLast' }], first: 100 }, edges: { node: { decision: true } } },
+    approvals: {
+      __args: {
+        filter: { contractId: { eq: approval.contractId } },
+        orderBy: [{ step: 'AscNullsLast' }],
+        first: 100,
+      },
+      edges: { node: { decision: true } },
+    },
   });
-  const contractStatus = resolveContractApprovalStatus((approvals?.edges ?? []).map((e) => e.node.decision as 'PENDING' | 'APPROVED' | 'REJECTED' | null));
-  await client.mutation({ updateContract: { __args: { id: approval.contractId, data: { status: contractStatus } }, id: true } });
+  const contractStatus = resolveContractApprovalStatus(
+    (approvals?.edges ?? []).map(
+      (e) => e.node.decision as 'PENDING' | 'APPROVED' | 'REJECTED' | null,
+    ),
+  );
+  await client.mutation({
+    updateContract: {
+      __args: { id: approval.contractId, data: { status: contractStatus } },
+      id: true,
+    },
+  });
   await recordDocumentEvent({
     eventType: 'APPROVAL_DECIDED',
     name: `Approval ${decision.toLowerCase()} · step ${approval.step ?? '?'}`,
@@ -48,16 +98,26 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     detail: { approvalId, decision, comment: comment ?? '', contractStatus },
   });
 
-  return { approvalId, decision, contractId: approval.contractId, contractStatus };
+  return {
+    approvalId,
+    decision,
+    contractId: approval.contractId,
+    contractStatus,
+  };
 };
 
 export default defineLogicFunction({
   universalIdentifier: 'dcebefff-8982-41ed-af75-eda8f3349191',
   name: 'approval-decide',
-  description: 'Approve or reject an approval step and recompute the contract status from all steps',
+  description:
+    'Approve or reject an approval step and recompute the contract status from all steps',
   timeoutSeconds: 30,
   handler,
-  httpRouteTriggerSettings: { path: '/approvals/decide', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/approvals/decide',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
   workflowActionTriggerSettings: {
     label: 'Decide approval',
     icon: 'IconGavel',

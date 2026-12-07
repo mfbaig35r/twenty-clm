@@ -1,7 +1,4 @@
-import {
-  FieldType,
-  defineObject,
-} from 'twenty-sdk/define';
+import { FieldType, defineObject } from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
@@ -11,9 +8,11 @@ export default defineObject({
   namePlural: 'clauses',
   labelSingular: 'Clause',
   labelPlural: 'Clauses',
-  description: 'A library clause with standard text, fallback positions and guidance.',
+  description:
+    'A library clause with standard text, fallback positions and guidance.',
   icon: 'IconArticle',
-  labelIdentifierFieldMetadataUniversalIdentifier: 'bc776ed0-5672-4805-b14e-f52d1900623f',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    'bc776ed0-5672-4805-b14e-f52d1900623f',
   fields: [
     {
       universalIdentifier: 'bc776ed0-5672-4805-b14e-f52d1900623f',
@@ -31,14 +30,49 @@ export default defineObject({
       defaultValue: "'OTHER'",
       options: [
         { value: 'INDEMNITY', label: 'Indemnity', position: 0, color: 'red' },
-        { value: 'LIMITATION_OF_LIABILITY', label: 'Limitation of liability', position: 1, color: 'tomato' },
-        { value: 'CONFIDENTIALITY', label: 'Confidentiality', position: 2, color: 'blue' },
-        { value: 'TERMINATION', label: 'Termination', position: 3, color: 'orange' },
+        {
+          value: 'LIMITATION_OF_LIABILITY',
+          label: 'Limitation of liability',
+          position: 1,
+          color: 'tomato',
+        },
+        {
+          value: 'CONFIDENTIALITY',
+          label: 'Confidentiality',
+          position: 2,
+          color: 'blue',
+        },
+        {
+          value: 'TERMINATION',
+          label: 'Termination',
+          position: 3,
+          color: 'orange',
+        },
         { value: 'PAYMENT', label: 'Payment', position: 4, color: 'green' },
-        { value: 'INTELLECTUAL_PROPERTY', label: 'Intellectual property', position: 5, color: 'violet' },
-        { value: 'DATA_PROTECTION', label: 'Data protection', position: 6, color: 'iris' },
-        { value: 'GOVERNING_LAW', label: 'Governing law', position: 7, color: 'gray' },
-        { value: 'WARRANTIES', label: 'Warranties', position: 8, color: 'amber' },
+        {
+          value: 'INTELLECTUAL_PROPERTY',
+          label: 'Intellectual property',
+          position: 5,
+          color: 'violet',
+        },
+        {
+          value: 'DATA_PROTECTION',
+          label: 'Data protection',
+          position: 6,
+          color: 'iris',
+        },
+        {
+          value: 'GOVERNING_LAW',
+          label: 'Governing law',
+          position: 7,
+          color: 'gray',
+        },
+        {
+          value: 'WARRANTIES',
+          label: 'Warranties',
+          position: 8,
+          color: 'amber',
+        },
         { value: 'OTHER', label: 'Other', position: 9, color: 'gray' },
       ],
     },

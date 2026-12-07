@@ -8,8 +8,7 @@ type TwentyCliError = {
 };
 
 export type TwentyCliResult =
-  | { ok: true; data: unknown }
-  | { ok: false; error: TwentyCliError };
+  { ok: true; data: unknown } | { ok: false; error: TwentyCliError };
 
 function withoutProjectBinaries(pathValue: string) {
   return pathValue

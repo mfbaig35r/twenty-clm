@@ -13,36 +13,67 @@ type StoreInput = {
   fileName: string;
   contentType: string;
   source: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED';
-  authoringSurface: 'UPLOAD' | 'GENERATED' | 'WORD_ADDIN' | 'BROWSER_EDITOR' | 'SIGNATURE' | 'MIGRATION';
+  authoringSurface:
+    | 'UPLOAD'
+    | 'GENERATED'
+    | 'WORD_ADDIN'
+    | 'BROWSER_EDITOR'
+    | 'SIGNATURE'
+    | 'MIGRATION';
   note: string;
   /** Who caused the version; defaults to the app itself. */
   actor?: string;
   actorMemberId?: string | null;
 };
 
-type StoredVersion = { id: string; name: string; versionNumber: number; sha256: string; sizeBytes: number };
+type StoredVersion = {
+  id: string;
+  name: string;
+  versionNumber: number;
+  sha256: string;
+  sizeBytes: number;
+};
 
 /**
  * The one way a Document Version comes into being: read the stored object back, hash it,
  * extract its text for search, take the next number for the contract, write the record as the app.
  */
-export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, input: StoreInput): Promise<StoredVersion> => {
-  const object = await s3.send(new GetObjectCommand({ Bucket: config.bucketVersions, Key: input.storageKey }));
-  if (!object.Body) throw new Error('Uploaded object not found in the versions bucket');
+export const storeDocumentVersion = async (
+  s3: S3Client,
+  config: StorageConfig,
+  input: StoreInput,
+): Promise<StoredVersion> => {
+  const object = await s3.send(
+    new GetObjectCommand({
+      Bucket: config.bucketVersions,
+      Key: input.storageKey,
+    }),
+  );
+  if (!object.Body)
+    throw new Error('Uploaded object not found in the versions bucket');
 
   // Buffer once: contracts are small, and the same bytes feed the hash and the search text.
   const bytes = Buffer.from(await object.Body.transformToByteArray());
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const sizeBytes = bytes.length;
-  const extractedText = extractDocumentText(bytes, input.contentType, input.fileName);
+  const extractedText = extractDocumentText(
+    bytes,
+    input.contentType,
+    input.fileName,
+  );
   const client = new CoreApiClient({ runAs: 'application' });
   const existing = await client.query({
     documentVersions: {
-      __args: { filter: { contractId: { eq: input.contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 1 },
+      __args: {
+        filter: { contractId: { eq: input.contractId } },
+        orderBy: [{ versionNumber: 'DescNullsLast' }],
+        first: 1,
+      },
       edges: { node: { versionNumber: true } },
     },
   });
-  const versionNumber = (existing.documentVersions?.edges?.[0]?.node?.versionNumber ?? 0) + 1;
+  const versionNumber =
+    (existing.documentVersions?.edges?.[0]?.node?.versionNumber ?? 0) + 1;
 
   const created = await client.mutation({
     createDocumentVersion: {
@@ -78,7 +109,14 @@ export const storeDocumentVersion = async (s3: S3Client, config: StorageConfig, 
     actorMemberId: input.actorMemberId,
     contractId: input.contractId,
     documentVersionId: stored.id,
-    detail: { versionNumber, fileName: input.fileName, sha256, sizeBytes, source: input.source, authoringSurface: input.authoringSurface },
+    detail: {
+      versionNumber,
+      fileName: input.fileName,
+      sha256,
+      sizeBytes,
+      source: input.source,
+      authoringSurface: input.authoringSurface,
+    },
   });
 
   return stored;

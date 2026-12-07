@@ -1,7 +1,13 @@
 import { RestApiClient } from 'twenty-client-sdk/rest';
 
 type SignUploadResponse = { uploadUrl: string; storageKey: string };
-type CreateVersionResponse = { id: string; name: string; versionNumber: number; sha256: string; sizeBytes: number };
+type CreateVersionResponse = {
+  id: string;
+  name: string;
+  versionNumber: number;
+  sha256: string;
+  sizeBytes: number;
+};
 
 /**
  * Upload a file as the next version of a contract:
@@ -16,13 +22,20 @@ export const uploadVersion = async (
   const api = new RestApiClient();
   const contentType = file.type || 'application/octet-stream';
 
-  const { uploadUrl, storageKey } = await api.post<SignUploadResponse>('/s/storage/sign-upload', {
-    contractId,
-    fileName: file.name,
-    contentType,
-  });
+  const { uploadUrl, storageKey } = await api.post<SignUploadResponse>(
+    '/s/storage/sign-upload',
+    {
+      contractId,
+      fileName: file.name,
+      contentType,
+    },
+  );
 
-  const put = await fetch(uploadUrl, { method: 'PUT', body: await file.arrayBuffer(), headers: { 'content-type': contentType } });
+  const put = await fetch(uploadUrl, {
+    method: 'PUT',
+    body: await file.arrayBuffer(),
+    headers: { 'content-type': contentType },
+  });
   if (!put.ok) {
     throw new Error(`Storage refused the upload (${put.status})`);
   }

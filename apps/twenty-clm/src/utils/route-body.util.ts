@@ -5,7 +5,13 @@
 export const routeBody = <T extends object>(event: unknown): T => {
   const maybe = event as { body?: unknown } | null;
 
-  if (maybe && typeof maybe === 'object' && 'body' in maybe && maybe.body && typeof maybe.body === 'object') {
+  if (
+    maybe &&
+    typeof maybe === 'object' &&
+    'body' in maybe &&
+    maybe.body &&
+    typeof maybe.body === 'object'
+  ) {
     return maybe.body as T;
   }
 

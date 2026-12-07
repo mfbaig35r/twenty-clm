@@ -101,7 +101,7 @@ Point the inbound email provider (Postmark, SendGrid Inbound Parse, Mailgun, or 
 your mail system) at
 
 ```
-POST https://twenty.example.com/webhooks/server/<application registration id>/369f82b5-030d-405b-966f-6ecab4bc120b?workspaceId=<workspace id>
+POST <the URL shown under Settings > Apps > Twenty CLM > Setup > Intake, built by the server from its own route base>
 ```
 
 with a JSON body of `{ "from", "subject", "text" }` (or `html`) and an `X-CLM-Signature` header holding the

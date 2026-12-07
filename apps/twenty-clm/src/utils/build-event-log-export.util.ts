@@ -1,8 +1,16 @@
 import { createHmac } from 'node:crypto';
 
-import { type ChainedEventInput, GENESIS_HASH, verifyEventChain } from 'src/utils/chain-document-event.util';
+import {
+  type ChainedEventInput,
+  GENESIS_HASH,
+  verifyEventChain,
+} from 'src/utils/chain-document-event.util';
 
-export type ExportedEvent = ChainedEventInput & { id: string; name: string; hash: string };
+export type ExportedEvent = ChainedEventInput & {
+  id: string;
+  name: string;
+  hash: string;
+};
 
 export type EventLogExport = {
   format: 'twenty-clm-event-log/1';
@@ -17,7 +25,11 @@ export type EventLogExport = {
 };
 
 /** The daily file: the events in order, the chain check result, and the head it ends on. */
-export const buildEventLogExport = (events: ExportedEvent[], previousExportHeadHash: string | null, exportedAt: string): EventLogExport => {
+export const buildEventLogExport = (
+  events: ExportedEvent[],
+  previousExportHeadHash: string | null,
+  exportedAt: string,
+): EventLogExport => {
   const ordered = [...events].sort((a, b) => a.sequence - b.sequence);
   const last = ordered[ordered.length - 1];
   return {
@@ -34,4 +46,5 @@ export const buildEventLogExport = (events: ExportedEvent[], previousExportHeadH
 };
 
 /** HMAC-SHA256 over the exact bytes written, so the file can be checked without the database. */
-export const signEventLogExport = (body: string, key: Buffer): string => createHmac('sha256', key).update(body).digest('hex');
+export const signEventLogExport = (body: string, key: Buffer): string =>
+  createHmac('sha256', key).update(body).digest('hex');

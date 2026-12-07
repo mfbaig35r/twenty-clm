@@ -2,15 +2,32 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { RENEWAL_DECISIONS, applyRenewalDecision } from 'src/utils/apply-renewal-decision.util';
+import {
+  RENEWAL_DECISIONS,
+  applyRenewalDecision,
+} from 'src/utils/apply-renewal-decision.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
-type Input = { contractId?: string; obligationId?: string; decision?: 'RENEW' | 'RENEGOTIATE' | 'TERMINATE'; newEndDate?: string | null; note?: string };
-const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
+type Input = {
+  contractId?: string;
+  obligationId?: string;
+  decision?: 'RENEW' | 'RENEGOTIATE' | 'TERMINATE';
+  newEndDate?: string | null;
+  note?: string;
+};
+const bad = (message: string, status = 400) =>
+  new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /**
  * Journey 3: the owner decides what happens at a notice deadline. Records the outcome on the obligation,
@@ -19,14 +36,30 @@ const bad = (message: string, status = 400) => new Response(JSON.stringify({ err
  */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
-  if (!input.contractId || !input.decision || !(RENEWAL_DECISIONS as readonly string[]).includes(input.decision)) {
-    return bad('contractId and decision (RENEW, RENEGOTIATE or TERMINATE) are required');
+  if (
+    !input.contractId ||
+    !input.decision ||
+    !(RENEWAL_DECISIONS as readonly string[]).includes(input.decision)
+  ) {
+    return bad(
+      'contractId and decision (RENEW, RENEGOTIATE or TERMINATE) are required',
+    );
   }
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { contract } = await client.query({
-    contract: { __args: { filter: { id: { eq: input.contractId } } }, id: true, name: true, status: true, effectiveDate: true, endDate: true, noticePeriodDays: true },
-  }).catch(() => ({ contract: null }));
+  const { contract } = await client
+    .query({
+      contract: {
+        __args: { filter: { id: { eq: input.contractId } } },
+        id: true,
+        name: true,
+        status: true,
+        effectiveDate: true,
+        endDate: true,
+        noticePeriodDays: true,
+      },
+    })
+    .catch(() => ({ contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
     await assertCallerCanUpdate(event, 'contract', contract.id, context);
@@ -35,18 +68,50 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     throw error;
   }
 
-  const effect = applyRenewalDecision(input.decision, { endDate: contract.endDate ?? null, effectiveDate: contract.effectiveDate ?? null, noticePeriodDays: contract.noticePeriodDays ?? null }, input.newEndDate ?? null);
+  const effect = applyRenewalDecision(
+    input.decision,
+    {
+      endDate: contract.endDate ?? null,
+      effectiveDate: contract.effectiveDate ?? null,
+      noticePeriodDays: contract.noticePeriodDays ?? null,
+    },
+    input.newEndDate ?? null,
+  );
   const now = new Date().toISOString();
 
   const { obligations } = await client.query({
-    obligations: { __args: { filter: { contractId: { eq: contract.id }, kind: { in: ['RENEWAL_NOTICE', 'EXPIRY'] }, status: { in: ['OPEN', 'OVERDUE'] } }, first: 50 }, edges: { node: { id: true, description: true } } },
+    obligations: {
+      __args: {
+        filter: {
+          contractId: { eq: contract.id },
+          kind: { in: ['RENEWAL_NOTICE', 'EXPIRY'] },
+          status: { in: ['OPEN', 'OVERDUE'] },
+        },
+        first: 50,
+      },
+      edges: { node: { id: true, description: true } },
+    },
   });
   const toClose = (obligations?.edges ?? []).map((e) => e.node);
   for (const obligation of toClose) {
-    const isDecided = obligation.id === input.obligationId || !input.obligationId;
+    const isDecided =
+      obligation.id === input.obligationId || !input.obligationId;
     await client.mutation({
       updateObligation: {
-        __args: { id: obligation.id, data: { status: 'DONE', outcome: effect.obligationOutcome, decidedAt: now, ...(isDecided && input.note ? { description: `${obligation.description ?? ''}\nDecision: ${input.note}`.trim() } : {}) } },
+        __args: {
+          id: obligation.id,
+          data: {
+            status: 'DONE',
+            outcome: effect.obligationOutcome,
+            decidedAt: now,
+            ...(isDecided && input.note
+              ? {
+                  description:
+                    `${obligation.description ?? ''}\nDecision: ${input.note}`.trim(),
+                }
+              : {}),
+          },
+        },
         id: true,
       },
     });
@@ -54,7 +119,19 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 
   await client.mutation({
     updateContract: {
-      __args: { id: contract.id, data: { status: effect.contractStatus, ...(effect.newEndDate ? { effectiveDate: contract.endDate ?? contract.effectiveDate ?? null, endDate: effect.newEndDate } : {}) } },
+      __args: {
+        id: contract.id,
+        data: {
+          status: effect.contractStatus,
+          ...(effect.newEndDate
+            ? {
+                effectiveDate:
+                  contract.endDate ?? contract.effectiveDate ?? null,
+                endDate: effect.newEndDate,
+              }
+            : {}),
+        },
+      },
       id: true,
     },
   });
@@ -64,25 +141,46 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     name: `${input.decision === 'RENEW' ? 'Renewed' : input.decision === 'RENEGOTIATE' ? 'Renegotiation opened' : 'Terminated'} · ${contract.name ?? 'contract'}`,
     ...(await describeActor(event, context)),
     contractId: contract.id,
-    detail: { decision: input.decision, previousEndDate: contract.endDate ?? null, newEndDate: effect.newEndDate, obligationsClosed: toClose.length, note: input.note ?? '' },
+    detail: {
+      decision: input.decision,
+      previousEndDate: contract.endDate ?? null,
+      newEndDate: effect.newEndDate,
+      obligationsClosed: toClose.length,
+      note: input.note ?? '',
+    },
   });
 
-  return { contractId: contract.id, decision: input.decision, contractStatus: effect.contractStatus, newEndDate: effect.newEndDate, obligationsClosed: toClose.length };
+  return {
+    contractId: contract.id,
+    decision: input.decision,
+    contractStatus: effect.contractStatus,
+    newEndDate: effect.newEndDate,
+    obligationsClosed: toClose.length,
+  };
 };
 
 export default defineLogicFunction({
   universalIdentifier: '997a5409-883d-4a30-ab10-618d410ce3db',
   name: 'renewal-decide',
-  description: 'Record a renew / renegotiate / terminate decision: closes the notice obligations and moves the contract',
+  description:
+    'Record a renew / renegotiate / terminate decision: closes the notice obligations and moves the contract',
   timeoutSeconds: 30,
   handler,
-  httpRouteTriggerSettings: { path: '/renewals/decide', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/renewals/decide',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
   workflowActionTriggerSettings: {
     label: 'Decide renewal',
     icon: 'IconRefresh',
     inputSchema: [
       { type: 'string', label: 'Contract id' },
-      { type: 'string', label: 'Decision', enum: ['RENEW', 'RENEGOTIATE', 'TERMINATE'] },
+      {
+        type: 'string',
+        label: 'Decision',
+        enum: ['RENEW', 'RENEGOTIATE', 'TERMINATE'],
+      },
       { type: 'string', label: 'New end date (YYYY-MM-DD, renew only)' },
     ],
   },

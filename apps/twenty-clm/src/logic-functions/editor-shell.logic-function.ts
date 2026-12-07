@@ -6,7 +6,11 @@ import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { verifySessionToken } from 'src/utils/verify-session-token.util';
 
-const html = (body: string, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
+const html = (body: string, status = 200) =>
+  new Response(body, {
+    status,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
 
 /**
  * GET /s/editor/shell?session=…  Standalone editor page for one version.
@@ -23,21 +27,33 @@ const handler = async (event: RoutePayload) => {
   try {
     session = await verifySessionToken(token, editor.onlyofficeJwtSecret);
   } catch {
-    return html('<p>This editor session has expired. Close the tab and open the editor again.</p>', 401);
+    return html(
+      '<p>This editor session has expired. Close the tab and open the editor again.</p>',
+      401,
+    );
   }
 
   try {
-    return html((await buildEditorShell(session, editor, readStorageConfig())).html);
+    return html(
+      (await buildEditorShell(session, editor, readStorageConfig())).html,
+    );
   } catch (error) {
-    return (error as Error).message === 'NOT_FOUND' ? html('<p>Document version not found.</p>', 404) : html(`<p>${(error as Error).message}</p>`, 500);
+    return (error as Error).message === 'NOT_FOUND'
+      ? html('<p>Document version not found.</p>', 404)
+      : html(`<p>${(error as Error).message}</p>`, 500);
   }
 };
 
 export default defineLogicFunction({
   universalIdentifier: 'a0ac6f2e-8590-4162-9991-a89256835d79',
   name: 'editor-shell',
-  description: 'HTML page that mounts the OnlyOffice editor for one document version',
+  description:
+    'HTML page that mounts the OnlyOffice editor for one document version',
   timeoutSeconds: 15,
   handler,
-  httpRouteTriggerSettings: { path: '/editor/shell', httpMethod: 'GET', isAuthRequired: false },
+  httpRouteTriggerSettings: {
+    path: '/editor/shell',
+    httpMethod: 'GET',
+    isAuthRequired: false,
+  },
 });

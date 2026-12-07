@@ -6,7 +6,10 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { extractDocumentText } from 'src/utils/extract-document-text.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
-import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerIsWorkspaceAdmin,
+  authorizationResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
@@ -19,7 +22,10 @@ type Input = { contractId?: string; force?: boolean };
 const handler = async (event: RoutePayload, context?: RunContext) => {
   // Workspace-wide: administrators only (a role with the Workspace Apps permission).
   try {
-    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+    await assertCallerIsWorkspaceAdmin(
+      event as { userWorkspaceId?: string | null; requestContext?: unknown },
+      context,
+    );
   } catch (error) {
     const response = authorizationResponse(error);
     if (response) return response;
@@ -35,8 +41,21 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   for (;;) {
     const page = await client.query({
       documentVersions: {
-        __args: { ...(contractId ? { filter: { contractId: { eq: contractId } } } : {}), first: 50, ...(after ? { after } : {}) },
-        edges: { node: { id: true, storageKey: true, fileName: true, fileType: true, extractedText: true, isLocked: true } },
+        __args: {
+          ...(contractId ? { filter: { contractId: { eq: contractId } } } : {}),
+          first: 50,
+          ...(after ? { after } : {}),
+        },
+        edges: {
+          node: {
+            id: true,
+            storageKey: true,
+            fileName: true,
+            fileType: true,
+            extractedText: true,
+            isLocked: true,
+          },
+        },
         pageInfo: { hasNextPage: true, endCursor: true },
       },
     });
@@ -44,16 +63,39 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       summary.scanned += 1;
       if (!node.storageKey || (!force && node.extractedText)) continue;
       try {
-        const object = await s3.send(new GetObjectCommand({ Bucket: node.isLocked ? storage.bucketSigned : storage.bucketVersions, Key: node.storageKey }));
-        const text = extractDocumentText(Buffer.from(await object.Body!.transformToByteArray()), node.fileType ?? '', node.fileName ?? '');
-        if (!text) { summary.empty += 1; continue; }
-        await client.mutation({ updateDocumentVersion: { __args: { id: node.id, data: { extractedText: text } }, id: true } });
+        const object = await s3.send(
+          new GetObjectCommand({
+            Bucket: node.isLocked
+              ? storage.bucketSigned
+              : storage.bucketVersions,
+            Key: node.storageKey,
+          }),
+        );
+        const text = extractDocumentText(
+          Buffer.from(await object.Body!.transformToByteArray()),
+          node.fileType ?? '',
+          node.fileName ?? '',
+        );
+        if (!text) {
+          summary.empty += 1;
+          continue;
+        }
+        await client.mutation({
+          updateDocumentVersion: {
+            __args: { id: node.id, data: { extractedText: text } },
+            id: true,
+          },
+        });
         summary.indexed += 1;
       } catch {
         summary.failed += 1;
       }
     }
-    if (!page.documentVersions?.pageInfo?.hasNextPage || !page.documentVersions.pageInfo.endCursor) break;
+    if (
+      !page.documentVersions?.pageInfo?.hasNextPage ||
+      !page.documentVersions.pageInfo.endCursor
+    )
+      break;
     after = page.documentVersions.pageInfo.endCursor;
   }
   return summary;
@@ -62,8 +104,13 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 export default defineLogicFunction({
   universalIdentifier: '535e7e53-c517-45aa-8d64-1c5e1ac9e71f',
   name: 'version-reindex',
-  description: 'Extract search text for stored document versions that do not have it yet',
+  description:
+    'Extract search text for stored document versions that do not have it yet',
   timeoutSeconds: 600,
   handler,
-  httpRouteTriggerSettings: { path: '/versions/reindex', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/versions/reindex',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

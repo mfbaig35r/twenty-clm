@@ -4,7 +4,9 @@ import { routeBody } from 'src/utils/route-body.util';
 
 describe('routeBody', () => {
   it('unwraps an HTTP route payload', () => {
-    expect(routeBody<{ a: number }>({ body: { a: 1 }, headers: {} })).toEqual({ a: 1 });
+    expect(routeBody<{ a: number }>({ body: { a: 1 }, headers: {} })).toEqual({
+      a: 1,
+    });
   });
 
   it('passes a bare CLI payload through', () => {

@@ -9,7 +9,9 @@ describe('hashStream', () => {
     const parts = ['hello ', 'contract ', 'world'];
     const expected = createHash('sha256').update(parts.join('')).digest('hex');
 
-    const result = await hashStream(Readable.from(parts.map((p) => Buffer.from(p))));
+    const result = await hashStream(
+      Readable.from(parts.map((p) => Buffer.from(p))),
+    );
 
     expect(result).toEqual({ sha256: expected, sizeBytes: 20 });
   });

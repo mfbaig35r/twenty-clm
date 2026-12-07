@@ -1,6 +1,16 @@
 import { parseDate } from 'src/extraction/stub-provider';
 
-export type EntityType = 'PARTY' | 'DEFINED_TERM' | 'DATE' | 'AMOUNT' | 'DURATION' | 'GOVERNING_LAW' | 'PLACE' | 'PERSON' | 'EMAIL' | 'ADDRESS';
+export type EntityType =
+  | 'PARTY'
+  | 'DEFINED_TERM'
+  | 'DATE'
+  | 'AMOUNT'
+  | 'DURATION'
+  | 'GOVERNING_LAW'
+  | 'PLACE'
+  | 'PERSON'
+  | 'EMAIL'
+  | 'ADDRESS';
 
 export type ExtractedEntity = {
   entityType: EntityType;
@@ -12,75 +22,257 @@ export type ExtractedEntity = {
   confidence: number;
 };
 
-const DATE = /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December),?\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})\b/g;
-const AMOUNT = /(?:(GBP|USD|EUR|CAD|AUD|£|\$|€)\s?([\d,]{1,20}(?:\.\d+)?)(?:\s?(million|billion|thousand))?|([\d,]{1,20}(?:\.\d+)?)\s?(million|billion|thousand)?\s(dollars|pounds|euros))/gi;
-const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|eighteen|twenty|thirty|forty|forty-five|fifty|sixty|ninety|(?:one )?hundred(?: and)?(?: [a-z]+)?|[a-z]+-[a-z]+)';
-const DURATION = new RegExp(`\\b(?:(${NUMBER_WORD})\\s*)?\\((\\d+)\\)\\s*(day|month|year|week|business day)s?\\b|\\b(\\d+)\\s+(day|month|year|week|business day)s?\\b`, 'gi');
-const DEFINED = /\((?:the|this|a|an|collectively,?|each,?|together,?)?\s*(?:"|“)([A-Z][^"”]{1,60})(?:"|”)\)/g;
-const DEFINED_INLINE = /\b(?:each,? an?|an?|the|collectively,?|together,?|hereinafter,?|as|referred to as)\s+(?:"|“)([A-Z][^"”]{1,60})(?:"|”)/g;
+const DATE =
+  /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December),?\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})\b/g;
+const AMOUNT =
+  /(?:(GBP|USD|EUR|CAD|AUD|£|\$|€)\s?([\d,]{1,20}(?:\.\d+)?)(?:\s?(million|billion|thousand))?|([\d,]{1,20}(?:\.\d+)?)\s?(million|billion|thousand)?\s(dollars|pounds|euros))/gi;
+const NUMBER_WORD =
+  '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|eighteen|twenty|thirty|forty|forty-five|fifty|sixty|ninety|(?:one )?hundred(?: and)?(?: [a-z]+)?|[a-z]+-[a-z]+)';
+const DURATION = new RegExp(
+  `\\b(?:(${NUMBER_WORD})\\s*)?\\((\\d+)\\)\\s*(day|month|year|week|business day)s?\\b|\\b(\\d+)\\s+(day|month|year|week|business day)s?\\b`,
+  'gi',
+);
+const DEFINED =
+  /\((?:the|this|a|an|collectively,?|each,?|together,?)?\s*(?:"|“)([A-Z][^"”]{1,60})(?:"|”)\)/g;
+const DEFINED_INLINE =
+  /\b(?:each,? an?|an?|the|collectively,?|together,?|hereinafter,?|as|referred to as)\s+(?:"|“)([A-Z][^"”]{1,60})(?:"|”)/g;
 // Definitions sections: "Closing Date" means ..., "Person" shall include ..., 'Affiliate' has the meaning ...
-const DEFINED_MEANS = /(?:^|[\n.;:]\s*)(?:\(?[a-z0-9]{1,3}\)\s*)?["“']([A-Z][^"”'\n]{1,70})["”']\s+(?:shall\s+|will\s+)?(?:means?|has the meanings?|have the meanings?|shall have the meanings?|includes?|refers? to|is defined)/g;
+const DEFINED_MEANS =
+  /(?:^|[\n.;:]\s*)(?:\(?[a-z0-9]{1,3}\)\s*)?["“']([A-Z][^"”'\n]{1,70})["”']\s+(?:shall\s+|will\s+)?(?:means?|has the meanings?|have the meanings?|shall have the meanings?|includes?|refers? to|is defined)/g;
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 // "governed by the laws of", "construed in accordance with, and governed by, the laws of", "governed by and construed under the laws of"
-const LAW = /governed (?:by|in all respects by)[^.;]{0,60}?\b(?:internal |substantive )?laws? of (?:the )?(?:(?:[Ss]tate|[Cc]ommonwealth|[Pp]rovince) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
-const PARTY = /\b(?:between|among)\s+(.{3,1500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s)|$)/is;
-const CURRENCY: Record<string, string> = { '£': 'GBP', $: 'USD', '€': 'EUR', dollars: 'USD', pounds: 'GBP', euros: 'EUR' };
-const MULT: Record<string, number> = { thousand: 1e3, million: 1e6, billion: 1e9 };
+const LAW =
+  /governed (?:by|in all respects by)[^.;]{0,60}?\b(?:internal |substantive )?laws? of (?:the )?(?:(?:[Ss]tate|[Cc]ommonwealth|[Pp]rovince) of )?([A-Z][A-Za-z]+(?:[ ,&]+(?:and |the |of )?[A-Z][A-Za-z]+)*)/g;
+const PARTY =
+  /\b(?:between|among)\s+(.{3,1500}?)(?:(?<![A-Z])[.;]\s|\s+(?:WHEREAS|RECITALS|WITNESSETH|NOW, THEREFORE|The parties|This Agreement|Background|1\.\s)|$)/is;
+const CURRENCY: Record<string, string> = {
+  '£': 'GBP',
+  $: 'USD',
+  '€': 'EUR',
+  dollars: 'USD',
+  pounds: 'GBP',
+  euros: 'EUR',
+};
+const MULT: Record<string, number> = {
+  thousand: 1e3,
+  million: 1e6,
+  billion: 1e9,
+};
 
-const KEEP_UPPER = new Set(['LLC', 'LLC,', 'LLP', 'LLP,', 'LP', 'LP,', 'L.P.', 'L.L.C.', 'PLC', 'PLC,', 'N.A.', 'S.A.', 'N.V.', 'B.V.', 'AG', 'SE', 'US', 'U.S.', 'UK', 'U.K.', 'USA', 'AB', 'AS', 'SA', 'SPA', 'S.P.A.', 'GMBH']);
+const KEEP_UPPER = new Set([
+  'LLC',
+  'LLC,',
+  'LLP',
+  'LLP,',
+  'LP',
+  'LP,',
+  'L.P.',
+  'L.L.C.',
+  'PLC',
+  'PLC,',
+  'N.A.',
+  'S.A.',
+  'N.V.',
+  'B.V.',
+  'AG',
+  'SE',
+  'US',
+  'U.S.',
+  'UK',
+  'U.K.',
+  'USA',
+  'AB',
+  'AS',
+  'SA',
+  'SPA',
+  'S.P.A.',
+  'GMBH',
+]);
 /** "PLUG POWER INC., a" as written becomes "Plug Power Inc." for matching; names that already have case are kept. */
 export const normalizePartyName = (name: string): string => {
-  const clean = name.replace(/\s+/g, ' ').replace(/[,\s]+$/, '').trim();
+  const clean = name
+    .replace(/\s+/g, ' ')
+    .replace(/[,\s]+$/, '')
+    .trim();
   if (clean !== clean.toUpperCase()) return clean;
   return clean
     .split(' ')
-    .map((w) => (KEEP_UPPER.has(w) || /^[A-Z](\.[A-Z])+\.?$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()))
+    .map((w) =>
+      KEEP_UPPER.has(w) || /^[A-Z](\.[A-Z])+\.?$/.test(w)
+        ? w
+        : w.charAt(0) + w.slice(1).toLowerCase(),
+    )
     .join(' ');
 };
 
-const push = (out: ExtractedEntity[], e: ExtractedEntity) => { if (!out.some((x) => x.entityType === e.entityType && x.charStart === e.charStart)) out.push(e); };
+const push = (out: ExtractedEntity[], e: ExtractedEntity) => {
+  if (
+    !out.some(
+      (x) => x.entityType === e.entityType && x.charStart === e.charStart,
+    )
+  )
+    out.push(e);
+};
 
 /** The named things in one clause, by rules, each with its offsets inside the clause text. */
-export const extractEntities = (text: string, options: { preamble?: boolean } = {}): ExtractedEntity[] => {
+export const extractEntities = (
+  text: string,
+  options: { preamble?: boolean } = {},
+): ExtractedEntity[] => {
   const out: ExtractedEntity[] = [];
-  for (const m of text.matchAll(DATE)) { const iso = parseDate(m[0]); if (iso) push(out, { entityType: 'DATE', value: m[0], normalizedValue: iso, role: null, charStart: m.index ?? 0, charEnd: (m.index ?? 0) + m[0].length, confidence: 0.9 }); }
+  for (const m of text.matchAll(DATE)) {
+    const iso = parseDate(m[0]);
+    if (iso)
+      push(out, {
+        entityType: 'DATE',
+        value: m[0],
+        normalizedValue: iso,
+        role: null,
+        charStart: m.index ?? 0,
+        charEnd: (m.index ?? 0) + m[0].length,
+        confidence: 0.9,
+      });
+  }
   for (const m of text.matchAll(AMOUNT)) {
-    const raw = m[2] ?? m[4]; const unit = (m[3] ?? m[5] ?? '').toLowerCase(); const cur = CURRENCY[(m[1] ?? m[6] ?? '').toLowerCase()] ?? (m[1] ?? '').toUpperCase() ?? 'USD';
+    const raw = m[2] ?? m[4];
+    const unit = (m[3] ?? m[5] ?? '').toLowerCase();
+    const cur =
+      CURRENCY[(m[1] ?? m[6] ?? '').toLowerCase()] ??
+      (m[1] ?? '').toUpperCase() ??
+      'USD';
     const amount = Number(raw.replace(/,/g, '')) * (MULT[unit] ?? 1);
-    if (Number.isFinite(amount) && amount > 0) push(out, { entityType: 'AMOUNT', value: m[0].trim().replace(/[,.]$/, ''), normalizedValue: `${cur || 'USD'} ${amount}`, role: null, charStart: m.index ?? 0, charEnd: (m.index ?? 0) + m[0].length, confidence: 0.8 });
+    if (Number.isFinite(amount) && amount > 0)
+      push(out, {
+        entityType: 'AMOUNT',
+        value: m[0].trim().replace(/[,.]$/, ''),
+        normalizedValue: `${cur || 'USD'} ${amount}`,
+        role: null,
+        charStart: m.index ?? 0,
+        charEnd: (m.index ?? 0) + m[0].length,
+        confidence: 0.8,
+      });
   }
   for (const m of text.matchAll(DURATION)) {
-    const n = m[2] ? Number(m[2]) : m[3] ? Number(m[3]) : null; const unit = (m[2] ? m[1] : m[4]) ?? 'day';
-    const realUnit = m[2] ? m[0].match(/\)\s*(day|month|year|week|business day)/i)?.[1] ?? 'day' : unit;
-    if (n !== null && n > 0) push(out, { entityType: 'DURATION', value: m[0].trim(), normalizedValue: `${n} ${realUnit.toLowerCase()}${n === 1 ? '' : 's'}`, role: null, charStart: m.index ?? 0, charEnd: (m.index ?? 0) + m[0].length, confidence: 0.8 });
+    const n = m[2] ? Number(m[2]) : m[3] ? Number(m[3]) : null;
+    const unit = (m[2] ? m[1] : m[4]) ?? 'day';
+    const realUnit = m[2]
+      ? (m[0].match(/\)\s*(day|month|year|week|business day)/i)?.[1] ?? 'day')
+      : unit;
+    if (n !== null && n > 0)
+      push(out, {
+        entityType: 'DURATION',
+        value: m[0].trim(),
+        normalizedValue: `${n} ${realUnit.toLowerCase()}${n === 1 ? '' : 's'}`,
+        role: null,
+        charStart: m.index ?? 0,
+        charEnd: (m.index ?? 0) + m[0].length,
+        confidence: 0.8,
+      });
   }
-  for (const m of text.matchAll(DEFINED)) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: (m.index ?? 0) + m[0].indexOf(m[1]), charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].length, confidence: 0.9 });
+  for (const m of text.matchAll(DEFINED))
+    push(out, {
+      entityType: 'DEFINED_TERM',
+      value: m[1],
+      normalizedValue: m[1],
+      role: m[1],
+      charStart: (m.index ?? 0) + m[0].indexOf(m[1]),
+      charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].length,
+      confidence: 0.9,
+    });
   for (const m of text.matchAll(DEFINED_MEANS)) {
     const term = m[1].trim();
-    const start = (m.index ?? 0) + m[0].indexOf(m[1]) + (m[1].length - m[1].trimStart().length);
-    if (term && !out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === term)) push(out, { entityType: 'DEFINED_TERM', value: term, normalizedValue: term, role: term, charStart: start, charEnd: start + term.length, confidence: 0.9 });
+    const start =
+      (m.index ?? 0) +
+      m[0].indexOf(m[1]) +
+      (m[1].length - m[1].trimStart().length);
+    if (
+      term &&
+      !out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === term)
+    )
+      push(out, {
+        entityType: 'DEFINED_TERM',
+        value: term,
+        normalizedValue: term,
+        role: term,
+        charStart: start,
+        charEnd: start + term.length,
+        confidence: 0.9,
+      });
   }
   // Terms defined in running text: each a “Party”, collectively the “Parties”, hereinafter the “Seller”.
   for (const m of text.matchAll(DEFINED_INLINE)) {
     const start = (m.index ?? 0) + m[0].indexOf(m[1]);
-    if (!out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === m[1])) push(out, { entityType: 'DEFINED_TERM', value: m[1], normalizedValue: m[1], role: m[1], charStart: start, charEnd: start + m[1].length, confidence: 0.8 });
+    if (!out.some((x) => x.entityType === 'DEFINED_TERM' && x.value === m[1]))
+      push(out, {
+        entityType: 'DEFINED_TERM',
+        value: m[1],
+        normalizedValue: m[1],
+        role: m[1],
+        charStart: start,
+        charEnd: start + m[1].length,
+        confidence: 0.8,
+      });
   }
-  for (const m of text.matchAll(EMAIL)) push(out, { entityType: 'EMAIL', value: m[0], normalizedValue: m[0].toLowerCase(), role: null, charStart: m.index ?? 0, charEnd: (m.index ?? 0) + m[0].length, confidence: 0.95 });
-  for (const m of text.matchAll(LAW)) push(out, { entityType: 'GOVERNING_LAW', value: m[1].trim(), normalizedValue: m[1].trim(), role: null, charStart: (m.index ?? 0) + m[0].indexOf(m[1]), charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].trim().length, confidence: 0.8 });
+  for (const m of text.matchAll(EMAIL))
+    push(out, {
+      entityType: 'EMAIL',
+      value: m[0],
+      normalizedValue: m[0].toLowerCase(),
+      role: null,
+      charStart: m.index ?? 0,
+      charEnd: (m.index ?? 0) + m[0].length,
+      confidence: 0.95,
+    });
+  for (const m of text.matchAll(LAW))
+    push(out, {
+      entityType: 'GOVERNING_LAW',
+      value: m[1].trim(),
+      normalizedValue: m[1].trim(),
+      role: null,
+      charStart: (m.index ?? 0) + m[0].indexOf(m[1]),
+      charEnd: (m.index ?? 0) + m[0].indexOf(m[1]) + m[1].trim().length,
+      confidence: 0.8,
+    });
   if (options.preamble) {
     const span = text.match(PARTY);
     if (span) {
       const base = (span.index ?? 0) + span[0].indexOf(span[1]);
       // Each party runs up to its short name in brackets: Olin Corporation, a Virginia corporation ("Supplier")
-      for (const p of span[1].matchAll(/([A-Z][A-Za-z0-9&.,'’\- ]{2,80}?)(?:,\s*(?:an?\s+[^()]{0,80}?))?\s*\((?:the\s+|a\s+|an\s+|hereinafter,?\s+)?(?:"|“)([^"”]{1,40})(?:"|”)[^()]*\)/g)) {
+      for (const p of span[1].matchAll(
+        /([A-Z][A-Za-z0-9&.,'’\- ]{2,80}?)(?:,\s*(?:an?\s+[^()]{0,80}?))?\s*\((?:the\s+|a\s+|an\s+|hereinafter,?\s+)?(?:"|“)([^"”]{1,40})(?:"|”)[^()]*\)/g,
+      )) {
         // "Walmart Inc. on its behalf and on behalf of its Affiliates" is one party with a descriptor hanging off it.
-        let name = p[1].replace(/^(?:and|AND)\s+/, '').replace(/,?\s+(?:on its (?:own )?behalf|on behalf of|acting (?:by|through)|by and through|together with|individually|for itself|as)\b.*$/i, '').replace(/,$/, '').trim();
+        let name = p[1]
+          .replace(/^(?:and|AND)\s+/, '')
+          .replace(
+            /,?\s+(?:on its (?:own )?behalf|on behalf of|acting (?:by|through)|by and through|together with|individually|for itself|as)\b.*$/i,
+            '',
+          )
+          .replace(/,$/, '')
+          .trim();
         // An address bleeding in from the party before: "Strasse 40, 42859 Remscheid, Germany, and PLUG POWER, LLC" is Plug Power.
-        if (/\d/.test(name) && /,\s+and\s+/.test(name)) name = name.split(/,\s+and\s+/).pop()!.trim();
+        if (/\d/.test(name) && /,\s+and\s+/.test(name))
+          name = name
+            .split(/,\s+and\s+/)
+            .pop()!
+            .trim();
         // ... or trailing: "Joh. Vaillant GmbH u. Co., Berghauser Strasse 40, 42859 Remscheid, Germany" stops before the street.
-        if (/\d/.test(name)) { const parts = name.split(/,\s+/); const i = parts.findIndex((seg) => /\d/.test(seg)); if (i > 0) name = parts.slice(0, i).join(', '); }
-        if (name.length < 3 || /^(the|each|any|all|its|an?)$/i.test(name)) continue;
-        push(out, { entityType: 'PARTY', value: name, normalizedValue: normalizePartyName(name), role: p[2], charStart: base + (p.index ?? 0), charEnd: base + (p.index ?? 0) + name.length, confidence: 0.75 });
+        if (/\d/.test(name)) {
+          const parts = name.split(/,\s+/);
+          const i = parts.findIndex((seg) => /\d/.test(seg));
+          if (i > 0) name = parts.slice(0, i).join(', ');
+        }
+        if (name.length < 3 || /^(the|each|any|all|its|an?)$/i.test(name))
+          continue;
+        push(out, {
+          entityType: 'PARTY',
+          value: name,
+          normalizedValue: normalizePartyName(name),
+          role: p[2],
+          charStart: base + (p.index ?? 0),
+          charEnd: base + (p.index ?? 0) + name.length,
+          confidence: 0.75,
+        });
       }
     }
   }

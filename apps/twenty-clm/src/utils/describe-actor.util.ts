@@ -2,7 +2,10 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 
-type Identified = { userWorkspaceId?: string | null; workspaceMemberId?: string | null };
+type Identified = {
+  userWorkspaceId?: string | null;
+  workspaceMemberId?: string | null;
+};
 
 export type ActorDescription = { actor: string; actorMemberId: string | null };
 
@@ -13,10 +16,21 @@ const memberName = async (workspaceMemberId: string): Promise<string> => {
   if (cached) return cached;
   let name = '';
   try {
-    const { workspaceMember } = await new CoreApiClient({ runAs: 'application' }).query({
-      workspaceMember: { __args: { filter: { id: { eq: workspaceMemberId } } }, name: { firstName: true, lastName: true }, userEmail: true },
+    const { workspaceMember } = await new CoreApiClient({
+      runAs: 'application',
+    }).query({
+      workspaceMember: {
+        __args: { filter: { id: { eq: workspaceMemberId } } },
+        name: { firstName: true, lastName: true },
+        userEmail: true,
+      },
     });
-    name = [workspaceMember?.name?.firstName, workspaceMember?.name?.lastName].filter(Boolean).join(' ') || workspaceMember?.userEmail || '';
+    name =
+      [workspaceMember?.name?.firstName, workspaceMember?.name?.lastName]
+        .filter(Boolean)
+        .join(' ') ||
+      workspaceMember?.userEmail ||
+      '';
   } catch {
     name = '';
   }
@@ -30,11 +44,26 @@ const memberName = async (workspaceMemberId: string): Promise<string> => {
  * or from a record event's own actor fields), otherwise "API key" for a keyed route call or "application"
  * for scheduled and system work. The member id travels in the event detail so names can change later.
  */
-export const describeActor = async (event: unknown, context?: RunContext | null): Promise<ActorDescription> => {
+export const describeActor = async (
+  event: unknown,
+  context?: RunContext | null,
+): Promise<ActorDescription> => {
   const e = (event ?? {}) as Identified & { requestContext?: unknown };
-  const workspaceMemberId = context?.workspaceMemberId ?? e.workspaceMemberId ?? null;
-  if (workspaceMemberId) return { actor: await memberName(workspaceMemberId), actorMemberId: workspaceMemberId };
+  const workspaceMemberId =
+    context?.workspaceMemberId ?? e.workspaceMemberId ?? null;
+  if (workspaceMemberId)
+    return {
+      actor: await memberName(workspaceMemberId),
+      actorMemberId: workspaceMemberId,
+    };
   const userWorkspaceId = context?.userWorkspaceId ?? e.userWorkspaceId ?? null;
-  if (userWorkspaceId) return { actor: `member ${userWorkspaceId.slice(0, 8)}`, actorMemberId: null };
-  return { actor: e.requestContext ? 'API key' : 'application', actorMemberId: null };
+  if (userWorkspaceId)
+    return {
+      actor: `member ${userWorkspaceId.slice(0, 8)}`,
+      actorMemberId: null,
+    };
+  return {
+    actor: e.requestContext ? 'API key' : 'application',
+    actorMemberId: null,
+  };
 };

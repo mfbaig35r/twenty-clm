@@ -5,9 +5,14 @@ type Decision = 'PENDING' | 'APPROVED' | 'REJECTED' | null;
  * A rejection ends the current round and sends the contract back to negotiation; steps opened after the
  * last rejection form a new round. Within the current round: all approved → Approved, otherwise Pending.
  */
-export const resolveContractApprovalStatus = (decisionsInStepOrder: Decision[]): 'APPROVED' | 'IN_NEGOTIATION' | 'PENDING_APPROVAL' => {
+export const resolveContractApprovalStatus = (
+  decisionsInStepOrder: Decision[],
+): 'APPROVED' | 'IN_NEGOTIATION' | 'PENDING_APPROVAL' => {
   const lastRejection = decisionsInStepOrder.lastIndexOf('REJECTED');
   const currentRound = decisionsInStepOrder.slice(lastRejection + 1);
-  if (currentRound.length === 0) return lastRejection >= 0 ? 'IN_NEGOTIATION' : 'PENDING_APPROVAL';
-  return currentRound.every((d) => d === 'APPROVED') ? 'APPROVED' : 'PENDING_APPROVAL';
+  if (currentRound.length === 0)
+    return lastRejection >= 0 ? 'IN_NEGOTIATION' : 'PENDING_APPROVAL';
+  return currentRound.every((d) => d === 'APPROVED')
+    ? 'APPROVED'
+    : 'PENDING_APPROVAL';
 };

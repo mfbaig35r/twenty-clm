@@ -9,12 +9,19 @@ import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
-import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerIsWorkspaceAdmin,
+  authorizationResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; contractId?: string };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /**
  * POST /s/proposals/auto-accept: apply the auto-accept rule to proposals that are already open. Same rule as at
@@ -24,65 +31,212 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const handler = async (event: RoutePayload, context?: RunContext) => {
   // Workspace-wide: administrators only (a role with the Workspace Apps permission).
   try {
-    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+    await assertCallerIsWorkspaceAdmin(
+      event as { userWorkspaceId?: string | null; requestContext?: unknown },
+      context,
+    );
   } catch (error) {
     const response = authorizationResponse(error);
     if (response) return response;
     throw error;
   }
   const { limit = 50, contractId } = routeBody<Input>(event);
-  if ((process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !== 'true') return json({ error: 'AUTO_ACCEPT_PROPOSALS is not on. Turn it on under Settings > Apps > Twenty CLM > Setup, Metadata from documents.' }, 409);
+  if (
+    (process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !==
+    'true'
+  )
+    return json(
+      {
+        error:
+          'AUTO_ACCEPT_PROPOSALS is not on. Turn it on under Settings > Apps > Twenty CLM > Setup, Metadata from documents.',
+      },
+      409,
+    );
   const floor = Number(process.env.AUTO_ACCEPT_MIN_CONFIDENCE ?? '0.8') || 0.8;
   const client = new CoreApiClient({ runAs: 'application' });
   const { extractionProposals } = await client.query({
     extractionProposals: {
       // Verified proposals, plus type proposals (which the rules cannot verify); the rule below decides.
-      __args: { filter: { status: { eq: 'PROPOSED' }, confidence: { gte: floor }, or: [{ verification: { eq: 'VERIFIED' } }, { contractField: { eq: 'contractType' } }], ...(contractId ? { contractId: { eq: contractId } } : {}) }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 200) },
-      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentClause: { clausePath: true }, documentVersion: { documentIntent: true } } },
+      __args: {
+        filter: {
+          status: { eq: 'PROPOSED' },
+          confidence: { gte: floor },
+          or: [
+            { verification: { eq: 'VERIFIED' } },
+            { contractField: { eq: 'contractType' } },
+          ],
+          ...(contractId ? { contractId: { eq: contractId } } : {}),
+        },
+        orderBy: [{ createdAt: 'AscNullsLast' }],
+        first: Math.min(Math.max(1, limit), 200),
+      },
+      edges: {
+        node: {
+          id: true,
+          name: true,
+          contractField: true,
+          proposedValue: true,
+          confidence: true,
+          verification: true,
+          contractId: true,
+          documentVersionId: true,
+          documentClause: { clausePath: true },
+          documentVersion: { documentIntent: true },
+        },
+      },
     },
   });
   const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
-  let accepted = 0, skippedFilled = 0, failed = 0, confirmed = 0;
+  let accepted = 0,
+    skippedFilled = 0,
+    failed = 0,
+    confirmed = 0;
   const applied: string[] = [];
   const failures: string[] = [];
   const skippedUnsafe: string[] = [];
   for (const p of rows) {
     const field = p.contractField ?? '';
     if (!p.contractId || !isExtractableField(field)) continue;
-    const { contract } = await client.query({ contract: { __args: { filter: { id: { eq: p.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } });
+    const { contract } = await client.query({
+      contract: {
+        __args: { filter: { id: { eq: p.contractId } } },
+        id: true,
+        name: true,
+        contractType: true,
+        effectiveDate: true,
+        endDate: true,
+        noticePeriodDays: true,
+        autoRenew: true,
+        governingLaw: true,
+        value: { amountMicros: true, currencyCode: true },
+        counterparty: { name: true },
+        counterpartyContact: { name: { firstName: true, lastName: true } },
+      },
+    });
     if (!contract) continue;
     const current = currentContractValue(contract, field);
     if (sameValue(current, p.proposedValue ?? '')) {
       // The contract already holds this value (a person accepted it, or an earlier run did): close the proposal as confirmed.
-      await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'ACCEPTED', decidedAt: new Date().toISOString(), autoAccepted: true } }, id: true } });
+      await client.mutation({
+        updateExtractionProposal: {
+          __args: {
+            id: p.id,
+            data: {
+              status: 'ACCEPTED',
+              decidedAt: new Date().toISOString(),
+              autoAccepted: true,
+            },
+          },
+          id: true,
+        },
+      });
       confirmed += 1;
       continue;
     }
-    if (!mayAutoAccept(field, current, (p.verification ?? 'NOT_CHECKED') as 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED', p.confidence ?? 0, floor, { intent: p.documentVersion?.documentIntent ?? null, value: p.proposedValue ?? '' })) { skippedFilled += 1; continue; }
-    if (field === 'counterpartyName' && isPlaceholderName(p.proposedValue ?? '')) { skippedUnsafe.push(`${p.proposedValue} (placeholder)`); continue; }
+    if (
+      !mayAutoAccept(
+        field,
+        current,
+        (p.verification ?? 'NOT_CHECKED') as
+          'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED',
+        p.confidence ?? 0,
+        floor,
+        {
+          intent: p.documentVersion?.documentIntent ?? null,
+          value: p.proposedValue ?? '',
+        },
+      )
+    ) {
+      skippedFilled += 1;
+      continue;
+    }
+    if (
+      field === 'counterpartyName' &&
+      isPlaceholderName(p.proposedValue ?? '')
+    ) {
+      skippedUnsafe.push(`${p.proposedValue} (placeholder)`);
+      continue;
+    }
     let result;
     try {
-      result = await applyProposal(client, p.contractId, field, p.proposedValue ?? '', { createCompany: true });
+      result = await applyProposal(
+        client,
+        p.contractId,
+        field,
+        p.proposedValue ?? '',
+        { createCompany: true },
+      );
     } catch (error) {
       // A permission or coercion error on one proposal must not stop the sweep; the proposal simply stays open.
-      failures.push(`${contract.name}: ${field}: ${(error as Error).message.slice(0, 120)}`);
+      failures.push(
+        `${contract.name}: ${field}: ${(error as Error).message.slice(0, 120)}`,
+      );
       failed += 1;
       continue;
     }
-    if ('error' in result) { failed += 1; failures.push(`${contract.name}: ${field}: ${result.error.slice(0, 120)}`); continue; }
-    await client.mutation({ updateExtractionProposal: { __args: { id: p.id, data: { status: 'ACCEPTED', decidedAt: new Date().toISOString(), autoAccepted: true } }, id: true } });
-    await recordDocumentEvent({ eventType: 'EXTRACTION_DECIDED', name: `Auto-accepted · ${p.name ?? field}`, actor: 'Twenty CLM (auto-accept)', contractId: p.contractId, documentVersionId: p.documentVersionId ?? null, detail: { proposalId: p.id, decision: 'ACCEPT', field, before: current, after: p.proposedValue, autoAccepted: true, confidence: p.confidence, clausePath: p.documentClause?.clausePath ?? null } });
+    if ('error' in result) {
+      failed += 1;
+      failures.push(
+        `${contract.name}: ${field}: ${result.error.slice(0, 120)}`,
+      );
+      continue;
+    }
+    await client.mutation({
+      updateExtractionProposal: {
+        __args: {
+          id: p.id,
+          data: {
+            status: 'ACCEPTED',
+            decidedAt: new Date().toISOString(),
+            autoAccepted: true,
+          },
+        },
+        id: true,
+      },
+    });
+    await recordDocumentEvent({
+      eventType: 'EXTRACTION_DECIDED',
+      name: `Auto-accepted · ${p.name ?? field}`,
+      actor: 'Twenty CLM (auto-accept)',
+      contractId: p.contractId,
+      documentVersionId: p.documentVersionId ?? null,
+      detail: {
+        proposalId: p.id,
+        decision: 'ACCEPT',
+        field,
+        before: current,
+        after: p.proposedValue,
+        autoAccepted: true,
+        confidence: p.confidence,
+        clausePath: p.documentClause?.clausePath ?? null,
+      },
+    });
     accepted += 1;
     applied.push(`${contract.name}: ${field} = ${p.proposedValue}`);
   }
-  return { considered: rows.length, accepted, confirmed, skippedFilled, skippedUnsafe: skippedUnsafe.length, failed, applied: applied.slice(0, 50), leftForAPerson: skippedUnsafe.slice(0, 30), failures: failures.slice(0, 20) };
+  return {
+    considered: rows.length,
+    accepted,
+    confirmed,
+    skippedFilled,
+    skippedUnsafe: skippedUnsafe.length,
+    failed,
+    applied: applied.slice(0, 50),
+    leftForAPerson: skippedUnsafe.slice(0, 30),
+    failures: failures.slice(0, 20),
+  };
 };
 
 export default defineLogicFunction({
   universalIdentifier: '9917fe0d-b7f2-4b70-bd27-cca624a42c6a',
   name: 'proposals-auto-accept',
-  description: 'Apply the auto-accept rule to open proposals: verified, confident, into empty fields only',
+  description:
+    'Apply the auto-accept rule to open proposals: verified, confident, into empty fields only',
   timeoutSeconds: 300,
   handler,
-  httpRouteTriggerSettings: { path: '/proposals/auto-accept', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/proposals/auto-accept',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

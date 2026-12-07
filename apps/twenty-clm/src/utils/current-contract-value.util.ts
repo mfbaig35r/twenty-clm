@@ -8,31 +8,55 @@ export type ContractSnapshot = {
   noticePeriodDays?: number | null;
   autoRenew?: boolean | null;
   governingLaw?: string | null;
-  value?: { amountMicros?: number | string | null; currencyCode?: string | null } | null;
+  value?: {
+    amountMicros?: number | string | null;
+    currencyCode?: string | null;
+  } | null;
   counterparty?: { name?: string | null } | null;
-  counterpartyContact?: { name?: { firstName?: string | null; lastName?: string | null } | null } | null;
+  counterpartyContact?: {
+    name?: { firstName?: string | null; lastName?: string | null } | null;
+  } | null;
 };
 
 /** The contract's current value for a field, in the same display form proposals use, so the two compare. */
-export const currentContractValue = (contract: ContractSnapshot, field: ExtractableField): string => {
+export const currentContractValue = (
+  contract: ContractSnapshot,
+  field: ExtractableField,
+): string => {
   switch (field) {
     case 'name':
       return contract.name ?? '';
     case 'contractType':
       return contract.contractType ?? '';
     case 'counterpartyName':
-      return contract.counterparty?.name ?? [contract.counterpartyContact?.name?.firstName, contract.counterpartyContact?.name?.lastName].filter(Boolean).join(' ') ?? '';
+      return (
+        contract.counterparty?.name ??
+        [
+          contract.counterpartyContact?.name?.firstName,
+          contract.counterpartyContact?.name?.lastName,
+        ]
+          .filter(Boolean)
+          .join(' ') ??
+        ''
+      );
     case 'effectiveDate':
       return contract.effectiveDate?.slice(0, 10) ?? '';
     case 'endDate':
       return contract.endDate?.slice(0, 10) ?? '';
     case 'noticePeriodDays':
-      return contract.noticePeriodDays === null || contract.noticePeriodDays === undefined ? '' : String(contract.noticePeriodDays);
+      return contract.noticePeriodDays === null ||
+        contract.noticePeriodDays === undefined
+        ? ''
+        : String(contract.noticePeriodDays);
     case 'autoRenew':
-      return contract.autoRenew === null || contract.autoRenew === undefined ? '' : String(contract.autoRenew);
+      return contract.autoRenew === null || contract.autoRenew === undefined
+        ? ''
+        : String(contract.autoRenew);
     case 'governingLaw':
       return contract.governingLaw ?? '';
     case 'value':
-      return contract.value?.amountMicros ? `${contract.value.currencyCode ?? 'GBP'} ${Number(contract.value.amountMicros) / 1_000_000}` : '';
+      return contract.value?.amountMicros
+        ? `${contract.value.currencyCode ?? 'GBP'} ${Number(contract.value.amountMicros) / 1_000_000}`
+        : '';
   }
 };

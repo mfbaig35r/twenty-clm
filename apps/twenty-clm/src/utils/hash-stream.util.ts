@@ -9,7 +9,8 @@ export const hashStream = async (stream: Readable): Promise<StreamDigest> => {
   let sizeBytes = 0;
 
   for await (const chunk of stream) {
-    const buffer = typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer);
+    const buffer =
+      typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer);
     hash.update(buffer);
     sizeBytes += buffer.length;
   }

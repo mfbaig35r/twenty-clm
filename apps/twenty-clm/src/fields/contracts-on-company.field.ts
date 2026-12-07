@@ -1,4 +1,9 @@
-import { FieldType, RelationType, STANDARD_OBJECT, defineField } from 'twenty-sdk/define';
+import {
+  FieldType,
+  RelationType,
+  STANDARD_OBJECT,
+  defineField,
+} from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
@@ -10,6 +15,7 @@ export default defineField({
   label: 'Contracts',
   icon: 'IconFileText',
   relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-  relationTargetFieldMetadataUniversalIdentifier: 'b2b8ffd0-e5ef-4af1-8418-03ead9e3a944',
+  relationTargetFieldMetadataUniversalIdentifier:
+    'b2b8ffd0-e5ef-4af1-8418-03ead9e3a944',
   universalSettings: { relationType: RelationType.ONE_TO_MANY },
 });

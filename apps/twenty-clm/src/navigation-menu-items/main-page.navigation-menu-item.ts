@@ -1,4 +1,7 @@
-import { defineNavigationMenuItem, NavigationMenuItemType } from 'twenty-sdk/define';
+import {
+  defineNavigationMenuItem,
+  NavigationMenuItemType,
+} from 'twenty-sdk/define';
 
 export default defineNavigationMenuItem({
   universalIdentifier: '6ad236b3-ff57-4051-98bb-d93be92ed11f',

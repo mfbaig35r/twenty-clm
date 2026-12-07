@@ -24,13 +24,16 @@
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "client:snapshot": "node scripts/client-schema.mjs snapshot",
     "client:restore": "node scripts/client-schema.mjs restore",
-    "client:check": "node scripts/client-schema.mjs check"
+    "client:check": "node scripts/client-schema.mjs check",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\""
   },
   "devDependencies": {
     "@types/node": "^24.7.2",
     "@types/react": "^19.0.0",
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "oxlint": "^0.16.0",
+    "prettier": "^3.10.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "twenty-client-sdk": "2.66.0",

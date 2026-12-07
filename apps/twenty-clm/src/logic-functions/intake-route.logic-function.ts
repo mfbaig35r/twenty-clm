@@ -7,14 +7,25 @@ import { type RoutingRuleCandidate } from 'src/types/routing-rule-candidate';
 import { matchRoutingRule } from 'src/utils/match-routing-rule.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
-type CreatedEvent = { recordId?: string; properties?: { after?: { id?: string } } };
+type CreatedEvent = {
+  recordId?: string;
+  properties?: { after?: { id?: string } };
+};
 type RouteInput = { contractId?: string };
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /**
  * INT-3 triage. Runs when a contract is created (and on demand at POST /s/intake/route).
@@ -22,32 +33,79 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
  */
 const handler = async (event: unknown, context?: RunContext) => {
   const asEvent = event as CreatedEvent;
-  const contractId = asEvent.recordId ?? asEvent.properties?.after?.id ?? routeBody<RouteInput>(event).contractId;
+  const contractId =
+    asEvent.recordId ??
+    asEvent.properties?.after?.id ??
+    routeBody<RouteInput>(event).contractId;
   if (!contractId) return json({ error: 'contractId is required' }, 400);
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { contract } = await client.query({
-    contract: { __args: { filter: { id: { eq: contractId } } }, id: true, name: true, contractType: true, ownerId: true, value: { amountMicros: true } },
-  }).catch(() => ({ contract: null }));
+  const { contract } = await client
+    .query({
+      contract: {
+        __args: { filter: { id: { eq: contractId } } },
+        id: true,
+        name: true,
+        contractType: true,
+        ownerId: true,
+        value: { amountMicros: true },
+      },
+    })
+    .catch(() => ({ contract: null }));
   if (!contract) return json({ error: 'Contract not found' }, 404);
   if (!asEvent.recordId) {
     try {
-      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId, context);
+      await assertCallerCanUpdate(
+        event as { userWorkspaceId?: string | null },
+        'contract',
+        contractId,
+        context,
+      );
     } catch (error) {
-      if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+      if (error instanceof CallerForbiddenError)
+        return forbiddenResponse(error);
       throw error;
     }
   }
-  if (contract.ownerId) return { contractId, routed: false, reason: 'owner already set', ownerId: contract.ownerId };
+  if (contract.ownerId)
+    return {
+      contractId,
+      routed: false,
+      reason: 'owner already set',
+      ownerId: contract.ownerId,
+    };
 
   const { routingRules } = await client.query({
-    routingRules: { __args: { filter: { isActive: { eq: true } }, first: 200 }, edges: { node: { id: true, contractType: true, minValue: true, priority: true, isActive: true, assigneeId: true } } },
+    routingRules: {
+      __args: { filter: { isActive: { eq: true } }, first: 200 },
+      edges: {
+        node: {
+          id: true,
+          contractType: true,
+          minValue: true,
+          priority: true,
+          isActive: true,
+          assigneeId: true,
+        },
+      },
+    },
   });
-  const valueMajor = contract.value?.amountMicros ? Number(contract.value.amountMicros) / 1_000_000 : null;
-  const rule = matchRoutingRule((routingRules?.edges ?? []).map((e) => e.node as RoutingRuleCandidate), { contractType: contract.contractType ?? null, valueMajor });
-  if (!rule?.assigneeId) return { contractId, routed: false, reason: 'no matching routing rule' };
+  const valueMajor = contract.value?.amountMicros
+    ? Number(contract.value.amountMicros) / 1_000_000
+    : null;
+  const rule = matchRoutingRule(
+    (routingRules?.edges ?? []).map((e) => e.node as RoutingRuleCandidate),
+    { contractType: contract.contractType ?? null, valueMajor },
+  );
+  if (!rule?.assigneeId)
+    return { contractId, routed: false, reason: 'no matching routing rule' };
 
-  await client.mutation({ updateContract: { __args: { id: contractId, data: { ownerId: rule.assigneeId } }, id: true } });
+  await client.mutation({
+    updateContract: {
+      __args: { id: contractId, data: { ownerId: rule.assigneeId } },
+      id: true,
+    },
+  });
 
   await recordDocumentEvent({
     eventType: 'INTAKE_ROUTED',
@@ -57,15 +115,29 @@ const handler = async (event: unknown, context?: RunContext) => {
     detail: { ruleId: rule.id, ownerId: rule.assigneeId },
   });
 
-  return { contractId, routed: true, ruleId: rule.id, ownerId: rule.assigneeId };
+  return {
+    contractId,
+    routed: true,
+    ruleId: rule.id,
+    ownerId: rule.assigneeId,
+  };
 };
 
 export default defineLogicFunction({
   universalIdentifier: 'a7e7f961-8380-4ffa-96ad-023d12c0989a',
   name: 'intake-route',
-  description: 'Assign an owner to a new contract request from the Routing Rules',
+  description:
+    'Assign an owner to a new contract request from the Routing Rules',
   timeoutSeconds: 30,
   handler,
-  eventTriggerSettings: { on: 'recordEvent', objectUniversalIdentifier: CLM_OBJECT.contract, action: 'created' },
-  httpRouteTriggerSettings: { path: '/intake/route', httpMethod: 'POST', isAuthRequired: true },
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CLM_OBJECT.contract,
+    action: 'created',
+  },
+  httpRouteTriggerSettings: {
+    path: '/intake/route',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

@@ -5,16 +5,23 @@ import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type RunContext } from 'src/types/run-context';
 
-export type WritableObject = 'contract' | 'obligation' | 'approval' | 'template' | 'company' | 'person';
+export type WritableObject =
+  'contract' | 'obligation' | 'approval' | 'template' | 'company' | 'person';
 
 export class CallerForbiddenError extends Error {
-  constructor(public readonly object: WritableObject | 'workspace settings', message = `The caller may not change this ${object}`) {
+  constructor(
+    public readonly object: WritableObject | 'workspace settings',
+    message = `The caller may not change this ${object}`,
+  ) {
     super(message);
   }
 }
 
 export class RecordNotFoundError extends Error {
-  constructor(public readonly object: string, message = `${object} not found`) {
+  constructor(
+    public readonly object: string,
+    message = `${object} not found`,
+  ) {
     super(message);
   }
 }
@@ -25,11 +32,25 @@ type Triggered = { userWorkspaceId?: string | null; requestContext?: unknown };
 export type GraphqlFailure = 'forbidden' | 'not-found' | 'other';
 
 export const classifyGraphqlError = (error: unknown): GraphqlFailure => {
-  const errors = (error as { errors?: { message?: string; extensions?: { code?: string; subCode?: string } }[] })?.errors ?? [];
-  const codes = errors.flatMap((e) => [e.extensions?.code, e.extensions?.subCode]).filter(Boolean);
-  if (codes.includes('FORBIDDEN') || codes.includes('PERMISSION_DENIED')) return 'forbidden';
-  if (codes.includes('NOT_FOUND') || codes.includes('RECORD_NOT_FOUND')) return 'not-found';
-  const text = errors.map((e) => e.message ?? '').join(' ') || ((error as Error)?.message ?? '');
+  const errors =
+    (
+      error as {
+        errors?: {
+          message?: string;
+          extensions?: { code?: string; subCode?: string };
+        }[];
+      }
+    )?.errors ?? [];
+  const codes = errors
+    .flatMap((e) => [e.extensions?.code, e.extensions?.subCode])
+    .filter(Boolean);
+  if (codes.includes('FORBIDDEN') || codes.includes('PERMISSION_DENIED'))
+    return 'forbidden';
+  if (codes.includes('NOT_FOUND') || codes.includes('RECORD_NOT_FOUND'))
+    return 'not-found';
+  const text =
+    errors.map((e) => e.message ?? '').join(' ') ||
+    ((error as Error)?.message ?? '');
   if (/does not have permission|forbidden/i.test(text)) return 'forbidden';
   if (/record not found/i.test(text)) return 'not-found';
   return 'other';
@@ -41,10 +62,24 @@ export const classifyGraphqlError = (error: unknown): GraphqlFailure => {
  * refused unless the workspace sets ROUTES_ACCEPT_API_KEYS (development, seeding, trusted integrations).
  * A workflow run started by a member carries that member in the run context and counts as a person.
  */
-export const assertPersonBehindRun = (event: Triggered, object: WritableObject | 'workspace settings', env: Record<string, string | undefined> = process.env, context?: RunContext | null): void => {
-  if (event.userWorkspaceId || context?.userWorkspaceId || context?.workspaceMemberId) return;
-  if ((env.ROUTES_ACCEPT_API_KEYS ?? '').trim().toLowerCase() === 'true') return;
-  throw new CallerForbiddenError(object, 'This route acts for a signed-in member. API keys are not accepted unless ROUTES_ACCEPT_API_KEYS is set.');
+export const assertPersonBehindRun = (
+  event: Triggered,
+  object: WritableObject | 'workspace settings',
+  env: Record<string, string | undefined> = process.env,
+  context?: RunContext | null,
+): void => {
+  if (
+    event.userWorkspaceId ||
+    context?.userWorkspaceId ||
+    context?.workspaceMemberId
+  )
+    return;
+  if ((env.ROUTES_ACCEPT_API_KEYS ?? '').trim().toLowerCase() === 'true')
+    return;
+  throw new CallerForbiddenError(
+    object,
+    'This route acts for a signed-in member. API keys are not accepted unless ROUTES_ACCEPT_API_KEYS is set.',
+  );
 };
 
 /**
@@ -54,16 +89,39 @@ export const assertPersonBehindRun = (event: Triggered, object: WritableObject |
  * a viewer gets a permission error and an attorney a no-op. Authorization stays with the workspace roles.
  * A permission error becomes Forbidden, a missing record Not Found; anything else (network, rate limit) is rethrown.
  */
-export const assertCallerCanUpdate = async (event: Triggered, object: WritableObject, id: string, context?: RunContext | null): Promise<void> => {
+export const assertCallerCanUpdate = async (
+  event: Triggered,
+  object: WritableObject,
+  id: string,
+  context?: RunContext | null,
+): Promise<void> => {
   assertPersonBehindRun(event, object, process.env, context);
   const client = new CoreApiClient();
   try {
-    if (object === 'contract') await client.mutation({ updateContract: { __args: { id, data: {} }, id: true } });
-    else if (object === 'obligation') await client.mutation({ updateObligation: { __args: { id, data: {} }, id: true } });
-    else if (object === 'approval') await client.mutation({ updateApproval: { __args: { id, data: {} }, id: true } });
-    else if (object === 'company') await client.mutation({ updateCompany: { __args: { id, data: {} }, id: true } });
-    else if (object === 'person') await client.mutation({ updatePerson: { __args: { id, data: {} }, id: true } });
-    else await client.mutation({ updateTemplate: { __args: { id, data: {} }, id: true } });
+    if (object === 'contract')
+      await client.mutation({
+        updateContract: { __args: { id, data: {} }, id: true },
+      });
+    else if (object === 'obligation')
+      await client.mutation({
+        updateObligation: { __args: { id, data: {} }, id: true },
+      });
+    else if (object === 'approval')
+      await client.mutation({
+        updateApproval: { __args: { id, data: {} }, id: true },
+      });
+    else if (object === 'company')
+      await client.mutation({
+        updateCompany: { __args: { id, data: {} }, id: true },
+      });
+    else if (object === 'person')
+      await client.mutation({
+        updatePerson: { __args: { id, data: {} }, id: true },
+      });
+    else
+      await client.mutation({
+        updateTemplate: { __args: { id, data: {} }, id: true },
+      });
   } catch (error) {
     const kind = classifyGraphqlError(error);
     if (kind === 'forbidden') throw new CallerForbiddenError(object);
@@ -76,13 +134,26 @@ export const assertCallerCanUpdate = async (event: Triggered, object: WritableOb
  * Per-version routes (typing, parties, digest, obligations) act on the version's contract: the caller must be
  * allowed to update that contract. Returns the contract id for the route to use.
  */
-export const assertCallerCanUpdateVersionContract = async (event: Triggered, documentVersionId: string, context?: RunContext | null): Promise<string> => {
+export const assertCallerCanUpdateVersionContract = async (
+  event: Triggered,
+  documentVersionId: string,
+  context?: RunContext | null,
+): Promise<string> => {
   let contractId: string | null | undefined;
   try {
-    const { documentVersion } = await new CoreApiClient({ runAs: 'application' }).query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } });
+    const { documentVersion } = await new CoreApiClient({
+      runAs: 'application',
+    }).query({
+      documentVersion: {
+        __args: { filter: { id: { eq: documentVersionId } } },
+        id: true,
+        contractId: true,
+      },
+    });
     contractId = documentVersion?.contractId;
   } catch (error) {
-    if (classifyGraphqlError(error) === 'not-found') throw new RecordNotFoundError('document version');
+    if (classifyGraphqlError(error) === 'not-found')
+      throw new RecordNotFoundError('document version');
     throw error;
   }
   if (!contractId) throw new RecordNotFoundError('document version');
@@ -95,23 +166,42 @@ export const assertCallerCanUpdateVersionContract = async (event: Triggered, doc
  * whether the caller may read the app's own settings: Twenty grants that to roles holding the Workspace Apps
  * permission, and refuses everyone else, in the caller's context.
  */
-export const assertCallerIsWorkspaceAdmin = async (event: Triggered, context?: RunContext | null): Promise<void> => {
+export const assertCallerIsWorkspaceAdmin = async (
+  event: Triggered,
+  context?: RunContext | null,
+): Promise<void> => {
   assertPersonBehindRun(event, 'workspace settings', process.env, context);
   try {
-    await new MetadataApiClient().query({ findOneApplication: { __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER }, id: true, applicationVariables: { key: true } } });
+    await new MetadataApiClient().query({
+      findOneApplication: {
+        __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+        id: true,
+        applicationVariables: { key: true },
+      },
+    });
   } catch (error) {
-    if (classifyGraphqlError(error) === 'forbidden') throw new CallerForbiddenError('workspace settings', 'This route is for workspace administrators (a role with the Workspace Apps permission).');
+    if (classifyGraphqlError(error) === 'forbidden')
+      throw new CallerForbiddenError(
+        'workspace settings',
+        'This route is for workspace administrators (a role with the Workspace Apps permission).',
+      );
     throw error;
   }
 };
 
 /** 403 body for a route that caught CallerForbiddenError. */
 export const forbiddenResponse = (error: CallerForbiddenError) =>
-  new Response(JSON.stringify({ error: error.message }), { status: 403, headers: { 'content-type': 'application/json' } });
+  new Response(JSON.stringify({ error: error.message }), {
+    status: 403,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /** 404 body for a route that caught RecordNotFoundError. */
 export const notFoundResponse = (error: RecordNotFoundError) =>
-  new Response(JSON.stringify({ error: error.message }), { status: 404, headers: { 'content-type': 'application/json' } });
+  new Response(JSON.stringify({ error: error.message }), {
+    status: 404,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /** Maps the two expected authorization outcomes to responses; rethrows everything else. */
 export const authorizationResponse = (error: unknown): Response | null => {

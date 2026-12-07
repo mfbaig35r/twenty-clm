@@ -20,23 +20,41 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const { documentVersionId } = routeBody<Input>(event);
 
   if (!documentVersionId) {
-    return new Response(JSON.stringify({ error: 'documentVersionId is required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+    return new Response(
+      JSON.stringify({ error: 'documentVersionId is required' }),
+      { status: 400, headers: { 'content-type': 'application/json' } },
+    );
   }
 
   const client = new CoreApiClient();
-  const { documentVersion } = await client.query({
-    documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, storageKey: true, fileName: true, fileType: true, isLocked: true, contractId: true },
-  }).catch(() => ({ documentVersion: null }));
+  const { documentVersion } = await client
+    .query({
+      documentVersion: {
+        __args: { filter: { id: { eq: documentVersionId } } },
+        id: true,
+        storageKey: true,
+        fileName: true,
+        fileType: true,
+        isLocked: true,
+        contractId: true,
+      },
+    })
+    .catch(() => ({ documentVersion: null }));
 
   if (!documentVersion?.storageKey) {
-    return new Response(JSON.stringify({ error: 'Document version not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    return new Response(
+      JSON.stringify({ error: 'Document version not found' }),
+      { status: 404, headers: { 'content-type': 'application/json' } },
+    );
   }
 
   const config = readStorageConfig();
   const downloadUrl = await getSignedUrl(
     createS3Client(config, 'public'),
     new GetObjectCommand({
-      Bucket: documentVersion.isLocked ? config.bucketSigned : config.bucketVersions,
+      Bucket: documentVersion.isLocked
+        ? config.bucketSigned
+        : config.bucketVersions,
       Key: documentVersion.storageKey,
       ResponseContentDisposition: `attachment; filename="${(documentVersion.fileName ?? 'document').replace(/"/g, '')}"`,
     }),
@@ -49,10 +67,17 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     ...(await describeActor(event, context)),
     contractId: documentVersion.contractId ?? null,
     documentVersionId: documentVersion.id,
-    detail: { fileName: documentVersion.fileName, locked: documentVersion.isLocked === true },
+    detail: {
+      fileName: documentVersion.fileName,
+      locked: documentVersion.isLocked === true,
+    },
   });
 
-  return { downloadUrl, fileName: documentVersion.fileName, expiresInSeconds: DOWNLOAD_URL_TTL_SECONDS };
+  return {
+    downloadUrl,
+    fileName: documentVersion.fileName,
+    expiresInSeconds: DOWNLOAD_URL_TTL_SECONDS,
+  };
 };
 
 export default defineLogicFunction({
@@ -61,5 +86,9 @@ export default defineLogicFunction({
   description: 'Presigned download URL for a document version',
   timeoutSeconds: 10,
   handler,
-  httpRouteTriggerSettings: { path: '/storage/sign-download', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/storage/sign-download',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

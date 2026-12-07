@@ -14,9 +14,11 @@ export default defineObject({
   namePlural: 'matters',
   labelSingular: 'Matter',
   labelPlural: 'Matters',
-  description: 'A matter or client engagement. Scopes ethical walls over contracts (row-level permissions, Twenty Organization tier).',
+  description:
+    'A matter or client engagement. Scopes ethical walls over contracts (row-level permissions, Twenty Organization tier).',
   icon: 'IconFolder',
-  labelIdentifierFieldMetadataUniversalIdentifier: '258ef216-03bf-4edb-83bd-78913218fc27',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    '258ef216-03bf-4edb-83bd-78913218fc27',
   fields: [
     {
       universalIdentifier: '258ef216-03bf-4edb-83bd-78913218fc27',
@@ -65,8 +67,10 @@ export default defineObject({
       name: 'client',
       label: 'Client',
       icon: 'IconBuilding',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.company.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: '727f66c7-9d14-49cb-9600-688867f807d2',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.company.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '727f66c7-9d14-49cb-9600-688867f807d2',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -80,7 +84,8 @@ export default defineObject({
       label: 'Contracts',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: '457ab258-1311-4d72-a95b-e1c4e3d98aa4',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '457ab258-1311-4d72-a95b-e1c4e3d98aa4',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
   ],

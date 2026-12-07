@@ -7,13 +7,20 @@ import {
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
-const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER = 'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
-const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER = 'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
-const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER = 'a55d76f0-ab91-485e-958f-66978df8f46e';
-const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER = '96aa3342-34be-4e6f-a962-f687f1133c11';
-const CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER = '906784f1-ce1a-4a40-93c7-ecbe241126a7';
-const CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER = 'c5de5d8c-a7a9-4f5c-bb6e-5a950ea0dde3';
-const CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER = '52947d7a-11ad-4323-bd10-ffb8732e6b00';
+const CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER =
+  'aeb96421-79a9-4732-9cb6-26ae63bbcf64';
+const CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER =
+  'b8c2aa76-3076-4dd6-b4d3-f169d510b427';
+const CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER =
+  'a55d76f0-ab91-485e-958f-66978df8f46e';
+const CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER =
+  '96aa3342-34be-4e6f-a962-f687f1133c11';
+const CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER =
+  '906784f1-ce1a-4a40-93c7-ecbe241126a7';
+const CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER =
+  'c5de5d8c-a7a9-4f5c-bb6e-5a950ea0dde3';
+const CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER =
+  '52947d7a-11ad-4323-bd10-ffb8732e6b00';
 
 export default definePageLayout({
   universalIdentifier: 'b9789964-2567-4921-8ebd-b354465b2132',
@@ -50,10 +57,12 @@ export default definePageLayout({
           universalIdentifier: '75dc7c7b-178b-4b20-a944-805f8f1dff07',
           title: 'Versions',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: {
             configurationType: 'FRONT_COMPONENT',
-            frontComponentUniversalIdentifier: CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER,
+            frontComponentUniversalIdentifier:
+              CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],
@@ -69,10 +78,12 @@ export default definePageLayout({
           universalIdentifier: '4bcac828-e16c-48b2-a362-eb397ba23d47',
           title: 'Editor',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: {
             configurationType: 'FRONT_COMPONENT',
-            frontComponentUniversalIdentifier: CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER,
+            frontComponentUniversalIdentifier:
+              CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER,
           },
         },
       ],
@@ -88,8 +99,13 @@ export default definePageLayout({
           universalIdentifier: 'c431cf74-1381-4460-b0c2-495494e8c0ab',
           title: 'Approvals',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
-          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER },
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier:
+              CONTRACT_APPROVALS_PANEL_UNIVERSAL_IDENTIFIER,
+          },
         },
       ],
     },
@@ -104,8 +120,13 @@ export default definePageLayout({
           universalIdentifier: '2c5b3a74-754e-4cbe-a2b6-12d1d2997178',
           title: 'Obligations',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
-          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER },
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier:
+              CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER,
+          },
         },
       ],
     },
@@ -120,10 +141,12 @@ export default definePageLayout({
           universalIdentifier: '3d4db906-50e9-46e2-a9d4-a4b4ac7c11c2',
           title: 'History',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: {
             configurationType: 'FRONT_COMPONENT',
-            frontComponentUniversalIdentifier: CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER,
+            frontComponentUniversalIdentifier:
+              CONTRACT_HISTORY_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],
@@ -139,10 +162,12 @@ export default definePageLayout({
           universalIdentifier: 'c8fc9c15-3057-4035-bbc0-4f46f31b5f9a',
           title: 'Clauses',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: {
             configurationType: 'FRONT_COMPONENT',
-            frontComponentUniversalIdentifier: CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER,
+            frontComponentUniversalIdentifier:
+              CONTRACT_CLAUSES_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],
@@ -158,10 +183,12 @@ export default definePageLayout({
           universalIdentifier: 'bc6f7cd6-f057-4f6b-8c71-d2912fa9c708',
           title: 'Extraction review',
           type: 'FRONT_COMPONENT',
-          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          heightBehavior:
+            PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           configuration: {
             configurationType: 'FRONT_COMPONENT',
-            frontComponentUniversalIdentifier: CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER,
+            frontComponentUniversalIdentifier:
+              CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

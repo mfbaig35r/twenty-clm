@@ -4,32 +4,61 @@ import { type ActorDescription } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 export class ApprovalError extends Error {
-  constructor(message: string, public readonly status: number) {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
     super(message);
   }
 }
 
-export type OpenApprovalOptions = { approverId?: string | null; documentVersionId?: string | null; step?: number };
-export type OpenApprovalResult = { approvalId: string; name: string; step: number; contractId: string; documentVersionId: string | null; contractStatus: 'PENDING_APPROVAL' };
+export type OpenApprovalOptions = {
+  approverId?: string | null;
+  documentVersionId?: string | null;
+  step?: number;
+};
+export type OpenApprovalResult = {
+  approvalId: string;
+  name: string;
+  step: number;
+  contractId: string;
+  documentVersionId: string | null;
+  contractStatus: 'PENDING_APPROVAL';
+};
 
 /** APP-1 core: open an approval step on a contract (latest version by default) and move it to Pending approval. Runs as the app; callers authorize. */
-export const openApproval = async (contractId: string, options: OpenApprovalOptions, actor: ActorDescription): Promise<OpenApprovalResult> => {
+export const openApproval = async (
+  contractId: string,
+  options: OpenApprovalOptions,
+  actor: ActorDescription,
+): Promise<OpenApprovalResult> => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { contract } = await client
     .query({
       contract: {
         __args: { filter: { id: { eq: contractId } } },
-        id: true, name: true, status: true,
-        documentVersions: { __args: { orderBy: [{ versionNumber: 'DescNullsLast' }], first: 1 }, edges: { node: { id: true } } },
+        id: true,
+        name: true,
+        status: true,
+        documentVersions: {
+          __args: { orderBy: [{ versionNumber: 'DescNullsLast' }], first: 1 },
+          edges: { node: { id: true } },
+        },
         approvals: { __args: { first: 100 }, edges: { node: { step: true } } },
       },
     })
     .catch(() => ({ contract: null }));
   if (!contract) throw new ApprovalError('Contract not found', 404);
 
-  const documentVersionId = options.documentVersionId ?? contract.documentVersions?.edges?.[0]?.node?.id ?? null;
-  const existingSteps = (contract.approvals?.edges ?? []).map((e) => e.node.step ?? 0);
-  const step = options.step ?? (existingSteps.length ? Math.max(...existingSteps) + 1 : 1);
+  const documentVersionId =
+    options.documentVersionId ??
+    contract.documentVersions?.edges?.[0]?.node?.id ??
+    null;
+  const existingSteps = (contract.approvals?.edges ?? []).map(
+    (e) => e.node.step ?? 0,
+  );
+  const step =
+    options.step ?? (existingSteps.length ? Math.max(...existingSteps) + 1 : 1);
   const created = await client.mutation({
     createApproval: {
       __args: {
@@ -43,10 +72,18 @@ export const openApproval = async (contractId: string, options: OpenApprovalOpti
           ...(options.approverId ? { approverId: options.approverId } : {}),
         },
       },
-      id: true, name: true, step: true,
+      id: true,
+      name: true,
+      step: true,
     },
   });
-  if (contract.status !== 'PENDING_APPROVAL') await client.mutation({ updateContract: { __args: { id: contract.id, data: { status: 'PENDING_APPROVAL' } }, id: true } });
+  if (contract.status !== 'PENDING_APPROVAL')
+    await client.mutation({
+      updateContract: {
+        __args: { id: contract.id, data: { status: 'PENDING_APPROVAL' } },
+        id: true,
+      },
+    });
   const approval = created.createApproval;
   if (!approval) throw new ApprovalError('Approval could not be created', 500);
   await recordDocumentEvent({
@@ -55,7 +92,18 @@ export const openApproval = async (contractId: string, options: OpenApprovalOpti
     ...actor,
     contractId: contract.id,
     documentVersionId,
-    detail: { approvalId: approval.id, step, approverId: options.approverId ?? null },
+    detail: {
+      approvalId: approval.id,
+      step,
+      approverId: options.approverId ?? null,
+    },
   });
-  return { approvalId: approval.id, name: approval.name ?? '', step, contractId: contract.id, documentVersionId, contractStatus: 'PENDING_APPROVAL' };
+  return {
+    approvalId: approval.id,
+    name: approval.name ?? '',
+    step,
+    contractId: contract.id,
+    documentVersionId,
+    contractStatus: 'PENDING_APPROVAL',
+  };
 };

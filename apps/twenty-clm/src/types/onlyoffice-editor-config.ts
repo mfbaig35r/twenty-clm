@@ -9,7 +9,13 @@ export type OnlyofficeEditorConfig = {
     key: string;
     title: string;
     url: string;
-    permissions: { edit: boolean; download: boolean; review: boolean; comment: boolean; print: boolean };
+    permissions: {
+      edit: boolean;
+      download: boolean;
+      review: boolean;
+      comment: boolean;
+      print: boolean;
+    };
   };
   editorConfig: {
     callbackUrl: string;

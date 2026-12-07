@@ -4,22 +4,55 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
-import { type Recurrence, nextOccurrence } from 'src/utils/next-occurrence.util';
+import {
+  assertCallerCanUpdate,
+  CallerForbiddenError,
+  forbiddenResponse,
+} from 'src/utils/assert-caller-can-update.util';
+import {
+  type Recurrence,
+  nextOccurrence,
+} from 'src/utils/next-occurrence.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
-type Input = { obligationId?: string; status?: 'OPEN' | 'DONE' | 'CANCELLED'; note?: string };
-const bad = (message: string, status = 400) => new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json' } });
+type Input = {
+  obligationId?: string;
+  status?: 'OPEN' | 'DONE' | 'CANCELLED';
+  note?: string;
+};
+const bad = (message: string, status = 400) =>
+  new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /** Mark an ordinary obligation (payment, deliverable, report) done or cancelled, or reopen it. */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   const { obligationId, status, note } = routeBody<Input>(event);
-  if (!obligationId || !status) return bad('obligationId and status are required');
+  if (!obligationId || !status)
+    return bad('obligationId and status are required');
   const client = new CoreApiClient({ runAs: 'application' });
-  const outcome = status === 'DONE' ? 'COMPLETED' : status === 'CANCELLED' ? 'CANCELLED' : 'OPEN';
+  const outcome =
+    status === 'DONE'
+      ? 'COMPLETED'
+      : status === 'CANCELLED'
+        ? 'CANCELLED'
+        : 'OPEN';
   const { obligation } = await client
-    .query({ obligation: { __args: { filter: { id: { eq: obligationId } } }, id: true, name: true, contractId: true, description: true, kind: true, dueDate: true, recurrence: true, ownerId: true } })
+    .query({
+      obligation: {
+        __args: { filter: { id: { eq: obligationId } } },
+        id: true,
+        name: true,
+        contractId: true,
+        description: true,
+        kind: true,
+        dueDate: true,
+        recurrence: true,
+        ownerId: true,
+      },
+    })
     .catch(() => ({ obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
   try {
@@ -30,13 +63,29 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   }
   await client.mutation({
     updateObligation: {
-      __args: { id: obligationId, data: { status, outcome, decidedAt: status === 'OPEN' ? null : new Date().toISOString(), ...(note ? { description: `${obligation.description ?? ''}\n${note}`.trim() } : {}) } },
+      __args: {
+        id: obligationId,
+        data: {
+          status,
+          outcome,
+          decidedAt: status === 'OPEN' ? null : new Date().toISOString(),
+          ...(note
+            ? { description: `${obligation.description ?? ''}\n${note}`.trim() }
+            : {}),
+        },
+      },
       id: true,
     },
   });
   // OBL-2: closing a recurring obligation opens the next one, same owner, one period on.
   let nextObligationId: string | null = null;
-  const nextDue = status === 'DONE' && obligation.dueDate ? nextOccurrence(obligation.dueDate, (obligation.recurrence ?? 'NONE') as Recurrence) : null;
+  const nextDue =
+    status === 'DONE' && obligation.dueDate
+      ? nextOccurrence(
+          obligation.dueDate,
+          (obligation.recurrence ?? 'NONE') as Recurrence,
+        )
+      : null;
   if (nextDue) {
     const created = await client.mutation({
       createObligation: {
@@ -48,7 +97,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
             dueDate: nextDue,
             recurrence: obligation.recurrence ?? 'NONE',
             description: (obligation.description ?? '').split('\n')[0],
-            ...(obligation.contractId ? { contractId: obligation.contractId } : {}),
+            ...(obligation.contractId
+              ? { contractId: obligation.contractId }
+              : {}),
             ...(obligation.ownerId ? { ownerId: obligation.ownerId } : {}),
           },
         },
@@ -62,7 +113,14 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     name: `Obligation ${status.toLowerCase()} · ${obligation.name ?? 'obligation'}`,
     ...(await describeActor(event, context)),
     contractId: obligation.contractId ?? null,
-    detail: { obligationId, status, outcome, note: note ?? '', nextObligationId, nextDue },
+    detail: {
+      obligationId,
+      status,
+      outcome,
+      note: note ?? '',
+      nextObligationId,
+      nextDue,
+    },
   });
   return { obligationId, status, outcome, nextObligationId, nextDue };
 };
@@ -73,5 +131,9 @@ export default defineLogicFunction({
   description: 'Mark an obligation done, cancelled or open again',
   timeoutSeconds: 15,
   handler,
-  httpRouteTriggerSettings: { path: '/obligations/update', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/obligations/update',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

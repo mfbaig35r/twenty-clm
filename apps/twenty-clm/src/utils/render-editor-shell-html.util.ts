@@ -1,5 +1,8 @@
 /** Minimal page that mounts the OnlyOffice editor with a signed config. Served from our route, framed by the Editor tab. */
-export const renderEditorShellHtml = (onlyofficePublicUrl: string, signedConfigJson: string): string => `<!doctype html>
+export const renderEditorShellHtml = (
+  onlyofficePublicUrl: string,
+  signedConfigJson: string,
+): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />

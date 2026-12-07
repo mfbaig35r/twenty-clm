@@ -15,7 +15,8 @@ export default defineObject({
   labelPlural: 'Signature requests',
   description: 'An e-signature envelope for a final contract version.',
   icon: 'IconSignature',
-  labelIdentifierFieldMetadataUniversalIdentifier: '7e7dd532-9942-4a81-b695-4de6077c417f',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    '7e7dd532-9942-4a81-b695-4de6077c417f',
   fields: [
     {
       universalIdentifier: '7e7dd532-9942-4a81-b695-4de6077c417f',
@@ -100,7 +101,8 @@ export default defineObject({
       label: 'Contract',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: '6535c6a4-2e48-4965-88a2-1b80a70095ef',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '6535c6a4-2e48-4965-88a2-1b80a70095ef',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
@@ -113,8 +115,10 @@ export default defineObject({
       name: 'documentVersion',
       label: 'Version',
       icon: 'IconVersions',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentVersion,
-      relationTargetFieldMetadataUniversalIdentifier: 'aeec723c-de99-4c63-82d8-99b5f74d8304',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentVersion,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'aeec723c-de99-4c63-82d8-99b5f74d8304',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,

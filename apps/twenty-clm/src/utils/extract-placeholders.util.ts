@@ -8,7 +8,9 @@ const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_.]*)\}/g;
  */
 export const extractPlaceholders = (docx: Uint8Array | Buffer): string[] => {
   const zip = new PizZip(docx);
-  const parts = Object.keys(zip.files).filter((name) => /^word\/(document|header\d*|footer\d*)\.xml$/.test(name));
+  const parts = Object.keys(zip.files).filter((name) =>
+    /^word\/(document|header\d*|footer\d*)\.xml$/.test(name),
+  );
   const found = new Set<string>();
   for (const part of parts) {
     const xml = zip.file(part)?.asText() ?? '';

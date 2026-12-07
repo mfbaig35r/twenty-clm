@@ -12,9 +12,19 @@ import { rewriteUrlOrigin } from 'src/utils/rewrite-url-origin.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 import { verifySessionToken } from 'src/utils/verify-session-token.util';
 
-type CallbackBody = { status?: number; url?: string; key?: string; token?: string; forcesavetype?: number };
+type CallbackBody = {
+  status?: number;
+  url?: string;
+  key?: string;
+  token?: string;
+  forcesavetype?: number;
+};
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 /** OnlyOffice document status codes that carry a saved file. */
 const SAVED_STATUSES = new Set([2, 6]);
@@ -36,10 +46,14 @@ const handler = async (event: RoutePayload) => {
 
   // Twenty will not forward the Authorization header to routes; OnlyOffice also signs the body (body.token), which is what we verify.
   const onlyofficeToken = body.token;
-  if (!onlyofficeToken) return json({ error: 1, message: 'Missing OnlyOffice token in body' }, 401);
+  if (!onlyofficeToken)
+    return json({ error: 1, message: 'Missing OnlyOffice token in body' }, 401);
   let claims: Record<string, unknown>;
   try {
-    claims = (await verifyOnlyofficeToken(onlyofficeToken, editor.onlyofficeJwtSecret)) as Record<string, unknown>;
+    claims = (await verifyOnlyofficeToken(
+      onlyofficeToken,
+      editor.onlyofficeJwtSecret,
+    )) as Record<string, unknown>;
   } catch {
     return json({ error: 1, message: 'Invalid OnlyOffice token' }, 401);
   }
@@ -50,7 +64,10 @@ const handler = async (event: RoutePayload) => {
   if (!sessionToken) return json({ error: 1, message: 'Missing session' }, 400);
   let session;
   try {
-    session = await verifySessionToken(sessionToken, editor.onlyofficeJwtSecret);
+    session = await verifySessionToken(
+      sessionToken,
+      editor.onlyofficeJwtSecret,
+    );
   } catch {
     return json({ error: 1, message: 'Invalid session' }, 401);
   }
@@ -59,16 +76,37 @@ const handler = async (event: RoutePayload) => {
     return json({ error: 0 });
   }
 
-  const source = await fetch(rewriteUrlOrigin(payload.url, editor.onlyofficeInternalUrl));
-  if (!source.ok) return json({ error: 1, message: `Could not fetch saved document (${source.status})` }, 502);
+  const source = await fetch(
+    rewriteUrlOrigin(payload.url, editor.onlyofficeInternalUrl),
+  );
+  if (!source.ok)
+    return json(
+      {
+        error: 1,
+        message: `Could not fetch saved document (${source.status})`,
+      },
+      502,
+    );
   const bytes = Buffer.from(await source.arrayBuffer());
 
   const storage = readStorageConfig();
   const s3 = createS3Client(storage, 'internal');
   const extension = (session.fileName.split('.').pop() ?? 'docx').toLowerCase();
-  const contentType = CONTENT_TYPE_BY_EXTENSION[extension] ?? 'application/octet-stream';
-  const storageKey = buildStorageKey(session.contractId, session.fileName, randomUUID());
-  await s3.send(new PutObjectCommand({ Bucket: storage.bucketVersions, Key: storageKey, Body: bytes, ContentType: contentType }));
+  const contentType =
+    CONTENT_TYPE_BY_EXTENSION[extension] ?? 'application/octet-stream';
+  const storageKey = buildStorageKey(
+    session.contractId,
+    session.fileName,
+    randomUUID(),
+  );
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: storage.bucketVersions,
+      Key: storageKey,
+      Body: bytes,
+      ContentType: contentType,
+    }),
+  );
 
   const stored = await storeDocumentVersion(s3, storage, {
     actor: 'Browser editor',
@@ -78,17 +116,30 @@ const handler = async (event: RoutePayload) => {
     contentType,
     source: 'INTERNAL',
     authoringSurface: 'BROWSER_EDITOR',
-    note: payload.status === 6 ? 'Force-saved from the browser editor' : 'Saved from the browser editor',
+    note:
+      payload.status === 6
+        ? 'Force-saved from the browser editor'
+        : 'Saved from the browser editor',
   });
 
-  return json({ error: 0, documentVersionId: stored.id, versionNumber: stored.versionNumber });
+  return json({
+    error: 0,
+    documentVersionId: stored.id,
+    versionNumber: stored.versionNumber,
+  });
 };
 
 export default defineLogicFunction({
   universalIdentifier: 'b55e2e83-8664-4800-b3ba-3cd65878e02a',
   name: 'editor-callback',
-  description: 'OnlyOffice save callback: stores the saved document as a new Document Version',
+  description:
+    'OnlyOffice save callback: stores the saved document as a new Document Version',
   timeoutSeconds: 120,
   handler,
-  httpRouteTriggerSettings: { path: '/editor/callback', httpMethod: 'POST', isAuthRequired: false, forwardedRequestHeaders: ['content-type'] },
+  httpRouteTriggerSettings: {
+    path: '/editor/callback',
+    httpMethod: 'POST',
+    isAuthRequired: false,
+    forwardedRequestHeaders: ['content-type'],
+  },
 });

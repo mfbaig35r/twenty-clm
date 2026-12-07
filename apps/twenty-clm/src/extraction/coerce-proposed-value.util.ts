@@ -13,23 +13,34 @@ export type ContractPatch = Partial<{
 }>;
 
 /** Turns a proposal's display value into the contract field's shape, or explains why it cannot. */
-export const coerceProposedValue = (field: Exclude<ExtractableField, 'counterpartyName'>, value: string): { patch: ContractPatch } | { error: string } => {
+export const coerceProposedValue = (
+  field: Exclude<ExtractableField, 'counterpartyName'>,
+  value: string,
+): { patch: ContractPatch } | { error: string } => {
   const v = value.trim();
   switch (field) {
     case 'name':
-      return v.length >= 3 ? { patch: { name: v.slice(0, 200) } } : { error: 'too short for a title' };
+      return v.length >= 3
+        ? { patch: { name: v.slice(0, 200) } }
+        : { error: 'too short for a title' };
     case 'contractType': {
       const t = v.toUpperCase().replace(/[^A-Z]/g, '');
-      return (CONTRACT_TYPES as readonly string[]).includes(t) ? { patch: { contractType: t } } : { error: `"${v}" is not one of ${CONTRACT_TYPES.join(', ')}` };
+      return (CONTRACT_TYPES as readonly string[]).includes(t)
+        ? { patch: { contractType: t } }
+        : { error: `"${v}" is not one of ${CONTRACT_TYPES.join(', ')}` };
     }
     case 'effectiveDate':
     case 'endDate': {
       const iso = parseDate(v);
-      return iso ? { patch: { [field]: iso } } : { error: `"${v}" is not a date` };
+      return iso
+        ? { patch: { [field]: iso } }
+        : { error: `"${v}" is not a date` };
     }
     case 'noticePeriodDays': {
       const n = Number(v.replace(/[^\d.]/g, ''));
-      return Number.isFinite(n) && n > 0 ? { patch: { noticePeriodDays: Math.round(n) } } : { error: `"${v}" is not a number of days` };
+      return Number.isFinite(n) && n > 0
+        ? { patch: { noticePeriodDays: Math.round(n) } }
+        : { error: `"${v}" is not a number of days` };
     }
     case 'autoRenew': {
       if (/^(true|yes)$/i.test(v)) return { patch: { autoRenew: true } };
@@ -39,10 +50,24 @@ export const coerceProposedValue = (field: Exclude<ExtractableField, 'counterpar
     case 'governingLaw':
       return v ? { patch: { governingLaw: v } } : { error: 'empty' };
     case 'value': {
-      const m = v.match(/^([A-Za-z]{3}|[£$€])?\s*([\d,]+(?:\.\d+)?)\s*([A-Za-z]{3})?$/);
+      const m = v.match(
+        /^([A-Za-z]{3}|[£$€])?\s*([\d,]+(?:\.\d+)?)\s*([A-Za-z]{3})?$/,
+      );
       if (!m) return { error: `"${v}" is not an amount` };
-      const currency = ({ '£': 'GBP', $: 'USD', '€': 'EUR' } as Record<string, string>)[m[1] ?? ''] ?? (m[1] ?? m[3] ?? 'GBP').toUpperCase();
-      return { patch: { value: { amountMicros: Math.round(Number(m[2].replace(/,/g, '')) * 1_000_000), currencyCode: currency } } };
+      const currency =
+        ({ '£': 'GBP', $: 'USD', '€': 'EUR' } as Record<string, string>)[
+          m[1] ?? ''
+        ] ?? (m[1] ?? m[3] ?? 'GBP').toUpperCase();
+      return {
+        patch: {
+          value: {
+            amountMicros: Math.round(
+              Number(m[2].replace(/,/g, '')) * 1_000_000,
+            ),
+            currencyCode: currency,
+          },
+        },
+      };
     }
   }
 };

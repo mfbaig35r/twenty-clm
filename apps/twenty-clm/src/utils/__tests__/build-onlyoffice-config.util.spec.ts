@@ -20,6 +20,9 @@ describe('buildOnlyofficeConfig', () => {
 
   it('turns tracked changes on and force save', () => {
     expect(config.editorConfig.customization.forcesave).toBe(true);
-    expect((config.editorConfig.customization.review as { trackChanges: boolean }).trackChanges).toBe(true);
+    expect(
+      (config.editorConfig.customization.review as { trackChanges: boolean })
+        .trackChanges,
+    ).toBe(true);
   });
 });

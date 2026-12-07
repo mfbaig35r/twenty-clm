@@ -12,11 +12,16 @@ const docx = (documentXml: string): Buffer => {
 
 describe('extractPlaceholders', () => {
   it('finds placeholders even when Word splits them across runs', () => {
-    const xml = '<w:document><w:body><w:p><w:r><w:t>Between {counter</w:t></w:r><w:r><w:t>party} and {owner}</w:t></w:r></w:p><w:p><w:r><w:t>{owner} again</w:t></w:r></w:p></w:body></w:document>';
+    const xml =
+      '<w:document><w:body><w:p><w:r><w:t>Between {counter</w:t></w:r><w:r><w:t>party} and {owner}</w:t></w:r></w:p><w:p><w:r><w:t>{owner} again</w:t></w:r></w:p></w:body></w:document>';
     expect(extractPlaceholders(docx(xml))).toEqual(['counterparty', 'owner']);
   });
 
   it('ignores braces that are not placeholders', () => {
-    expect(extractPlaceholders(docx('<w:p><w:r><w:t>{ not one } {1bad} {}</w:t></w:r></w:p>'))).toEqual([]);
+    expect(
+      extractPlaceholders(
+        docx('<w:p><w:r><w:t>{ not one } {1bad} {}</w:t></w:r></w:p>'),
+      ),
+    ).toEqual([]);
   });
 });

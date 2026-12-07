@@ -21,7 +21,9 @@ describe('stubProvider', () => {
     expect(byField.effectiveDate.value).toBe('2027-01-01');
     expect(byField.value.value).toBe('GBP 125000');
     expect(byField.counterpartyName.value).toBe('Acme Corporation');
-    expect(byField.governingLaw.quote).toContain('governed by the laws of England and Wales');
+    expect(byField.governingLaw.quote).toContain(
+      'governed by the laws of England and Wales',
+    );
     for (const p of proposals) expect(p.confidence).toBeLessThanOrEqual(0.7);
   });
 
@@ -36,7 +38,9 @@ This Hydrogen Supply Agreement (this "Agreement") is made and entered into as of
 1. Term. This Agreement shall commence on the Effective Date and continue until December 31, 2029, unless terminated earlier. Either party may terminate for convenience upon one hundred eighty (180) days' written notice.
 3. Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the State of New York.`;
   it('reads the start, the end, the notice and the state', async () => {
-    const byField = Object.fromEntries((await stubProvider.extract(SUPPLY)).map((p) => [p.field, p.value]));
+    const byField = Object.fromEntries(
+      (await stubProvider.extract(SUPPLY)).map((p) => [p.field, p.value]),
+    );
     expect(byField.effectiveDate).toBe('2024-03-01');
     expect(byField.endDate).toBe('2029-12-31');
     expect(byField.noticePeriodDays).toBe('180');
@@ -55,19 +59,39 @@ describe('parseDate', () => {
 
 describe('coerceProposedValue', () => {
   it('shapes values for the contract fields and refuses what it cannot', () => {
-    expect(coerceProposedValue('endDate', '31 December 2027')).toEqual({ patch: { endDate: '2027-12-31' } });
-    expect(coerceProposedValue('noticePeriodDays', '90 days')).toEqual({ patch: { noticePeriodDays: 90 } });
-    expect(coerceProposedValue('autoRenew', 'true')).toEqual({ patch: { autoRenew: true } });
-    expect(coerceProposedValue('value', 'GBP 125000')).toEqual({ patch: { value: { amountMicros: 125_000_000_000, currencyCode: 'GBP' } } });
-    expect(coerceProposedValue('value', '£1,500.50')).toEqual({ patch: { value: { amountMicros: 1_500_500_000, currencyCode: 'GBP' } } });
-    expect(coerceProposedValue('effectiveDate', 'whenever')).toEqual({ error: '"whenever" is not a date' });
+    expect(coerceProposedValue('endDate', '31 December 2027')).toEqual({
+      patch: { endDate: '2027-12-31' },
+    });
+    expect(coerceProposedValue('noticePeriodDays', '90 days')).toEqual({
+      patch: { noticePeriodDays: 90 },
+    });
+    expect(coerceProposedValue('autoRenew', 'true')).toEqual({
+      patch: { autoRenew: true },
+    });
+    expect(coerceProposedValue('value', 'GBP 125000')).toEqual({
+      patch: { value: { amountMicros: 125_000_000_000, currencyCode: 'GBP' } },
+    });
+    expect(coerceProposedValue('value', '£1,500.50')).toEqual({
+      patch: { value: { amountMicros: 1_500_500_000, currencyCode: 'GBP' } },
+    });
+    expect(coerceProposedValue('effectiveDate', 'whenever')).toEqual({
+      error: '"whenever" is not a date',
+    });
   });
 });
 
 describe('parseProposals', () => {
   it('keeps well-formed proposals for known fields and drops the rest', () => {
-    const reply = 'Here you go:\n[{"field":"governingLaw","value":"Scotland","confidence":0.9,"quote":"laws of Scotland"},{"field":"madeUp","value":"x","confidence":1,"quote":"q"},{"field":"endDate","value":"2027-01-01","confidence":2,"quote":""}]';
-    expect(parseProposals(reply)).toEqual([{ field: 'governingLaw', value: 'Scotland', confidence: 0.9, quote: 'laws of Scotland' }]);
+    const reply =
+      'Here you go:\n[{"field":"governingLaw","value":"Scotland","confidence":0.9,"quote":"laws of Scotland"},{"field":"madeUp","value":"x","confidence":1,"quote":"q"},{"field":"endDate","value":"2027-01-01","confidence":2,"quote":""}]';
+    expect(parseProposals(reply)).toEqual([
+      {
+        field: 'governingLaw',
+        value: 'Scotland',
+        confidence: 0.9,
+        quote: 'laws of Scotland',
+      },
+    ]);
     expect(parseProposals('no json here')).toEqual([]);
   });
 });
@@ -76,7 +100,15 @@ describe('selectProvider', () => {
   it('is off by default, stub on request, and refuses anthropic without a key', () => {
     expect(selectProvider({})).toBeNull();
     expect(selectProvider({ AI_PROVIDER: 'stub' })?.name).toBe('stub');
-    expect(() => selectProvider({ AI_PROVIDER: 'anthropic' })).toThrow(/AI_API_KEY/);
-    expect(selectProvider({ AI_PROVIDER: 'anthropic', AI_API_KEY: 'k', AI_MODEL: 'm' })).toMatchObject({ name: 'anthropic', model: 'm' });
+    expect(() => selectProvider({ AI_PROVIDER: 'anthropic' })).toThrow(
+      /AI_API_KEY/,
+    );
+    expect(
+      selectProvider({
+        AI_PROVIDER: 'anthropic',
+        AI_API_KEY: 'k',
+        AI_MODEL: 'm',
+      }),
+    ).toMatchObject({ name: 'anthropic', model: 'm' });
   });
 });

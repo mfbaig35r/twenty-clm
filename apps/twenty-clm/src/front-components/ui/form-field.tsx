@@ -1,7 +1,11 @@
 import { type ReactNode } from 'react';
 import { Field } from 'twenty-ui/primitives/input';
 
-type FormFieldProps = { label: string; description?: string; children: ReactNode };
+type FormFieldProps = {
+  label: string;
+  description?: string;
+  children: ReactNode;
+};
 
 /** Label above control, optional helper text below: the one vertical rhythm every form in the app uses. */
 export const FormField = ({ label, description, children }: FormFieldProps) => (

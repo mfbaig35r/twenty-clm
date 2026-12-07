@@ -15,9 +15,11 @@ export default defineObject({
   namePlural: 'contracts',
   labelSingular: 'Contract',
   labelPlural: 'Contracts',
-  description: 'A contract moving through intake, drafting, negotiation, approval, signature and post-signature.',
+  description:
+    'A contract moving through intake, drafting, negotiation, approval, signature and post-signature.',
   icon: 'IconFileText',
-  labelIdentifierFieldMetadataUniversalIdentifier: 'd125d7e8-729f-4733-a96b-46ad9a840bf9',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    'd125d7e8-729f-4733-a96b-46ad9a840bf9',
   fields: [
     {
       universalIdentifier: 'd125d7e8-729f-4733-a96b-46ad9a840bf9',
@@ -35,11 +37,36 @@ export default defineObject({
       defaultValue: "'OTHER'",
       options: [
         { value: 'NDA', label: 'NDA', position: 0, color: 'sky' },
-        { value: 'MSA', label: 'Master services agreement', position: 1, color: 'blue' },
-        { value: 'SOW', label: 'Statement of work', position: 2, color: 'iris' },
-        { value: 'SAAS', label: 'SaaS subscription', position: 3, color: 'violet' },
-        { value: 'VENDOR', label: 'Vendor / supplier', position: 4, color: 'purple' },
-        { value: 'EMPLOYMENT', label: 'Employment', position: 5, color: 'pink' },
+        {
+          value: 'MSA',
+          label: 'Master services agreement',
+          position: 1,
+          color: 'blue',
+        },
+        {
+          value: 'SOW',
+          label: 'Statement of work',
+          position: 2,
+          color: 'iris',
+        },
+        {
+          value: 'SAAS',
+          label: 'SaaS subscription',
+          position: 3,
+          color: 'violet',
+        },
+        {
+          value: 'VENDOR',
+          label: 'Vendor / supplier',
+          position: 4,
+          color: 'purple',
+        },
+        {
+          value: 'EMPLOYMENT',
+          label: 'Employment',
+          position: 5,
+          color: 'pink',
+        },
         { value: 'LICENSE', label: 'Licence', position: 6, color: 'turquoise' },
         { value: 'LEASE', label: 'Lease', position: 7, color: 'mint' },
         { value: 'OTHER', label: 'Other', position: 8, color: 'gray' },
@@ -55,15 +82,35 @@ export default defineObject({
       options: [
         { value: 'REQUESTED', label: 'Requested', position: 0, color: 'gray' },
         { value: 'DRAFT', label: 'Draft', position: 1, color: 'sky' },
-        { value: 'IN_NEGOTIATION', label: 'In negotiation', position: 2, color: 'blue' },
-        { value: 'PENDING_APPROVAL', label: 'Pending approval', position: 3, color: 'amber' },
+        {
+          value: 'IN_NEGOTIATION',
+          label: 'In negotiation',
+          position: 2,
+          color: 'blue',
+        },
+        {
+          value: 'PENDING_APPROVAL',
+          label: 'Pending approval',
+          position: 3,
+          color: 'amber',
+        },
         { value: 'APPROVED', label: 'Approved', position: 4, color: 'lime' },
-        { value: 'OUT_FOR_SIGNATURE', label: 'Out for signature', position: 5, color: 'orange' },
+        {
+          value: 'OUT_FOR_SIGNATURE',
+          label: 'Out for signature',
+          position: 5,
+          color: 'orange',
+        },
         { value: 'SIGNED', label: 'Signed', position: 6, color: 'green' },
         { value: 'ACTIVE', label: 'Active', position: 7, color: 'jade' },
         { value: 'EXPIRING', label: 'Expiring', position: 8, color: 'yellow' },
         { value: 'RENEWED', label: 'Renewed', position: 9, color: 'mint' },
-        { value: 'TERMINATED', label: 'Terminated', position: 10, color: 'red' },
+        {
+          value: 'TERMINATED',
+          label: 'Terminated',
+          position: 10,
+          color: 'red',
+        },
         { value: 'EXPIRED', label: 'Expired', position: 11, color: 'brown' },
       ],
     },
@@ -134,8 +181,10 @@ export default defineObject({
       name: 'counterparty',
       label: 'Counterparty',
       icon: 'IconBuilding',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.company.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: 'c988d1ae-8f94-4a79-8977-298a14e9fc57',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.company.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'c988d1ae-8f94-4a79-8977-298a14e9fc57',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -148,8 +197,10 @@ export default defineObject({
       name: 'counterpartyContact',
       label: 'Counterparty contact',
       icon: 'IconUser',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.person.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: 'edc51247-4186-4b2f-bf83-24e3c17fec72',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.person.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'edc51247-4186-4b2f-bf83-24e3c17fec72',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -162,8 +213,10 @@ export default defineObject({
       name: 'owner',
       label: 'Owner',
       icon: 'IconUserCircle',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.workspaceMember.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: 'a560b898-828f-4779-8c96-ae3137f21fc3',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.workspaceMember.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'a560b898-828f-4779-8c96-ae3137f21fc3',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -177,7 +230,8 @@ export default defineObject({
       label: 'Template',
       icon: 'IconTemplate',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.template,
-      relationTargetFieldMetadataUniversalIdentifier: '3d6cc9c8-e9d9-41c5-b6a9-d097e2dcdf3c',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '3d6cc9c8-e9d9-41c5-b6a9-d097e2dcdf3c',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -191,7 +245,8 @@ export default defineObject({
       label: 'Matter',
       icon: 'IconFolder',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.matter,
-      relationTargetFieldMetadataUniversalIdentifier: '159e5f38-767f-429c-9b4a-c39a4691a919',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '159e5f38-767f-429c-9b4a-c39a4691a919',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -204,8 +259,10 @@ export default defineObject({
       name: 'documentVersions',
       label: 'Versions',
       icon: 'IconVersions',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentVersion,
-      relationTargetFieldMetadataUniversalIdentifier: 'b36caf0a-2f23-4a7d-a8ac-9da6e07cfabb',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentVersion,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'b36caf0a-2f23-4a7d-a8ac-9da6e07cfabb',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -215,7 +272,8 @@ export default defineObject({
       label: 'Obligations',
       icon: 'IconChecklist',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.obligation,
-      relationTargetFieldMetadataUniversalIdentifier: '2c1e9312-4d4a-4977-9d14-ce62880053e8',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '2c1e9312-4d4a-4977-9d14-ce62880053e8',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -225,7 +283,8 @@ export default defineObject({
       label: 'Approvals',
       icon: 'IconCircleCheck',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.approval,
-      relationTargetFieldMetadataUniversalIdentifier: 'e796e5ef-2eb8-4630-8d43-1da5c9038866',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'e796e5ef-2eb8-4630-8d43-1da5c9038866',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -234,8 +293,10 @@ export default defineObject({
       name: 'signatureRequests',
       label: 'Signature requests',
       icon: 'IconSignature',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.signatureRequest,
-      relationTargetFieldMetadataUniversalIdentifier: '9efb150f-177b-4ba9-8a93-3785d13adaca',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.signatureRequest,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '9efb150f-177b-4ba9-8a93-3785d13adaca',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -245,7 +306,8 @@ export default defineObject({
       label: 'Document events',
       icon: 'IconHistory',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEvent,
-      relationTargetFieldMetadataUniversalIdentifier: '29552056-447d-4a99-b160-c3ecbfd636f1',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '29552056-447d-4a99-b160-c3ecbfd636f1',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -254,8 +316,10 @@ export default defineObject({
       name: 'extractionProposals',
       label: 'Extraction proposals',
       icon: 'IconSparkles',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.extractionProposal,
-      relationTargetFieldMetadataUniversalIdentifier: '1a1da19f-0552-4b15-aa0a-5b4fe04059ae',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.extractionProposal,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '1a1da19f-0552-4b15-aa0a-5b4fe04059ae',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -264,8 +328,10 @@ export default defineObject({
       name: 'documentClauses',
       label: 'Document clauses',
       icon: 'IconListNumbers',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentClause,
-      relationTargetFieldMetadataUniversalIdentifier: 'c29be6e1-d919-436f-a5c2-b39fe0cb1c5f',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentClause,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'c29be6e1-d919-436f-a5c2-b39fe0cb1c5f',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -274,8 +340,10 @@ export default defineObject({
       name: 'documentEntities',
       label: 'Document facts',
       icon: 'IconTags',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEntity,
-      relationTargetFieldMetadataUniversalIdentifier: '3e977156-86b3-4ec5-8b36-28022444ed81',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentEntity,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '3e977156-86b3-4ec5-8b36-28022444ed81',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -284,7 +352,8 @@ export default defineObject({
       name: 'digest',
       label: 'Digest',
       icon: 'IconAlignLeft',
-      description: 'A short model-written summary of the latest document: who, what, how long, how much, how it ends, which law. Every sentence cites the clause it rests on as [§path].',
+      description:
+        'A short model-written summary of the latest document: who, what, how long, how much, how it ends, which law. Every sentence cites the clause it rests on as [§path].',
       isSearchable: true,
       universalSettings: { displayedMaxRows: 8 },
     },

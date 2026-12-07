@@ -1,4 +1,10 @@
-import { FieldType, NumberDataType, OnDeleteAction, RelationType, defineObject } from 'twenty-sdk/define';
+import {
+  FieldType,
+  NumberDataType,
+  OnDeleteAction,
+  RelationType,
+  defineObject,
+} from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
@@ -12,15 +18,47 @@ export default defineObject({
   namePlural: 'documentClauses',
   labelSingular: 'Document clause',
   labelPlural: 'Document clauses',
-  description: 'A clause of a document version: path, heading, text, offsets, hash and type. Written only by the app.',
+  description:
+    'A clause of a document version: path, heading, text, offsets, hash and type. Written only by the app.',
   icon: 'IconListNumbers',
-  disabledObjectPermissionActions: ['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords'],
-  labelIdentifierFieldMetadataUniversalIdentifier: '12a58b30-5a84-4536-93b9-bdc87b2b7baf',
+  disabledObjectPermissionActions: [
+    'canUpdateObjectRecords',
+    'canSoftDeleteObjectRecords',
+    'canDestroyObjectRecords',
+  ],
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    '12a58b30-5a84-4536-93b9-bdc87b2b7baf',
   fields: [
-    { universalIdentifier: '12a58b30-5a84-4536-93b9-bdc87b2b7baf', type: FieldType.TEXT, name: 'name', label: 'Clause', icon: 'IconAbc' },
-    { universalIdentifier: '3fa904a6-adf8-4c5b-b272-b706a9435486', type: FieldType.TEXT, name: 'clausePath', label: 'Path', icon: 'IconHierarchy', description: 'Dotted position in the document, e.g. 12.3' },
-    { universalIdentifier: '06e6f42d-ea2f-4d5e-ae22-5056cde7529b', type: FieldType.TEXT, name: 'heading', label: 'Heading', icon: 'IconH2' },
-    { universalIdentifier: '4ad6439d-9ac5-449d-9fcf-1e9c593c72aa', type: FieldType.TEXT, name: 'number', label: 'Number', icon: 'IconHash', description: 'The number as written in the document, e.g. 12.3 or (a)' },
+    {
+      universalIdentifier: '12a58b30-5a84-4536-93b9-bdc87b2b7baf',
+      type: FieldType.TEXT,
+      name: 'name',
+      label: 'Clause',
+      icon: 'IconAbc',
+    },
+    {
+      universalIdentifier: '3fa904a6-adf8-4c5b-b272-b706a9435486',
+      type: FieldType.TEXT,
+      name: 'clausePath',
+      label: 'Path',
+      icon: 'IconHierarchy',
+      description: 'Dotted position in the document, e.g. 12.3',
+    },
+    {
+      universalIdentifier: '06e6f42d-ea2f-4d5e-ae22-5056cde7529b',
+      type: FieldType.TEXT,
+      name: 'heading',
+      label: 'Heading',
+      icon: 'IconH2',
+    },
+    {
+      universalIdentifier: '4ad6439d-9ac5-449d-9fcf-1e9c593c72aa',
+      type: FieldType.TEXT,
+      name: 'number',
+      label: 'Number',
+      icon: 'IconHash',
+      description: 'The number as written in the document, e.g. 12.3 or (a)',
+    },
     {
       universalIdentifier: '35ac5ea3-1cd5-4e33-8f15-5c54f7ff1075',
       type: FieldType.NUMBER,
@@ -79,7 +117,8 @@ export default defineObject({
       name: 'subject',
       label: 'Subject',
       icon: 'IconTag',
-      description: 'What the clause regulates, in a few words, named by the model (or taken from the heading when no model is configured)',
+      description:
+        'What the clause regulates, in a few words, named by the model (or taken from the heading when no model is configured)',
       isSearchable: true,
     },
     {
@@ -95,7 +134,14 @@ export default defineObject({
         { value: 'PARENT', label: 'Inherited', position: 2, color: 'sky' },
       ],
     },
-    { universalIdentifier: '0ed52d99-4166-4b04-818e-eb669857d578', type: FieldType.TEXT, name: 'sha256', label: 'SHA-256', icon: 'IconFingerprint', description: 'Hash of the clause text' },
+    {
+      universalIdentifier: '0ed52d99-4166-4b04-818e-eb669857d578',
+      type: FieldType.TEXT,
+      name: 'sha256',
+      label: 'SHA-256',
+      icon: 'IconFingerprint',
+      description: 'Hash of the clause text',
+    },
     {
       universalIdentifier: '6c4b65e2-9860-4514-884c-3c295421d0fd',
       type: FieldType.SELECT,
@@ -104,27 +150,97 @@ export default defineObject({
       icon: 'IconTag',
       defaultValue: "'OTHER'",
       options: [
-        { value: 'DEFINITIONS', label: 'Definitions', position: 0, color: 'gray' },
+        {
+          value: 'DEFINITIONS',
+          label: 'Definitions',
+          position: 0,
+          color: 'gray',
+        },
         { value: 'PARTIES', label: 'Parties', position: 1, color: 'gray' },
         { value: 'RECITALS', label: 'Recitals', position: 2, color: 'gray' },
         { value: 'TERM', label: 'Term', position: 3, color: 'blue' },
-        { value: 'TERMINATION', label: 'Termination', position: 4, color: 'red' },
+        {
+          value: 'TERMINATION',
+          label: 'Termination',
+          position: 4,
+          color: 'red',
+        },
         { value: 'PAYMENT', label: 'Payment', position: 5, color: 'green' },
         { value: 'PRICING', label: 'Pricing', position: 6, color: 'green' },
-        { value: 'CONFIDENTIALITY', label: 'Confidentiality', position: 7, color: 'purple' },
-        { value: 'INTELLECTUAL_PROPERTY', label: 'Intellectual property', position: 8, color: 'violet' },
-        { value: 'INDEMNITY', label: 'Indemnity', position: 9, color: 'orange' },
-        { value: 'LIABILITY', label: 'Limitation of liability', position: 10, color: 'orange' },
-        { value: 'WARRANTIES', label: 'Warranties', position: 11, color: 'yellow' },
-        { value: 'GOVERNING_LAW', label: 'Governing law', position: 12, color: 'sky' },
+        {
+          value: 'CONFIDENTIALITY',
+          label: 'Confidentiality',
+          position: 7,
+          color: 'purple',
+        },
+        {
+          value: 'INTELLECTUAL_PROPERTY',
+          label: 'Intellectual property',
+          position: 8,
+          color: 'violet',
+        },
+        {
+          value: 'INDEMNITY',
+          label: 'Indemnity',
+          position: 9,
+          color: 'orange',
+        },
+        {
+          value: 'LIABILITY',
+          label: 'Limitation of liability',
+          position: 10,
+          color: 'orange',
+        },
+        {
+          value: 'WARRANTIES',
+          label: 'Warranties',
+          position: 11,
+          color: 'yellow',
+        },
+        {
+          value: 'GOVERNING_LAW',
+          label: 'Governing law',
+          position: 12,
+          color: 'sky',
+        },
         { value: 'DISPUTES', label: 'Disputes', position: 13, color: 'sky' },
-        { value: 'NOTICES', label: 'Notices', position: 14, color: 'turquoise' },
-        { value: 'ASSIGNMENT', label: 'Assignment', position: 15, color: 'turquoise' },
-        { value: 'FORCE_MAJEURE', label: 'Force majeure', position: 16, color: 'mint' },
+        {
+          value: 'NOTICES',
+          label: 'Notices',
+          position: 14,
+          color: 'turquoise',
+        },
+        {
+          value: 'ASSIGNMENT',
+          label: 'Assignment',
+          position: 15,
+          color: 'turquoise',
+        },
+        {
+          value: 'FORCE_MAJEURE',
+          label: 'Force majeure',
+          position: 16,
+          color: 'mint',
+        },
         { value: 'INSURANCE', label: 'Insurance', position: 17, color: 'mint' },
-        { value: 'DATA_PROTECTION', label: 'Data protection', position: 18, color: 'pink' },
-        { value: 'NON_COMPETE', label: 'Non-compete', position: 19, color: 'pink' },
-        { value: 'SIGNATURES', label: 'Signatures', position: 20, color: 'gray' },
+        {
+          value: 'DATA_PROTECTION',
+          label: 'Data protection',
+          position: 18,
+          color: 'pink',
+        },
+        {
+          value: 'NON_COMPETE',
+          label: 'Non-compete',
+          position: 19,
+          color: 'pink',
+        },
+        {
+          value: 'SIGNATURES',
+          label: 'Signatures',
+          position: 20,
+          color: 'gray',
+        },
         { value: 'SCHEDULE', label: 'Schedule', position: 21, color: 'gray' },
         { value: 'OTHER', label: 'Other', position: 22, color: 'gray' },
       ],
@@ -147,9 +263,15 @@ export default defineObject({
       name: 'documentVersion',
       label: 'Document version',
       icon: 'IconVersions',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentVersion,
-      relationTargetFieldMetadataUniversalIdentifier: '7f3ee36c-fee3-4901-8e8e-044c4a03bcf6',
-      universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.CASCADE, joinColumnName: 'documentVersionId' },
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentVersion,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '7f3ee36c-fee3-4901-8e8e-044c4a03bcf6',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.CASCADE,
+        joinColumnName: 'documentVersionId',
+      },
     },
     {
       universalIdentifier: 'c29be6e1-d919-436f-a5c2-b39fe0cb1c5f',
@@ -158,8 +280,13 @@ export default defineObject({
       label: 'Contract',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: '2a6cc8b5-48f0-45ac-bfaf-99b0c2a5f441',
-      universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.CASCADE, joinColumnName: 'contractId' },
+      relationTargetFieldMetadataUniversalIdentifier:
+        '2a6cc8b5-48f0-45ac-bfaf-99b0c2a5f441',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.CASCADE,
+        joinColumnName: 'contractId',
+      },
     },
     {
       universalIdentifier: 'c472f2af-cd09-41bc-8412-4c991f8716b0',
@@ -167,8 +294,10 @@ export default defineObject({
       name: 'documentEntities',
       label: 'Facts',
       icon: 'IconTags',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentEntity,
-      relationTargetFieldMetadataUniversalIdentifier: 'aece9810-f8d9-4a01-b4b5-2b14a874d7b6',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentEntity,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'aece9810-f8d9-4a01-b4b5-2b14a874d7b6',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -177,8 +306,10 @@ export default defineObject({
       name: 'extractionProposals',
       label: 'Extraction proposals',
       icon: 'IconSparkles',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.extractionProposal,
-      relationTargetFieldMetadataUniversalIdentifier: '22b86a07-9c00-49ee-96ee-5bee530a7c3e',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.extractionProposal,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '22b86a07-9c00-49ee-96ee-5bee530a7c3e',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
     {
@@ -187,7 +318,8 @@ export default defineObject({
       name: 'summary',
       label: 'Summary',
       icon: 'IconAlignLeft',
-      description: 'One sentence on what the clause does, written by the model from the clause text',
+      description:
+        'One sentence on what the clause does, written by the model from the clause text',
       isSearchable: true,
       universalSettings: { displayedMaxRows: 3 },
     },
@@ -198,7 +330,8 @@ export default defineObject({
       label: 'Obligations',
       icon: 'IconChecklist',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.obligation,
-      relationTargetFieldMetadataUniversalIdentifier: '712403c3-12ac-49bb-811c-237a6e5ad5dc',
+      relationTargetFieldMetadataUniversalIdentifier:
+        '712403c3-12ac-49bb-811c-237a6e5ad5dc',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
   ],

@@ -15,9 +15,11 @@ export default defineObject({
   namePlural: 'obligations',
   labelSingular: 'Obligation',
   labelPlural: 'Obligations',
-  description: 'A dated obligation on a contract: renewal notice, payment, deliverable, report.',
+  description:
+    'A dated obligation on a contract: renewal notice, payment, deliverable, report.',
   icon: 'IconChecklist',
-  labelIdentifierFieldMetadataUniversalIdentifier: 'ae651d2a-f792-4a3b-ae0a-6e61cb1004ea',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    'ae651d2a-f792-4a3b-ae0a-6e61cb1004ea',
   fields: [
     {
       universalIdentifier: 'ae651d2a-f792-4a3b-ae0a-6e61cb1004ea',
@@ -34,10 +36,20 @@ export default defineObject({
       icon: 'IconTag',
       defaultValue: "'OTHER'",
       options: [
-        { value: 'RENEWAL_NOTICE', label: 'Renewal notice', position: 0, color: 'orange' },
+        {
+          value: 'RENEWAL_NOTICE',
+          label: 'Renewal notice',
+          position: 0,
+          color: 'orange',
+        },
         { value: 'EXPIRY', label: 'Expiry', position: 1, color: 'red' },
         { value: 'PAYMENT', label: 'Payment', position: 2, color: 'green' },
-        { value: 'DELIVERABLE', label: 'Deliverable', position: 3, color: 'blue' },
+        {
+          value: 'DELIVERABLE',
+          label: 'Deliverable',
+          position: 3,
+          color: 'blue',
+        },
         { value: 'REPORTING', label: 'Reporting', position: 4, color: 'iris' },
         { value: 'OTHER', label: 'Other', position: 5, color: 'gray' },
       ],
@@ -97,7 +109,12 @@ export default defineObject({
       options: [
         { value: 'OPEN', label: 'No decision yet', position: 0, color: 'gray' },
         { value: 'RENEWED', label: 'Renewed', position: 1, color: 'green' },
-        { value: 'RENEGOTIATED', label: 'Renegotiating', position: 2, color: 'blue' },
+        {
+          value: 'RENEGOTIATED',
+          label: 'Renegotiating',
+          position: 2,
+          color: 'blue',
+        },
         { value: 'TERMINATED', label: 'Terminated', position: 3, color: 'red' },
         { value: 'COMPLETED', label: 'Completed', position: 4, color: 'jade' },
         { value: 'CANCELLED', label: 'Cancelled', position: 5, color: 'brown' },
@@ -119,7 +136,8 @@ export default defineObject({
       label: 'Contract',
       icon: 'IconFileText',
       relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
-      relationTargetFieldMetadataUniversalIdentifier: 'ca743ec2-c1ab-4b51-b070-7079c77645fe',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'ca743ec2-c1ab-4b51-b070-7079c77645fe',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
@@ -132,8 +150,10 @@ export default defineObject({
       name: 'owner',
       label: 'Owner',
       icon: 'IconUserCircle',
-      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT.workspaceMember.universalIdentifier,
-      relationTargetFieldMetadataUniversalIdentifier: '20ba1864-733b-4586-959f-e51d2035f782',
+      relationTargetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECT.workspaceMember.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '20ba1864-733b-4586-959f-e51d2035f782',
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.SET_NULL,
@@ -146,12 +166,23 @@ export default defineObject({
       name: 'source',
       label: 'Source',
       icon: 'IconRobot',
-      description: 'Who raised this obligation: a person, the daily renewal sweep, or the model reading the document',
+      description:
+        'Who raised this obligation: a person, the daily renewal sweep, or the model reading the document',
       defaultValue: "'MANUAL'",
       options: [
         { value: 'MANUAL', label: 'Entered', position: 0, color: 'gray' },
-        { value: 'SWEEP', label: 'Renewal sweep', position: 1, color: 'orange' },
-        { value: 'MODEL', label: 'Read from the document', position: 2, color: 'violet' },
+        {
+          value: 'SWEEP',
+          label: 'Renewal sweep',
+          position: 1,
+          color: 'orange',
+        },
+        {
+          value: 'MODEL',
+          label: 'Read from the document',
+          position: 2,
+          color: 'violet',
+        },
       ],
     },
     {
@@ -160,12 +191,35 @@ export default defineObject({
       name: 'proposed',
       label: 'Proposed',
       icon: 'IconSparkles',
-      description: 'Read from the document and waiting for a person to accept or dismiss it; not yet a live obligation',
+      description:
+        'Read from the document and waiting for a person to accept or dismiss it; not yet a live obligation',
       defaultValue: false,
     },
-    { universalIdentifier: 'e21af623-a2d0-45ed-af0e-84c58331769a', type: FieldType.TEXT, name: 'obligor', label: 'Who must', icon: 'IconUserCircle', description: 'The party that owes the obligation, as the document names it' },
-    { universalIdentifier: '6f962d07-0fc5-4142-8361-bc325b077bbe', type: FieldType.TEXT, name: 'obligee', label: 'To whom', icon: 'IconUserCircle' },
-    { universalIdentifier: 'd356ca58-1b25-4628-9910-6ffff9ff70be', type: FieldType.TEXT, name: 'trigger', label: 'When', icon: 'IconClock', description: 'The event or period that makes it due, in the document\'s words: on each anniversary, within 30 days of invoice, at Closing' },
+    {
+      universalIdentifier: 'e21af623-a2d0-45ed-af0e-84c58331769a',
+      type: FieldType.TEXT,
+      name: 'obligor',
+      label: 'Who must',
+      icon: 'IconUserCircle',
+      description:
+        'The party that owes the obligation, as the document names it',
+    },
+    {
+      universalIdentifier: '6f962d07-0fc5-4142-8361-bc325b077bbe',
+      type: FieldType.TEXT,
+      name: 'obligee',
+      label: 'To whom',
+      icon: 'IconUserCircle',
+    },
+    {
+      universalIdentifier: 'd356ca58-1b25-4628-9910-6ffff9ff70be',
+      type: FieldType.TEXT,
+      name: 'trigger',
+      label: 'When',
+      icon: 'IconClock',
+      description:
+        "The event or period that makes it due, in the document's words: on each anniversary, within 30 days of invoice, at Closing",
+    },
     {
       universalIdentifier: '7ea5f39b-22dd-4d20-8ba9-8ae1c5c197ce',
       type: FieldType.NUMBER,
@@ -184,9 +238,15 @@ export default defineObject({
       label: 'Clause',
       icon: 'IconListNumbers',
       description: 'The clause the obligation was read from',
-      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.documentClause,
-      relationTargetFieldMetadataUniversalIdentifier: '97391e28-359b-46bf-bd3c-0c79c8589589',
-      universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.SET_NULL, joinColumnName: 'documentClauseId' },
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentClause,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '97391e28-359b-46bf-bd3c-0c79c8589589',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.SET_NULL,
+        joinColumnName: 'documentClauseId',
+      },
     },
   ],
 });

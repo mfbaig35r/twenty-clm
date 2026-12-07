@@ -3,7 +3,10 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { indexVersionClauses } from 'src/clauses/index-version-clauses.util';
-import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import {
+  assertCallerIsWorkspaceAdmin,
+  authorizationResponse,
+} from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
@@ -17,7 +20,10 @@ type Input = { limit?: number; force?: boolean; after?: string };
 const handler = async (event: RoutePayload, context?: RunContext) => {
   // Workspace-wide: administrators only (a role with the Workspace Apps permission).
   try {
-    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+    await assertCallerIsWorkspaceAdmin(
+      event as { userWorkspaceId?: string | null; requestContext?: unknown },
+      context,
+    );
   } catch (error) {
     const response = authorizationResponse(error);
     if (response) return response;
@@ -27,7 +33,15 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersions } = await client.query({
     documentVersions: {
-      __args: { filter: force ? (after ? { createdAt: { gt: after } } : {}) : { clauseCount: { is: 'NULL' } }, orderBy: [{ createdAt: 'AscNullsLast' }], first: Math.min(Math.max(1, limit), 50) },
+      __args: {
+        filter: force
+          ? after
+            ? { createdAt: { gt: after } }
+            : {}
+          : { clauseCount: { is: 'NULL' } },
+        orderBy: [{ createdAt: 'AscNullsLast' }],
+        first: Math.min(Math.max(1, limit), 50),
+      },
       edges: { node: { id: true, fileName: true, createdAt: true } },
     },
   });
@@ -36,13 +50,33 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   for (const { node } of documentVersions?.edges ?? []) {
     cursor = node.createdAt ?? cursor;
     try {
-      results.push({ fileName: node.fileName, ...(await indexVersionClauses(node.id, force)) });
+      results.push({
+        fileName: node.fileName,
+        ...(await indexVersionClauses(node.id, force)),
+      });
     } catch (error) {
-      results.push({ fileName: node.fileName, documentVersionId: node.id, error: (error as Error).message.slice(0, 160) });
+      results.push({
+        fileName: node.fileName,
+        documentVersionId: node.id,
+        error: (error as Error).message.slice(0, 160),
+      });
     }
   }
-  const remaining = await client.query({ documentVersions: { __args: { filter: { clauseCount: { is: 'NULL' } }, first: 1 }, totalCount: true } });
-  return new Response(JSON.stringify({ processed: results.length, remaining: remaining.documentVersions?.totalCount ?? null, cursor, results }), { status: 200, headers: { 'content-type': 'application/json' } });
+  const remaining = await client.query({
+    documentVersions: {
+      __args: { filter: { clauseCount: { is: 'NULL' } }, first: 1 },
+      totalCount: true,
+    },
+  });
+  return new Response(
+    JSON.stringify({
+      processed: results.length,
+      remaining: remaining.documentVersions?.totalCount ?? null,
+      cursor,
+      results,
+    }),
+    { status: 200, headers: { 'content-type': 'application/json' } },
+  );
 };
 
 export default defineLogicFunction({
@@ -51,5 +85,9 @@ export default defineLogicFunction({
   description: 'Index clauses for versions that have none yet, a few at a time',
   timeoutSeconds: 600,
   handler,
-  httpRouteTriggerSettings: { path: '/clauses/backfill', httpMethod: 'POST', isAuthRequired: true },
+  httpRouteTriggerSettings: {
+    path: '/clauses/backfill',
+    httpMethod: 'POST',
+    isAuthRequired: true,
+  },
 });

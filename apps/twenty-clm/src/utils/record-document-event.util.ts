@@ -1,6 +1,9 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { GENESIS_HASH, chainDocumentEvent } from 'src/utils/chain-document-event.util';
+import {
+  GENESIS_HASH,
+  chainDocumentEvent,
+} from 'src/utils/chain-document-event.util';
 
 export type DocumentEventType =
   | 'VERSION_CREATED'
@@ -41,24 +44,36 @@ export type RecordDocumentEventInput = {
  */
 const MAX_ATTEMPTS = 6;
 
-const isSequenceCollision = (error: unknown): boolean => /unique|duplicate|already exists/i.test(error instanceof Error ? error.message : String(error));
+const isSequenceCollision = (error: unknown): boolean =>
+  /unique|duplicate|already exists/i.test(
+    error instanceof Error ? error.message : String(error),
+  );
 
-export const recordDocumentEvent = async (input: RecordDocumentEventInput): Promise<{ id: string; sequence: number; hash: string }> => {
+export const recordDocumentEvent = async (
+  input: RecordDocumentEventInput,
+): Promise<{ id: string; sequence: number; hash: string }> => {
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await appendDocumentEvent(input);
     } catch (error) {
       // `sequence` is unique: two writers racing for the same slot lose one insert, which re-reads the head and tries again.
       if (!isSequenceCollision(error) || attempt >= MAX_ATTEMPTS) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 25 * attempt + Math.floor(Math.random() * 50)));
+      await new Promise((resolve) =>
+        setTimeout(resolve, 25 * attempt + Math.floor(Math.random() * 50)),
+      );
     }
   }
 };
 
-const appendDocumentEvent = async (input: RecordDocumentEventInput): Promise<{ id: string; sequence: number; hash: string }> => {
+const appendDocumentEvent = async (
+  input: RecordDocumentEventInput,
+): Promise<{ id: string; sequence: number; hash: string }> => {
   const client = new CoreApiClient({ runAs: 'application' });
   const head = await client.query({
-    documentEvents: { __args: { orderBy: [{ sequence: 'DescNullsLast' }], first: 1 }, edges: { node: { sequence: true, hash: true } } },
+    documentEvents: {
+      __args: { orderBy: [{ sequence: 'DescNullsLast' }], first: 1 },
+      edges: { node: { sequence: true, hash: true } },
+    },
   });
   const last = head.documentEvents?.edges?.[0]?.node;
   const sequence = (last?.sequence ?? 0) + 1;
@@ -71,7 +86,10 @@ const appendDocumentEvent = async (input: RecordDocumentEventInput): Promise<{ i
     actor: input.actor ?? 'application',
     contractId: input.contractId ?? null,
     documentVersionId: input.documentVersionId ?? null,
-    detail: JSON.stringify({ ...(input.detail ?? {}), ...(input.actorMemberId ? { actorMemberId: input.actorMemberId } : {}) }),
+    detail: JSON.stringify({
+      ...(input.detail ?? {}),
+      ...(input.actorMemberId ? { actorMemberId: input.actorMemberId } : {}),
+    }),
   };
   const hash = chainDocumentEvent(chained);
   const created = await client.mutation({
@@ -87,7 +105,9 @@ const appendDocumentEvent = async (input: RecordDocumentEventInput): Promise<{ i
           previousHash,
           hash,
           ...(chained.contractId ? { contractId: chained.contractId } : {}),
-          ...(chained.documentVersionId ? { documentVersionId: chained.documentVersionId } : {}),
+          ...(chained.documentVersionId
+            ? { documentVersionId: chained.documentVersionId }
+            : {}),
         },
       },
       id: true,

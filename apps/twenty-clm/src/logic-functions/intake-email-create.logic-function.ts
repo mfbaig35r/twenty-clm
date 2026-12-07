@@ -1,7 +1,10 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { cleanSubject, guessContractType } from 'src/utils/guess-contract-type.util';
+import {
+  cleanSubject,
+  guessContractType,
+} from 'src/utils/guess-contract-type.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
 type Payload = { from?: string; subject?: string; text?: string };
@@ -11,7 +14,9 @@ type Payload = { from?: string; subject?: string; text?: string };
  * drafting and approval follow from the record-created triggers like any other request.
  */
 const handler = async (event: unknown) => {
-  const payload = ((event as { body?: Payload }).body ?? event ?? {}) as Payload;
+  const payload = ((event as { body?: Payload }).body ??
+    event ??
+    {}) as Payload;
   const subject = cleanSubject(payload.subject ?? '');
   const from = payload.from ?? 'unknown sender';
   const client = new CoreApiClient({ runAs: 'application' });
@@ -21,7 +26,17 @@ const handler = async (event: unknown) => {
   let counterpartyId: string | null = null;
   if (domain) {
     const { companies } = await client
-      .query({ companies: { __args: { filter: { domainName: { primaryLinkUrl: { ilike: `%${domain}%` } } }, first: 1 }, edges: { node: { id: true } } } })
+      .query({
+        companies: {
+          __args: {
+            filter: {
+              domainName: { primaryLinkUrl: { ilike: `%${domain}%` } },
+            },
+            first: 1,
+          },
+          edges: { node: { id: true } },
+        },
+      })
       .catch(() => ({ companies: null }));
     counterpartyId = companies?.edges?.[0]?.node?.id ?? null;
   }
@@ -33,11 +48,14 @@ const handler = async (event: unknown) => {
           name: subject,
           contractType: guessContractType(`${subject}\n${payload.text ?? ''}`),
           status: 'REQUESTED',
-          summary: `Requested by email from ${from}.\n\n${(payload.text ?? '').slice(0, 4000)}`.trim(),
+          summary:
+            `Requested by email from ${from}.\n\n${(payload.text ?? '').slice(0, 4000)}`.trim(),
           ...(counterpartyId ? { counterpartyId } : {}),
         },
       },
-      id: true, name: true, contractType: true,
+      id: true,
+      name: true,
+      contractType: true,
     },
   });
   const contract = created.createContract;
@@ -47,9 +65,19 @@ const handler = async (event: unknown) => {
     name: `Request received by email · ${contract.name ?? subject}`,
     actor: 'Email intake',
     contractId: contract.id,
-    detail: { from, subject: payload.subject ?? '', guessedType: contract.contractType, counterpartyMatched: Boolean(counterpartyId) },
+    detail: {
+      from,
+      subject: payload.subject ?? '',
+      guessedType: contract.contractType,
+      counterpartyMatched: Boolean(counterpartyId),
+    },
   });
-  return { contractId: contract.id, name: contract.name, contractType: contract.contractType, counterpartyMatched: Boolean(counterpartyId) };
+  return {
+    contractId: contract.id,
+    name: contract.name,
+    contractType: contract.contractType,
+    counterpartyMatched: Boolean(counterpartyId),
+  };
 };
 
 export default defineLogicFunction({
