@@ -20,6 +20,7 @@ jobs:
           node-version: 24
       - run: corepack enable
       - run: yarn install --immutable
+      - run: yarn client:restore          # typed client from the committed schema snapshot; no Twenty needed
       - run: yarn typecheck
       - run: yarn lint
       - run: yarn test:unit

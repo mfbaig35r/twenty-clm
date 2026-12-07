@@ -70,7 +70,9 @@ Setup (`anthropic`, or `openai` with any Chat Completions endpoint via AI_BASE_U
 
 ```sh
 cd apps/twenty-clm
+yarn client:restore                                  # typed client from client-schema.graphql; no Twenty needed (CI does this)
 yarn typecheck && yarn lint && yarn test:unit        # pure logic, fast
+# after an apply that changed objects or fields: yarn client:snapshot, and commit client-schema.graphql
 twenty local start --test                            # a second Twenty on :2021 for integration tests
 TWENTY_API_URL=http://localhost:2021 TWENTY_API_KEY=$(cat ../../.twenty-test-api-key) yarn test
 cd ../..
