@@ -28,9 +28,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 
   // The caller must be allowed to change what survives and what goes: Twenty's roles decide, not the app's.
   try {
-    if (kind === 'company') await assertCallerCanUpdate(event, 'company', winnerId!);
-    if (kind === 'person' || kind === 'company-is-person') await assertCallerCanUpdate(event, 'person', winnerId!);
-    for (const id of loserIds) await assertCallerCanUpdate(event, kind === 'person' ? 'person' : 'company', id);
+    if (kind === 'company') await assertCallerCanUpdate(event, 'company', winnerId!, context);
+    if (kind === 'person' || kind === 'company-is-person') await assertCallerCanUpdate(event, 'person', winnerId!, context);
+    for (const id of loserIds) await assertCallerCanUpdate(event, kind === 'person' ? 'person' : 'company', id, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

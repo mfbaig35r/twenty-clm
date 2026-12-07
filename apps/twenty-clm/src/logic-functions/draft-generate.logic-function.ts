@@ -15,7 +15,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const input = routeBody<Input>(event);
   if (!input.contractId) return bad('contractId is required');
   try {
-    await assertCallerCanUpdate(event, 'contract', input.contractId);
+    await assertCallerCanUpdate(event, 'contract', input.contractId, context);
     return await generateDraft(input.contractId, input.templateId, await describeActor(event, context));
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);

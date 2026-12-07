@@ -9,6 +9,8 @@ import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; contractId?: string };
@@ -19,7 +21,15 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
  * creation: setting on, field empty, value verified in the cited clause, confidence at or above the floor. Never
  * overwrites. Each acceptance is recorded in the audit log with the app as actor. Walks `limit` proposals per call.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   const { limit = 50, contractId } = routeBody<Input>(event);
   if ((process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !== 'true') return json({ error: 'AUTO_ACCEPT_PROPOSALS is not on. Turn it on under Settings > Apps > Twenty CLM > Setup, Metadata from documents.' }, 409);
   const floor = Number(process.env.AUTO_ACCEPT_MIN_CONFIDENCE ?? '0.8') || 0.8;

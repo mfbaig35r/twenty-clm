@@ -4,6 +4,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { alertDescription } from 'src/utils/alert-description.util';
 import { computeContractDeadlines } from 'src/utils/compute-contract-deadlines.util';
 import { daysUntil } from 'src/utils/days-until.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
+import { Response } from 'twenty-sdk/logic-function';
 
 const WATCHED_STATUSES = ['SIGNED', 'ACTIVE', 'EXPIRING', 'RENEWED'] as const;
 const PAGE = 100;
@@ -16,7 +19,17 @@ type SweepSummary = { today: string; leadDays: number; scanned: number; obligati
  * Obligation exists for that exact date (idempotent on contract + kind + due date) and mark the contract
  * Expiring. Missed runs catch up because the test is "within the window", not "exactly today".
  */
-const handler = async (): Promise<SweepSummary> => {
+const handler = async (event?: unknown, context?: RunContext): Promise<SweepSummary | Response> => {
+  // Scheduled runs have no request; an HTTP call does, and then only an administrator may start the sweep by hand.
+  if ((event as { requestContext?: unknown } | undefined)?.requestContext !== undefined) {
+    try {
+      await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+    } catch (error) {
+      const response = authorizationResponse(error);
+      if (response) return response;
+      throw error;
+    }
+  }
   const today = new Date().toISOString().slice(0, 10);
   const leadDays = Math.max(1, Number(process.env.ALERT_LEAD_DAYS ?? 90) || 90);
   // Query by end date only loosely: the notice deadline sits before the end date by an arbitrary notice period,

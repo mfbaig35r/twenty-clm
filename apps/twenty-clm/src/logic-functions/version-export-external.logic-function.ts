@@ -38,7 +38,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     .catch(() => null);
   if (!documentVersion?.storageKey || !documentVersion.contractId) return bad('Document version not found', 404);
   try {
-    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId);
+    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

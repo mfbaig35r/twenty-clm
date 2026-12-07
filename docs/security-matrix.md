@@ -21,6 +21,7 @@ person path; its credentials sit in the same file.
 | Routes, anonymous | `POST /s/alerts/run` without a token | 403 |
 | Routes, API keys | viewer and attorney keys on `/s/renewals/decide`, `/s/storage/sign-upload` with `ROUTES_ACCEPT_API_KEYS` off, then on | 403 off; 200 on (policy, see below) |
 | Routes, people | a Contract viewer member, then the admin | viewer 403 on writes and 200 on downloads; admin 200 |
+| Route gates | viewer and admin on a per-version model route with an unknown version, the clause backfill, the daily sweep started by hand, and a version create with another contract's storage key | viewer 403 on backfill and sweep; admin 404, 200, 200; the foreign storage key 403 for both |
 | Presigned URLs | a good download, a tampered signature, a URL that expired | 200, 403, 403 |
 | Object lock | delete a locked version, overwrite a locked key, read the original | refused, allowed as a new locked version, original intact |
 | Validation rules | contract with no title, contract ending before it starts, over REST | rejected where the feature is on |

@@ -29,7 +29,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   }).catch(() => ({ contract: null }));
   if (!contract) return bad('Contract not found', 404);
   try {
-    await assertCallerCanUpdate(event, 'contract', contract.id);
+    await assertCallerCanUpdate(event, 'contract', contract.id, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

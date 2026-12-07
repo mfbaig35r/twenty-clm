@@ -9,6 +9,7 @@ import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import { storageKeyBelongsTo } from 'src/utils/build-storage-key.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -20,8 +21,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!templateId || !storageKey || !fileName) {
     return new Response(JSON.stringify({ error: 'templateId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
   }
+  if (!storageKeyBelongsTo(storageKey, 'templates', templateId)) {
+    return new Response(JSON.stringify({ error: 'storageKey must be one this template\'s upload was signed for' }), { status: 403, headers: { 'content-type': 'application/json' } });
+  }
   try {
-    await assertCallerCanUpdate(event, 'template', templateId);
+    await assertCallerCanUpdate(event, 'template', templateId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

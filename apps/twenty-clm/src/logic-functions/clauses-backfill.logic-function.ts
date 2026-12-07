@@ -3,6 +3,8 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { indexVersionClauses } from 'src/clauses/index-version-clauses.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; force?: boolean; after?: string };
@@ -12,7 +14,15 @@ type Input = { limit?: number; force?: boolean; after?: string };
  * repository migrated before the clause layer existed can be structured in a loop without tripping limits.
  * With `force` every version is re-cut in creation order; pass the returned `cursor` back as `after` to continue.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   const { limit = 10, force = false, after } = routeBody<Input>(event);
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersions } = await client.query({

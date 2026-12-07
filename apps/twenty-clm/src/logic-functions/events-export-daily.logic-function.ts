@@ -7,6 +7,9 @@ import { type ExportedEvent, buildEventLogExport, signEventLogExport } from 'src
 import { eventLogSigningKey } from 'src/utils/event-log-signing-key.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
+import { Response } from 'twenty-sdk/logic-function';
 
 const PAGE = 200;
 
@@ -17,7 +20,17 @@ type Summary = { exported: number; fromSequence: number; toSequence: number; key
  * object-locked bucket as a signed JSON file, then record the export as an event of its own so the next run
  * knows where to start. The file carries its own chain check, so a reader needs neither the database nor us.
  */
-const handler = async (): Promise<Summary> => {
+const handler = async (event?: unknown, context?: RunContext): Promise<Summary | Response> => {
+  // Scheduled runs have no request; an HTTP call does, and then only an administrator may start the sweep by hand.
+  if ((event as { requestContext?: unknown } | undefined)?.requestContext !== undefined) {
+    try {
+      await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+    } catch (error) {
+      const response = authorizationResponse(error);
+      if (response) return response;
+      throw error;
+    }
+  }
   const client = new CoreApiClient({ runAs: 'application' });
   const lastExport = await client.query({
     documentEvents: {

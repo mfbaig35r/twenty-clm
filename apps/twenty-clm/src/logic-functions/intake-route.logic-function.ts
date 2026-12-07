@@ -32,7 +32,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   if (!contract) return json({ error: 'Contract not found' }, 404);
   if (!asEvent.recordId) {
     try {
-      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId);
+      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId, context);
     } catch (error) {
       if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
       throw error;

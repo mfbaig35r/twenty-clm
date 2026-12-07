@@ -34,7 +34,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     return new Response(JSON.stringify({ error: 'Document version not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
   }
   try {
-    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId);
+    await assertCallerCanUpdate(event, 'contract', documentVersion.contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

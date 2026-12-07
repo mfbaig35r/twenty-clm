@@ -1,18 +1,22 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type RoutePayload } from 'twenty-sdk/logic-function';
 
+import { CoreApiClient } from 'twenty-client-sdk/core';
+
 import { findCandidates } from 'src/consolidation/find-candidates.util';
 import { assertPersonBehindRun, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
 
-/** Possible duplicate counterparties, with the contracts and document names behind each. Proposes; never merges. */
-const handler = async (event: RoutePayload) => {
+import { type RunContext } from 'src/types/run-context';
+
+/** Possible duplicate counterparties, with the contracts and document names behind each. Proposes; never merges. Reads as the caller. */
+const handler = async (event: RoutePayload, context?: RunContext) => {
   try {
-    assertPersonBehindRun(event as { userWorkspaceId?: string | null }, 'company');
+    assertPersonBehindRun(event as { userWorkspaceId?: string | null }, 'company', process.env, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-  return findCandidates();
+  return findCandidates(new CoreApiClient());
 };
 
 export default defineLogicFunction({

@@ -6,6 +6,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { extractDocumentText } from 'src/utils/extract-document-text.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { contractId?: string; force?: boolean };
@@ -14,7 +16,15 @@ type Input = { contractId?: string; force?: boolean };
  * Extract search text for versions stored before extraction existed (or for all with force).
  * Optionally scoped to one contract. Safe to re-run.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   const { contractId, force } = routeBody<Input>(event);
   const client = new CoreApiClient({ runAs: 'application' });
   const storage = readStorageConfig();

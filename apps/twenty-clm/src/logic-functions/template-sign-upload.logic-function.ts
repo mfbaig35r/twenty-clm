@@ -8,19 +8,20 @@ import { createS3Client } from 'src/s3-client/create-s3-client';
 import { buildStorageKey } from 'src/utils/build-storage-key.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { templateId?: string; fileName?: string };
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 /** Presigned PUT for a template .docx. Templates live under templates/<id>/… in the versioned bucket, beside contract files. */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
   const { templateId, fileName } = routeBody<Input>(event);
   if (!templateId || !fileName) {
     return new Response(JSON.stringify({ error: 'templateId and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
   }
   try {
-    await assertCallerCanUpdate(event, 'template', templateId);
+    await assertCallerCanUpdate(event, 'template', templateId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

@@ -19,7 +19,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const contractId = input.contractId ?? input.records?.[0]?.id;
   if (!contractId) return bad('contractId is required');
   try {
-    await assertCallerCanUpdate(event, 'contract', contractId);
+    await assertCallerCanUpdate(event, 'contract', contractId, context);
     return await openApproval(contractId, { approverId: input.approverId, documentVersionId: input.documentVersionId, step: input.step }, await describeActor(event, context));
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);

@@ -6,6 +6,7 @@ import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { assertCallerCanUpdate, CallerForbiddenError, forbiddenResponse } from 'src/utils/assert-caller-can-update.util';
+import { storageKeyBelongsTo } from 'src/utils/build-storage-key.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 
@@ -26,8 +27,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!input.contractId || !input.storageKey || !input.fileName) {
     return new Response(JSON.stringify({ error: 'contractId, storageKey and fileName are required' }), { status: 400, headers: { 'content-type': 'application/json' } });
   }
+  if (!storageKeyBelongsTo(input.storageKey, 'contracts', input.contractId)) {
+    return new Response(JSON.stringify({ error: 'storageKey must be one this contract\'s upload was signed for' }), { status: 403, headers: { 'content-type': 'application/json' } });
+  }
   try {
-    await assertCallerCanUpdate(event, 'contract', input.contractId);
+    await assertCallerCanUpdate(event, 'contract', input.contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

@@ -36,9 +36,9 @@ const placeholderReason = (name: string, domain: string | null): string | null =
 /**
  * Candidate merges across the workspace's Companies and People, with the evidence a person needs to decide:
  * which contracts point at each record and what the documents called the party. Reads everything, writes nothing.
+ * Reads run in the caller's context by default, so Twenty's object and row rules decide what a member can see.
  */
-export const findCandidates = async (): Promise<Candidates> => {
-  const client = new CoreApiClient({ runAs: 'application' });
+export const findCandidates = async (client: CoreApiClient = new CoreApiClient()): Promise<Candidates> => {
   const [{ companies }, { people }, { contracts }, { documentVersions }, { documentEntities }] = await Promise.all([
     pageAll((after) => client.query({ companies: { __args: { first: PAGE, after, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, name: true, createdAt: true, domainName: { primaryLinkUrl: true } } }, pageInfo: PAGE_INFO } }).then((r) => r.companies)).then((edges) => ({ companies: { edges } })),
     pageAll((after) => client.query({ people: { __args: { first: PAGE, after, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, createdAt: true, name: { firstName: true, lastName: true }, companyId: true } }, pageInfo: PAGE_INFO } }).then((r) => r.people)).then((edges) => ({ people: { edges } })),

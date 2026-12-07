@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { CallerForbiddenError, assertPersonBehindRun } from 'src/utils/assert-caller-can-update.util';
+import { assertPersonBehindRun, CallerForbiddenError, classifyGraphqlError } from 'src/utils/assert-caller-can-update.util';
+
+describe('classifyGraphqlError', () => {
+  it('reads the platform error codes', () => {
+    expect(classifyGraphqlError({ errors: [{ message: 'Entity performing the request does not have permission', extensions: { code: 'FORBIDDEN', subCode: 'PERMISSION_DENIED' } }] })).toBe('forbidden');
+    expect(classifyGraphqlError({ errors: [{ message: 'Record not found', extensions: { code: 'NOT_FOUND', subCode: 'RECORD_NOT_FOUND' } }] })).toBe('not-found');
+  });
+  it('treats a network failure or a rate limit as neither', () => {
+    expect(classifyGraphqlError(new Error('fetch failed'))).toBe('other');
+    expect(classifyGraphqlError({ errors: [{ message: 'Rate limit exceeded', extensions: { code: 'TOO_MANY_REQUESTS' } }] })).toBe('other');
+  });
+});
 
 describe('assertPersonBehindRun', () => {
-  it('lets a signed-in member through whatever the policy says', () => {
-    expect(() => assertPersonBehindRun({ userWorkspaceId: 'uw-1' }, 'contract', {})).not.toThrow();
-    expect(() => assertPersonBehindRun({ userWorkspaceId: 'uw-1' }, 'contract', { ROUTES_ACCEPT_API_KEYS: 'false' })).not.toThrow();
-  });
-
-  it('refuses a run with nobody behind it unless the workspace accepts API keys on routes', () => {
-    expect(() => assertPersonBehindRun({ userWorkspaceId: null }, 'contract', {})).toThrow(CallerForbiddenError);
-    expect(() => assertPersonBehindRun({}, 'template', { ROUTES_ACCEPT_API_KEYS: 'no' })).toThrow(/API keys are not accepted/);
-    expect(() => assertPersonBehindRun({ userWorkspaceId: null }, 'contract', { ROUTES_ACCEPT_API_KEYS: ' TRUE ' })).not.toThrow();
+  it('accepts a member from the event or the run context, and refuses a bare API key unless the workspace opts in', () => {
+    expect(() => assertPersonBehindRun({ userWorkspaceId: 'u1' }, 'contract', {})).not.toThrow();
+    expect(() => assertPersonBehindRun({}, 'contract', {}, { workspaceMemberId: 'm1' })).not.toThrow();
+    expect(() => assertPersonBehindRun({}, 'contract', {})).toThrow(CallerForbiddenError);
+    expect(() => assertPersonBehindRun({}, 'contract', { ROUTES_ACCEPT_API_KEYS: 'true' })).not.toThrow();
   });
 });

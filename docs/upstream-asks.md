@@ -131,3 +131,15 @@ digest that stopped at clause 200.
 
 What would help: either an error when `first` exceeds the maximum, or the maximum in the generated client's
 documentation and a `pageAll`-style helper in `twenty-client-sdk`.
+
+## 9. A side-effect-free permission check for logic functions
+
+What we do: before a route writes as the application, it issues an empty update of the target record in the
+caller's context and reads the outcome: a permission error means no, a no-op means yes. Twenty applies the role
+check before touching anything, so it is sound for object-level and row-level rules, but it is a mutation used as
+a question. It may bump `updatedAt`, raise an `updated` database event other functions and workflows then have to
+ignore, and it cannot see field-level restrictions.
+
+What would help: `client.can('update', 'contract', id)` (or the same through the metadata API) returning the
+effective object, row and field permissions of the calling member for one record, with no write.
+

@@ -20,7 +20,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!obligation?.contractId) return bad('Obligation not found', 404);
   if (!obligation.proposed) return bad('This obligation is not a proposal', 409);
   try {
-    await assertCallerCanUpdate(event, 'contract', obligation.contractId);
+    await assertCallerCanUpdate(event, 'contract', obligation.contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

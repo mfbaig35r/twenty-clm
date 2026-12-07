@@ -16,7 +16,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const { contractId, obligationIds, decision } = routeBody<Input>(event);
   if (!contractId || !Array.isArray(obligationIds) || obligationIds.length === 0 || (decision !== 'ACCEPT' && decision !== 'DISMISS')) return bad('contractId, obligationIds and decision (ACCEPT or DISMISS) are required');
   try {
-    await assertCallerCanUpdate(event, 'contract', contractId);
+    await assertCallerCanUpdate(event, 'contract', contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

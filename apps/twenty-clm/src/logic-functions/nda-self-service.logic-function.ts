@@ -24,7 +24,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const fromWorkflow = !event.requestContext;
   if (!fromWorkflow) {
     try {
-      await assertCallerCanUpdate(event, 'contract', contractId);
+      await assertCallerCanUpdate(event, 'contract', contractId, context);
     } catch (error) {
       if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
       throw error;

@@ -24,7 +24,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const { approval } = await client.query({ approval: { __args: { filter: { id: { eq: approvalId } } }, id: true, contractId: true, decision: true, step: true } }).catch(() => ({ approval: null }));
   if (!approval?.contractId) return bad('Approval not found', 404);
   try {
-    await assertCallerCanUpdate(event, 'approval', approval.id);
+    await assertCallerCanUpdate(event, 'approval', approval.id, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

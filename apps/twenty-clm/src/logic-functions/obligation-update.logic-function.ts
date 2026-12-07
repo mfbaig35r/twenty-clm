@@ -23,7 +23,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     .catch(() => ({ obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
   try {
-    await assertCallerCanUpdate(event, 'obligation', obligation.id);
+    await assertCallerCanUpdate(event, 'obligation', obligation.id, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

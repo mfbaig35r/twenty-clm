@@ -6,6 +6,8 @@ import { digestVersion } from 'src/clauses/digest-version.util';
 import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.util';
 import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util';
 import { selectComplete, typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boolean; digest?: boolean; obligations?: boolean; skipDone?: boolean };
@@ -14,7 +16,15 @@ type Input = { limit?: number; after?: string; parties?: boolean; subjects?: boo
  * Model labelling for a repository that was cut before a model was configured: subjects and types, then parties,
  * for up to `limit` versions per call in creation order. Pass the returned `cursor` back as `after` to continue.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   // skipDone: leave alone what a model already did (clauses with summaries, versions with an intent), so a re-run only fills gaps.
   const { limit = 3, after, parties = true, subjects = true, digest = true, obligations = false, skipDone = false } = routeBody<Input>(event);
   if (!selectComplete()) return new Response(JSON.stringify({ error: 'Needs AI_PROVIDER=anthropic or openai and AI_API_KEY.' }), { status: 409, headers: { 'content-type': 'application/json' } });

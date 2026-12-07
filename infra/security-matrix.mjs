@@ -127,6 +127,26 @@ if (keys.viewerUser) {
 }
 await routeProbe('Admin person', adminToken, false);
 
+// Routes that act on a version check its contract; workspace-wide routes are for administrators (Workspace Apps
+// permission); a storage key handed back must sit under the record it is attached to.
+const gateProbe = async (label, token, isAdmin) => {
+  const digest = await call(token, 'POST', '/s/contracts/digest', { documentVersionId: '00000000-0000-4000-8000-000000000000' });
+  const backfill = await call(token, 'POST', '/s/clauses/backfill', { limit: 1 });
+  const sweep = await call(token, 'POST', '/s/alerts/run', {});
+  const foreign = await call(token, 'POST', '/s/versions/create', { contractId, storageKey: 'contracts/00000000-0000-4000-8000-000000000000/x/probe.docx', fileName: 'probe.docx' });
+  console.log(`${label} → digest(unknown version) ${digest.status}, backfill ${backfill.status}, alerts/run ${sweep.status}, foreign storage key ${foreign.status}`);
+  if (isAdmin) { note(digest.status === 404, `${label}: unknown version should be 404 (${digest.status})`); note(backfill.status === 200, `${label} was refused the backfill (${backfill.status})`); note(sweep.status === 200, `${label} was refused /s/alerts/run (${sweep.status})`); }
+  else { note(backfill.status === 403, `${label} could run the backfill (${backfill.status})`); note(sweep.status === 403, `${label} could run /s/alerts/run (${sweep.status})`); }
+  note(foreign.status === 403, `${label} could attach another contract's storage key (${foreign.status})`);
+};
+if (keys.viewerUser) {
+  const login = await meta('', `mutation { getLoginTokenFromCredentials(email: "${keys.viewerUser.email}", password: "${keys.viewerUser.password}", origin: "${BASE}") { loginToken { token } } }`).catch(() => null);
+  const tokens = login && (await meta('', `mutation { getAuthTokensFromLoginToken(loginToken: "${login.getLoginTokenFromCredentials.loginToken.token}", origin: "${BASE}") { tokens { accessOrWorkspaceAgnosticToken { token } } } }`).catch(() => null));
+  const personToken = tokens?.getAuthTokensFromLoginToken?.tokens?.accessOrWorkspaceAgnosticToken?.token;
+  if (personToken) await gateProbe('Contract viewer person, gates', personToken, false);
+}
+await gateProbe('Admin person, gates', adminToken, true);
+
 // --- presigned URLs -----------------------------------------------------------------------------------
 const versionId = await existingId('documentVersions');
 const signed = (await call(ADMIN_KEY, 'POST', '/s/storage/sign-download', { documentVersionId: versionId })).json;

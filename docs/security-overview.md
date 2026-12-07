@@ -51,7 +51,8 @@ provider unless the workspace turns one on, and then only the extracted text of 
 | --- | --- | --- |
 | Who can sign in | SSO through the customer's identity provider, MFA, session policy | Twenty (Organization licence for SSO) |
 | Who can see and change which records | Workspace roles with object and field permissions; row-level rules for ethical walls on the Organization licence | Twenty, configured by `infra/setup-workspace-roles.mjs` |
-| App actions respect roles | Every mutating route asks Twenty whether the calling member may update the target record before acting | Ours |
+| App actions respect roles | Every mutating route asks Twenty whether the calling member may update the target record before acting; the model routes that act on a version (type, parties, digest, obligations) check the version's contract; workspace-wide routes (backfills, facts refresh, re-index, auto-accept and its revert, the daily sweeps started by hand) are open only to a role holding the Workspace Apps permission, tested by reading the app's own settings in the caller's context; the consolidation candidates are read in the caller's context so row rules apply | Ours |
+| Files attach only to their own record | A storage key handed back after a presigned upload must sit under `contracts/<id>/` or `templates/<id>/` for the record it is attached to; anything else is refused | Ours |
 | API keys on app routes | Refused unless the workspace opts in; a key acts with the app's role, so this is off in production | Ours |
 | Files cannot be altered | Every version is a new object in a versioned bucket; each carries a SHA-256 taken at write time; a Verify action re-hashes the stored bytes | Ours, on the storage provider's versioning |
 | Signed contracts and audit exports cannot be deleted | Object lock in COMPLIANCE mode for the retention period; verified by the security matrix | Storage provider, configured by us |
@@ -63,7 +64,7 @@ provider unless the workspace turns one on, and then only the extracted text of 
 | Secrets | Application variables marked secret are write-only in the UI and never reach front components | Twenty |
 | Outbound traffic from functions | Allow-listed hosts only (`allowedOutboundHosts`) | Twenty, declared by us |
 | What leaves the house in a document | Counterparty copy strips internal comments and the add-in's marker part before export, and the export is itself a recorded version | Ours |
-| AI | Off by default; the built-in provider sends nothing anywhere; the Anthropic provider sends the document text and records provider and model on every proposal; no proposal is written to a field without a person accepting it | Ours |
+| AI | Off by default. With a provider configured (Anthropic, OpenAI, or an OpenAI-compatible endpoint such as Azure, all host-allowlisted) five passes send text out: field extraction (up to 60,000 characters of a version), clause labelling (1,200-character excerpts of up to 240 clauses), parties (the opening and signature block, about 6,000 characters), the digest (clause summaries and facts), and obligations (500-character excerpts of every clause, up to 30,000 characters), plus the names in OUR_ENTITIES. Provider and model are recorded on every proposal and every model call is an audit event with sizes and tokens, never prompt text. No proposal reaches a field without a person's click unless auto-accept is switched on, and then only verified, confident values into empty fields | Ours |
 | Input validation | Request form validates client side; Twenty validation rules declared for title and date order, enforced where the edition supports them | Both; see known limits |
 
 ## What we do not do

@@ -43,7 +43,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   if (fromEvent && !AUTO_SOURCES.includes(documentVersion.source ?? '')) return { skipped: `source ${documentVersion.source} is not extracted automatically` };
   if (!fromEvent) {
     try {
-      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', documentVersion.contractId);
+      await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', documentVersion.contractId, context);
     } catch (error) {
       if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
       throw error;

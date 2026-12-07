@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
  * Structure on ingestion: every stored .docx version is cut into clauses and entities when it is created,
  * and can be re-cut on demand at POST /s/clauses/index (force to rebuild after a segmenter change).
  */
-const handler = async (event: unknown, _context?: RunContext) => {
+const handler = async (event: unknown, context?: RunContext) => {
   const asEvent = event as CreatedEvent;
   const fromEvent = Boolean(asEvent.recordId);
   const input = fromEvent ? { documentVersionId: asEvent.recordId, force: false } : routeBody<RouteInput>(event);
@@ -23,13 +23,13 @@ const handler = async (event: unknown, _context?: RunContext) => {
   if (!fromEvent) {
     const contractId = asEvent.properties?.after?.contractId;
     try {
-      if (contractId) await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId);
+      if (contractId) await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', contractId, context);
       else {
         // Look the contract up for the permission check.
         const { CoreApiClient } = await import('twenty-client-sdk/core');
         const { documentVersion } = await new CoreApiClient({ runAs: 'application' }).query({ documentVersion: { __args: { filter: { id: { eq: input.documentVersionId } } }, contractId: true } }).catch(() => ({ documentVersion: null }));
         if (!documentVersion?.contractId) return json({ error: 'Document version not found' }, 404);
-        await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', documentVersion.contractId);
+        await assertCallerCanUpdate(event as { userWorkspaceId?: string | null }, 'contract', documentVersion.contractId, context);
       }
     } catch (error) {
       if (error instanceof CallerForbiddenError) return forbiddenResponse(error);

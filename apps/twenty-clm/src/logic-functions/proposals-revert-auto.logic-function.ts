@@ -7,6 +7,8 @@ import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { since?: string; dryRun?: boolean };
@@ -17,7 +19,15 @@ type Input = { since?: string; dryRun?: boolean };
  * it still points at that company, reopens the proposal, lists the Company left without a contract for a person to
  * delete (the app may create companies but not remove them), and records every step. Runs as the app. `since` limits it to decisions after a time; `dryRun` only reports.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   const { since, dryRun = false } = routeBody<Input>(event);
   const client = new CoreApiClient({ runAs: 'application' });
   const extractionProposals = {

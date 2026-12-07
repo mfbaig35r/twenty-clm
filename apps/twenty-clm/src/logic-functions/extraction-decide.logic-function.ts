@@ -26,7 +26,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!proposal?.contractId) return bad('Proposal not found', 404);
   if (proposal.status !== 'PROPOSED') return bad(`Proposal already ${proposal.status?.toLowerCase()}`, 409);
   try {
-    await assertCallerCanUpdate(event, 'contract', proposal.contractId);
+    await assertCallerCanUpdate(event, 'contract', proposal.contractId, context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;

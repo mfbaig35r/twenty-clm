@@ -9,3 +9,14 @@ export const buildStorageKey = (contractId: string, fileName: string, unique: st
 
   return `contracts/${contractId}/${unique}/${safeName}`;
 };
+
+/**
+ * A key a caller hands back (after a presigned upload) must sit under the record it is being attached to:
+ * contracts/<contractId>/… for a version, templates/<templateId>/… for a template file. Without this, anyone who
+ * may edit one record could attach, and then download, another record's file.
+ */
+export const storageKeyBelongsTo = (storageKey: string, folder: 'contracts' | 'templates', recordId: string): boolean => {
+  if (!/^[0-9a-f-]{36}$/i.test(recordId)) return false;
+  const prefix = `${folder}/${recordId}/`;
+  return storageKey.startsWith(prefix) && !storageKey.slice(prefix.length).includes('..') && storageKey.length > prefix.length;
+};

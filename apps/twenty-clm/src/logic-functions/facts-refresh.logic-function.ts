@@ -3,6 +3,8 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { refreshVersionFacts } from 'src/clauses/refresh-version-facts.util';
+import { assertCallerIsWorkspaceAdmin, authorizationResponse } from 'src/utils/assert-caller-can-update.util';
+import { type RunContext } from 'src/types/run-context';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { documentVersionId?: string; limit?: number; after?: string };
@@ -11,7 +13,15 @@ type Input = { documentVersionId?: string; limit?: number; after?: string };
  * POST /s/facts/refresh: re-read the rule facts of one version ({documentVersionId}) or of versions in creation
  * order ({limit, after} with the returned cursor), and re-check their open proposals. No model, no re-cut.
  */
-const handler = async (event: RoutePayload) => {
+const handler = async (event: RoutePayload, context?: RunContext) => {
+  // Workspace-wide: administrators only (a role with the Workspace Apps permission).
+  try {
+    await assertCallerIsWorkspaceAdmin(event as { userWorkspaceId?: string | null; requestContext?: unknown }, context);
+  } catch (error) {
+    const response = authorizationResponse(error);
+    if (response) return response;
+    throw error;
+  }
   const { documentVersionId, limit = 5, after } = routeBody<Input>(event);
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   if (documentVersionId) {
