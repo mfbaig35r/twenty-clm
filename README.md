@@ -110,6 +110,8 @@ not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic 
 
 ## Known limits, honestly
 
+What four core-team-perspective reviews left open, with the reasoning: `docs/review-backlog-2026-12-07.md`.
+
 - Twenty sandboxes front-component iframes to a null origin, so the browser editor opens in its own tab
   rather than inside the record page. Two small upstream changes would fix it; they are written up in
   the overnight report.
