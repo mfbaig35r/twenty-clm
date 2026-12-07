@@ -31,6 +31,13 @@ Everything passes except the validation rules. The roles behave as documented, t
 written by any role, anonymous calls are refused, tampered and expired presigned URLs are refused, the
 object-locked bucket keeps every version readable and refuses deletes.
 
+## Result on 6 December 2026
+
+Re-run after the app role gained update and soft delete on Company and Person (needed for confirmed counterparty
+merges, see `consolidation.md`). Same outcome as on 4 December: every role probe as documented, app-only objects
+writable by nobody but the app, anonymous and API-key calls refused on member routes, presigned URL tampering and
+expiry refused, object lock intact. The two validation-rule findings remain a property of the dev image.
+
 ## How route authorization works
 
 Routes do their work as the app, whose role can write every CLM object. Before a route changes anything it

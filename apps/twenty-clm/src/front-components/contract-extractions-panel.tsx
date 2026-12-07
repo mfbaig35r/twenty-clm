@@ -21,9 +21,11 @@ type VersionOption = { id: string; name: string; source: string | null };
 const LABEL: Record<string, string> = { name: 'Title', contractType: 'Type', counterpartyName: 'Counterparty', effectiveDate: 'Effective date', endDate: 'End date', noticePeriodDays: 'Notice period (days)', autoRenew: 'Auto-renews', governingLaw: 'Governing law', value: 'Value' };
 const confidenceColor = (c: number | null): 'green' | 'yellow' | 'gray' => (c === null ? 'gray' : c >= 0.7 ? 'green' : c >= 0.5 ? 'yellow' : 'gray');
 
+type DigestFailure = { error: string; ms: number; at: string };
+
 const load = async (contractId: string) => {
   const client = new CoreApiClient();
-  const [{ extractionProposals }, { documentVersions }, { contract }] = await Promise.all([
+  const [{ extractionProposals }, { documentVersions }, { contract }, { documentEvents }] = await Promise.all([
     client.query({
       extractionProposals: {
         __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ createdAt: 'DescNullsLast' }], first: 100 },
@@ -32,8 +34,19 @@ const load = async (contractId: string) => {
     }),
     client.query({ documentVersions: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ versionNumber: 'DescNullsLast' }], first: 30 }, edges: { node: { id: true, name: true, source: true } } } }),
     client.query({ contract: { __args: { filter: { id: { eq: contractId } } }, digest: true } }),
+    client.query({ documentEvents: { __args: { filter: { contractId: { eq: contractId }, eventType: { eq: 'MODEL_CALL' } }, orderBy: [{ occurredAt: 'DescNullsLast' }], first: 30 }, edges: { node: { occurredAt: true, detail: true } } } }),
   ]);
-  return { rows: (extractionProposals?.edges ?? []).map((e) => e.node as ProposalRow), versions: (documentVersions?.edges ?? []).map((e) => e.node as VersionOption), digest: contract?.digest ?? '' };
+  // The newest digest call, so a failed one (a model timeout on a long document) is visible instead of a silent gap.
+  let digestFailure: DigestFailure | null = null;
+  for (const { node } of documentEvents?.edges ?? []) {
+    try {
+      const d = JSON.parse(node.detail ?? '{}') as { purpose?: string; ok?: boolean; error?: string; ms?: number };
+      if (d.purpose !== 'digest') continue;
+      if (d.ok === false) digestFailure = { error: d.error ?? 'unknown error', ms: d.ms ?? 0, at: node.occurredAt ?? '' };
+      break;
+    } catch { /* malformed detail: ignore */ }
+  }
+  return { rows: (extractionProposals?.edges ?? []).map((e) => e.node as ProposalRow), versions: (documentVersions?.edges ?? []).map((e) => e.node as VersionOption), digest: contract?.digest ?? '', digestFailure };
 };
 
 /** Review tab: values a provider read from a document, each beside the current value, accepted or rejected one click at a time. */
@@ -42,6 +55,7 @@ const ContractExtractionsPanel = () => {
   const contractId = useRecordId();
   const [rows, setRows] = useState<ProposalRow[] | null>(null);
   const [digest, setDigest] = useState('');
+  const [digestFailure, setDigestFailure] = useState<DigestFailure | null>(null);
   const [versions, setVersions] = useState<VersionOption[]>([]);
   const [versionId, setVersionId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -55,6 +69,7 @@ const ContractExtractionsPanel = () => {
       setRows(r.rows);
       setVersions(r.versions);
       setDigest(r.digest);
+      setDigestFailure(r.digestFailure);
       setVersionId((v) => v ?? r.versions[0]?.id ?? null);
       setError(null);
     } catch (e) {
@@ -77,6 +92,21 @@ const ContractExtractionsPanel = () => {
       const message = (e as Error).message;
       if (/Extraction is off/.test(message)) setOff(message);
       else await enqueueSnackbar({ message: 'Could not extract', detailedMessage: message, variant: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const retryDigest = async () => {
+    const latest = versions[0]?.id;
+    if (!latest) return;
+    setBusy('digest');
+    try {
+      const r = await new RestApiClient().post<{ status: string; proposed?: unknown[] }>('/s/contracts/digest', { documentVersionId: latest });
+      await enqueueSnackbar({ message: r.status === 'done' ? `Digest written${r.proposed?.length ? `, ${r.proposed.length} proposal${r.proposed.length === 1 ? '' : 's'}` : ''}` : `Digest: ${r.status}`, variant: r.status === 'done' ? 'success' : 'warning' });
+      await refresh();
+    } catch (e) {
+      await enqueueSnackbar({ message: 'The digest failed again', detailedMessage: (e as Error).message, variant: 'error' });
     } finally {
       setBusy(null);
     }
@@ -147,6 +177,15 @@ const ContractExtractionsPanel = () => {
           </>
         }
       />
+      {digestFailure && !digest && (
+        <Callout
+          status="warning"
+          title="The digest of the latest document failed at the model"
+          description={`${digestFailure.error}${digestFailure.ms ? ` after ${(digestFailure.ms / 1000).toFixed(0)} s` : ''}. Long documents can outrun the model's time limit; a retry sends the same clauses again.`}
+          fullWidth
+          action={<Button size="sm" variant="outline" startIcon={<IconRefresh size={14} />} loading={busy === 'digest'} disabled={busy !== null} onClick={() => void retryDigest()}>Retry the digest</Button>}
+        />
+      )}
       {digest && (
         <Card.Root fullWidth>
           <Card.Content style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

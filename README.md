@@ -85,6 +85,18 @@ On an 8 GB Docker VM the dev instance, the test instance and OnlyOffice do not f
 Node process gets OOM-killed during `app apply`. Pause the dev instance and OnlyOffice (`docker stop twenty-app-dev
 clm-onlyoffice`) for the integration run and start them again afterwards.
 
+## What v1 is, and what is experimental
+
+v1 claims: intake and routing, templates and drafting, hashed document versions, the clause layer (clauses, facts,
+subjects and summaries, digest, cited and verified proposals with opt-in auto-accept, proposed obligations, clause
+diff, four agent tools), approvals, obligations with the daily sweep, the audit chain with its daily export,
+counterparty consolidation, workspace roles enforced on every route. Everything in that list has run against a real
+repository of 256 filed contracts and has unit or integration tests behind it.
+
+Experimental, present in the repo but not part of what v1 promises: the OnlyOffice browser editor (works, but opens
+in its own tab because of the front-component sandbox, and fidelity is still being measured), the Word add-in (built,
+not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic search over clauses (design only).
+
 ## Known limits, honestly
 
 - Twenty sandboxes front-component iframes to a null origin, so the browser editor opens in its own tab
@@ -93,7 +105,13 @@ clm-onlyoffice`) for the integration run and start them again afterwards.
 - A run triggered by an API key carries the app's role, not the key's, so routes refuse API keys unless
   the workspace opts in. Members are checked properly.
 - Validation rules are not enforced on the dev image; the request form enforces the same rules client side.
-- Signature (Docusign) waits on an account. AI extraction runs today with a built-in heuristic provider; the Anthropic provider is written but has not run live without a key.
+- Signature (Docusign) waits on an account.
+- The model passes have run end to end against an OpenAI-compatible endpoint. The Anthropic provider shares the
+  prompts and parsers and has unit tests, but has not yet been run live.
+- Twenty returns at most 200 rows per query; every list that can be longer walks the cursor. A new query that
+  forgets to will silently see 200 (`docs/upstream-asks.md`, item 8).
+- The app's own budget is 500 requests a minute. Repository-wide scripts pace themselves; a second heavy job
+  started alongside one sees 500s from the limiter.
 
 ## Licence
 
