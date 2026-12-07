@@ -7,12 +7,22 @@ import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
   assertCallerCanUpdate,
+  assertCallerIsWorkspaceAdmin,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { storageKeyBelongsTo } from 'src/utils/build-storage-key.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
+
+const MEMBER_SOURCES: NonNullable<Input['source']>[] = [
+  'INTERNAL',
+  'COUNTERPARTY',
+];
+const MEMBER_SURFACES: NonNullable<Input['authoringSurface']>[] = [
+  'UPLOAD',
+  'WORD_ADDIN',
+];
 
 type Input = {
   contractId?: string;
@@ -55,6 +65,31 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
+  }
+  // A member uploads internal or counterparty paper. Marking a version signed or exported, or presenting it as
+  // a migration, a generated draft, an editor save or a signature, is for the app's own routes and for
+  // administrators (migration scripts run with an administrator's key).
+  const privileged =
+    (input.source !== undefined && !MEMBER_SOURCES.includes(input.source)) ||
+    (input.authoringSurface !== undefined &&
+      !MEMBER_SURFACES.includes(input.authoringSurface));
+  if (privileged) {
+    try {
+      await assertCallerIsWorkspaceAdmin(
+        event as { userWorkspaceId?: string | null; requestContext?: unknown },
+        context,
+      );
+    } catch (error) {
+      if (error instanceof CallerForbiddenError)
+        return new Response(
+          JSON.stringify({
+            error:
+              'Only an administrator may create a signed, exported, migrated or generated version through this route',
+          }),
+          { status: 403, headers: { 'content-type': 'application/json' } },
+        );
+      throw error;
+    }
   }
 
   const config = readStorageConfig();

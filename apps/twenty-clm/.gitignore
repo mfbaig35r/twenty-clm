@@ -41,3 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 *.d.ts
+
+# workspace API keys minted for local instances
+.twenty-local-api-key
+.twenty-test-api-key

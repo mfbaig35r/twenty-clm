@@ -5,6 +5,7 @@ import { buildEditorShell } from 'src/utils/build-editor-shell.util';
 import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { errorMessage } from 'src/utils/error-message.util';
+import { escapeHtml } from 'src/utils/escape-html.util';
 import { verifySessionToken } from 'src/utils/verify-session-token.util';
 
 const html = (body: string, status = 200) =>
@@ -41,7 +42,7 @@ const handler = async (event: RoutePayload) => {
   } catch (error) {
     return errorMessage(error) === 'NOT_FOUND'
       ? html('<p>Document version not found.</p>', 404)
-      : html(`<p>${errorMessage(error)}</p>`, 500);
+      : html(`<p>${escapeHtml(errorMessage(error))}</p>`, 500);
   }
 };
 

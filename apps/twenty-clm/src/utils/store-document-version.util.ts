@@ -99,6 +99,7 @@ export const storeDocumentVersion = async (
           extractedText,
           contractId: input.contractId,
           matterId: owner?.matterId ?? undefined,
+          uploadedById: input.actorMemberId ?? undefined,
         },
       },
       id: true,

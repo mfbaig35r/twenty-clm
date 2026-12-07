@@ -10,8 +10,9 @@ on:
 permissions:
   contents: read
 
+# Set the TWENTY_DEPLOY_URL repository variable and the TWENTY_DEPLOY_API_KEY secret to turn this on.
 env:
-  TWENTY_DEPLOY_URL: http://localhost:2020
+  TWENTY_DEPLOY_URL: ${{ vars.TWENTY_DEPLOY_URL }}
 
 concurrency:
   group: cd-${{ github.ref }}
@@ -20,8 +21,9 @@ concurrency:
 jobs:
   deploy-and-install:
     if: >-
-      github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'deploy')
+      vars.TWENTY_DEPLOY_URL != '' &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'deploy'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

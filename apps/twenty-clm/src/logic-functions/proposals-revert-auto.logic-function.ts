@@ -23,7 +23,8 @@ type Input = { since?: string; dryRun?: boolean };
  * POST /s/proposals/revert-auto: undo auto-accepted proposals that the current rule refuses: a placeholder counterparty,
  * an end date or value from an amendment, a value under 1,000. (People are placed as the counterparty contact, which is valid.) Clears the contract's counterparty when
  * it still points at that company, reopens the proposal, lists the Company left without a contract for a person to
- * delete (the app may create companies but not remove them), and records every step. Runs as the app. `since` limits it to decisions after a time; `dryRun` only reports.
+ * merge or remove on the Counterparties page (nothing is trashed without a person's confirmation), and records
+ * every step. Runs as the app. `since` limits it to decisions after a time; `dryRun` only reports.
  */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   // Workspace-wide: administrators only (a role with the Workspace Apps permission).
@@ -141,7 +142,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       continue;
     }
     const company = p.contract?.counterparty;
-    // The app may create a Company but not remove one: the link is cleared here and the orphaned record is listed for a person to delete.
+    // The link is cleared here; the orphaned Company is listed for a person to merge or remove on the Counterparties page.
     if (
       company &&
       (company.name ?? '').trim().toLowerCase() === value.trim().toLowerCase()

@@ -8,7 +8,13 @@
     "yarn": ">=4.0.2",
     "twenty": ">=2.66.0"
   },
-  "keywords": [],
+  "keywords": [
+    "twenty",
+    "twenty-app",
+    "clm",
+    "contracts",
+    "legal"
+  ],
   "packageManager": "yarn@4.18.1",
   "frontComponentSharedDependencies": [
     "react",
@@ -50,5 +56,6 @@
     "docxtemplater": "^3.71.1",
     "jose": "^6.2.19",
     "pizzip": "^3.3.0"
-  }
+  },
+  "description": "Contract lifecycle management for Twenty: contracts, versions, a clause layer with facts and cited proposals, approvals, obligations, audit chain"
 }
