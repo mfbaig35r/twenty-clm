@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { buildSchema, lexicographicSortSchema, printSchema } from 'graphql';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, '..');
@@ -18,10 +19,12 @@ const require = createRequire(import.meta.url);
 const packageRoot = path.resolve(path.dirname(require.resolve('twenty-client-sdk/generate')), '..');
 const generated = path.join(packageRoot, 'dist', 'core', 'generated', 'schema.graphql');
 const mode = process.argv[2];
+// Two generators print the same schema in different field orders; compare and store the sorted form.
+const normalise = (sdl) => printSchema(lexicographicSortSchema(buildSchema(sdl, { assumeValidSDL: true })));
 
 if (mode === 'snapshot') {
   if (!fs.existsSync(generated)) { console.error(`No generated schema at ${generated}; run twenty app generate-client first.`); process.exit(1); }
-  fs.copyFileSync(generated, snapshot);
+  fs.writeFileSync(snapshot, normalise(fs.readFileSync(generated, 'utf8')));
   console.log(`snapshot: ${path.relative(appRoot, snapshot)} (${(fs.statSync(snapshot).size / 1024).toFixed(0)} KB)`);
 } else if (mode === 'restore') {
   if (!fs.existsSync(snapshot)) { console.error(`No snapshot at ${snapshot}.`); process.exit(1); }
@@ -29,7 +32,7 @@ if (mode === 'snapshot') {
   await replaceCoreClient({ packageRoot, schema: fs.readFileSync(snapshot, 'utf8') });
   console.log(`restored the typed client into ${path.relative(appRoot, packageRoot)} from ${path.relative(appRoot, snapshot)}`);
 } else if (mode === 'check') {
-  const same = fs.existsSync(generated) && fs.existsSync(snapshot) && fs.readFileSync(generated, 'utf8') === fs.readFileSync(snapshot, 'utf8');
+  const same = fs.existsSync(generated) && fs.existsSync(snapshot) && normalise(fs.readFileSync(generated, 'utf8')) === normalise(fs.readFileSync(snapshot, 'utf8'));
   console.log(same ? 'client schema snapshot is current' : 'client schema snapshot differs from the generated schema: run `yarn client:snapshot`');
   process.exit(same ? 0 : 1);
 } else {
