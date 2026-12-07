@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { copyToClipboard, enqueueSnackbar } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -15,7 +16,6 @@ import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identi
 import { FormField } from 'src/front-components/ui/form-field';
 import { SelectField } from 'src/front-components/ui/select-field';
 
-const INTAKE_RESOLVER_UNIVERSAL_IDENTIFIER = '369f82b5-030d-405b-966f-6ecab4bc120b';
 
 type Kind = 'text' | 'secret' | 'number' | 'select';
 type Setting = { key: string; label: string; help: string; kind: Kind; options?: { value: string; label: string }[]; placeholder?: string };
@@ -142,11 +142,12 @@ const ClmSettings = () => {
     }
   };
 
-  const webhookUrl = useMemo(() => {
-    if (!ids.registrationId || !ids.workspaceId) return null;
-    const origin = typeof location !== 'undefined' ? location.origin : '';
-    return `${origin}/webhooks/server/${ids.registrationId}/${INTAKE_RESOLVER_UNIVERSAL_IDENTIFIER}?workspaceId=${ids.workspaceId}`;
-  }, [ids]);
+  // The server builds the webhook URL (it knows its route base; this worker only knows its own origin).
+  const [webhookUrl, setWebhookUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ids.registrationId) return;
+    void new RestApiClient().post<{ url: string }>('/s/intake/webhook-url', {}).then((r) => setWebhookUrl(r.url)).catch(() => setWebhookUrl(null));
+  }, [ids.registrationId]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['6'], padding: theme.spacing['4'], maxWidth: 760 }}>

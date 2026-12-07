@@ -10,3 +10,5 @@ export const MAIN_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER = 'f5dee5f8-010b-4f86-8e6
 export const MAIN_PAGE_WIDGET_UNIVERSAL_IDENTIFIER = 'ba3a9af5-08ba-4560-92c9-455039976926';
 export const MAIN_PAGE_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER =
   '6ad236b3-ff57-4051-98bb-d93be92ed11f';
+/** The public inbound-email resolver (a server route); the Setup tab shows its webhook URL. */
+export const INTAKE_EMAIL_RESOLVE_UNIVERSAL_IDENTIFIER = '369f82b5-030d-405b-966f-6ecab4bc120b';
