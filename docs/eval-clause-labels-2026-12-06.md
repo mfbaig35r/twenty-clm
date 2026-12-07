@@ -66,3 +66,8 @@ One model, one run, one company's paper. No inter-rater check: the grader is the
 No measurement of recall on parties the model omitted silently. The attorneys' fees finding suggests more
 rule faults of that shape exist; a pass over the 23 heading rules against the subjects the model wrote would
 find them.
+
+## Reproducing the sample
+
+The rows graded here were pulled from the dev workspace by hand on the day. `node infra/eval-sample.mjs labels --n 52 --seed 7` draws a seeded sample of the same size from a workspace in the same state, as a markdown table, so the grading can be repeated or disputed. The repository has moved on since (rules re-typed, long documents re-run), so counts and a few rows differ; the method does not.
+

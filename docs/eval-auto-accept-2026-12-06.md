@@ -68,3 +68,8 @@ acknowledgements, general compliance) unless a specific act, figure or date is r
 groups proposals by kind with payments, notices and reporting open and covenants folded, and offers Accept all
 and Dismiss all per group, so a contract with forty proposals is a minute's work rather than forty clicks. The
 4,491 already proposed were made with the earlier prompt; the folded Other group is where their noise sits.
+
+## Reproducing the sample
+
+The rows graded here were pulled from the dev workspace by hand on the day. `node infra/eval-sample.mjs auto --n 44 --seed 23` and `node infra/eval-sample.mjs obligations --n 32 --seed 23` draws a seeded sample of the same size from a workspace in the same state, as a markdown table, so the grading can be repeated or disputed. The repository has moved on since (rules re-typed, long documents re-run), so counts and a few rows differ; the method does not.
+
