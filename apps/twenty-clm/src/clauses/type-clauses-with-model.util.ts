@@ -1,11 +1,14 @@
 import { CLAUSE_TYPES, type ClauseType } from 'src/clauses/clause-types';
 import { normaliseSubject } from 'src/clauses/clause-subject.util';
+import { type Complete } from 'src/model/complete.type';
+import { LABELS_PROMPT } from 'src/prompts/labels.prompt';
+import { errorMessage } from 'src/utils/error-message.util';
 
 /**
  * A model pass over the clauses of a version. It names a subject for each clause (open vocabulary, a few
  * words) and picks the closest closed type, or OTHER when none fits. The subject is written for every clause
- * it sees; the type only ever replaces an Other the rules left, never a rule's answer. Off unless AI_PROVIDER
- * is anthropic. Pure apart from the `complete` call, so tests hand it a fake.
+ * it sees; the type only ever replaces an Other the rules left, never a rule's answer. Pure apart from the
+ * `complete` call, so tests hand it a fake.
  */
 export type ClauseForModel = {
   id: string;
@@ -20,22 +23,17 @@ export type ModelLabel = {
   clauseType: ClauseType;
   confidence: number;
 };
+/** What a labelling run produced, and why it stopped early when it did. */
+export type LabelRun = {
+  labels: ModelLabel[];
+  /** The error that ended the run after at least one batch had succeeded; null when every batch came back. */
+  failure: string | null;
+};
 
 export const MIN_CONFIDENCE = 0.6;
 // 20 per call keeps a slow reasoning model inside the function's outbound timeout.
 const BATCH = 20;
 const EXCERPT = 1200;
-
-export const SYSTEM = `You label the clauses of a contract for a legal team. For each clause you are given an id, its position, its heading if it has one, and the start of its text.
-
-Return ONLY a JSON array, one item per id:
-{"id": string,
- "subject": a short noun phrase naming what the clause regulates, 1 to 4 words, sentence case, singular, no trailing punctuation (examples: "Audit rights", "Negative covenants", "Subordination", "Multi-year budget", "Relocation assistance"),
- "summary": one plain sentence, at most 30 words, saying what the clause does: who must do what, or what it settles, with the figures that matter ("Lessee keeps the equipment insured for at least USD 5,000,000 and names Lessor as additional insured"). Only what the text says; nothing inferred,
- "type": the closest entry from this list, or OTHER when none genuinely fits: ${CLAUSE_TYPES.filter((t) => t !== 'OTHER').join(', ')},
- "confidence": number 0-1 for the type}
-
-Rules. The subject describes this clause, not the document. When the heading names a real subject, the subject IS the heading, in sentence case, trimmed of numbering (heading "Representations and Warranties of Seller" gives subject "Representations and warranties of seller"); only when the heading is missing, a party name, an exhibit label or page furniture do you compose a subject from the text. Use the singular ("Purchase option", not "Purchase options"). The type list names subjects, not words that appear: a clause mentioning "liability" in passing is not a liability clause. Choose OTHER freely; a good subject matters more than forcing a type. A sub-clause takes the subject it actually regulates, which may differ from its parent. Never invent ids and never skip one.`;
 
 /** Model replies are text; this keeps only well-formed labels for known ids and known types, one per id. */
 export const parseLabels = (
@@ -94,55 +92,10 @@ export const batchPrompt = (clauses: ClauseForModel[]): string =>
     )
     .join('\n\n');
 
-export type Complete = (system: string, user: string) => Promise<string>;
-
-/** Anthropic Messages API as a plain text-in, text-out function; the only place a key is used. */
-export const anthropicComplete =
-  (
-    apiKey: string,
-    model: string,
-    onUsage?: (usage: {
-      inputTokens: number | null;
-      outputTokens: number | null;
-    }) => void,
-  ): Complete =>
-  async (system, user) => {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 6000,
-        system,
-        messages: [{ role: 'user', content: user }],
-      }),
-    });
-    if (!response.ok)
-      throw new Error(
-        `Anthropic API ${response.status}: ${(await response.text()).slice(0, 200)}`,
-      );
-    const body = (await response.json()) as {
-      content?: { type: string; text?: string }[];
-      usage?: { input_tokens?: number; output_tokens?: number };
-    };
-    onUsage?.({
-      inputTokens: body.usage?.input_tokens ?? null,
-      outputTokens: body.usage?.output_tokens ?? null,
-    });
-    return (body.content ?? [])
-      .filter((c) => c.type === 'text')
-      .map((c) => c.text ?? '')
-      .join('\n');
-  };
-
-/** Labels for the given clauses, in batches. Every id the model answered for comes back; callers decide what to write. */
+/** A failure worth retrying: the network dropped, the call timed out, or the provider was busy. */
 export const isTransientModelError = (error: unknown): boolean =>
   /fetch failed|timeout|timed out|ECONNRESET|socket hang up|API 5\d\d|API 429/i.test(
-    (error as Error)?.message ?? '',
+    errorMessage(error),
   );
 
 /** One batch; on a transient failure (a slow model outrunning the outbound timeout) it is split in two and retried once. */
@@ -153,7 +106,7 @@ const labelBatch = async (
 ): Promise<ModelLabel[]> => {
   try {
     return parseLabels(
-      await complete(SYSTEM, batchPrompt(batch)),
+      await complete(LABELS_PROMPT.system, batchPrompt(batch)),
       new Set(batch.map((c) => c.id)),
     );
   } catch (error) {
@@ -167,12 +120,24 @@ const labelBatch = async (
   }
 };
 
+/**
+ * Labels for the given clauses, in batches. Every id the model answered for comes back; callers decide what to
+ * write. A batch that fails before anything succeeded throws, so a bad key or a dead endpoint surfaces as itself.
+ * A batch that fails after earlier batches succeeded ends the run and returns what was labelled so far with the
+ * failure named, so the calls already paid for are not thrown away.
+ */
 export const labelClausesWithModel = async (
   clauses: ClauseForModel[],
   complete: Complete,
-): Promise<ModelLabel[]> => {
-  const out: ModelLabel[] = [];
-  for (let i = 0; i < clauses.length; i += BATCH)
-    out.push(...(await labelBatch(clauses.slice(i, i + BATCH), complete)));
-  return out;
+): Promise<LabelRun> => {
+  const labels: ModelLabel[] = [];
+  for (let i = 0; i < clauses.length; i += BATCH) {
+    try {
+      labels.push(...(await labelBatch(clauses.slice(i, i + BATCH), complete)));
+    } catch (error) {
+      if (i === 0) throw error;
+      return { labels, failure: errorMessage(error).slice(0, 200) };
+    }
+  }
+  return { labels, failure: null };
 };

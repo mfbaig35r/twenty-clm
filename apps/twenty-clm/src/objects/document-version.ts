@@ -332,5 +332,22 @@ export default defineObject({
         { value: 'OTHER', label: 'Other', position: 4, color: 'gray' },
       ],
     },
+    {
+      universalIdentifier: '6236e91e-acd0-46e9-93c0-d68ae4fb342b',
+      type: FieldType.RELATION,
+      name: 'matter',
+      label: 'Matter',
+      icon: 'IconFolder',
+      description:
+        'The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.matter,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'a360c512-2755-4e13-b4dc-8b81a1768cab',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.SET_NULL,
+        joinColumnName: 'matterId',
+      },
+    },
   ],
 });

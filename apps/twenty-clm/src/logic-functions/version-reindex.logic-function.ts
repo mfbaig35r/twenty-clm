@@ -4,7 +4,10 @@ import { type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
+import { errorMessage } from 'src/utils/error-message.util';
 import { extractDocumentText } from 'src/utils/extract-document-text.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import {
   assertCallerIsWorkspaceAdmin,
@@ -37,68 +40,68 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const s3 = createS3Client(storage, 'internal');
   const summary = { scanned: 0, indexed: 0, empty: 0, failed: 0 };
 
-  let after: string | undefined;
-  for (;;) {
-    const page = await client.query({
-      documentVersions: {
-        __args: {
-          ...(contractId ? { filter: { contractId: { eq: contractId } } } : {}),
-          first: 50,
-          ...(after ? { after } : {}),
-        },
-        edges: {
-          node: {
-            id: true,
-            storageKey: true,
-            fileName: true,
-            fileType: true,
-            extractedText: true,
-            isLocked: true,
+  const versions = await pageAll((after) =>
+    client
+      .query({
+        documentVersions: {
+          __args: {
+            ...(contractId
+              ? { filter: { contractId: { eq: contractId } } }
+              : {}),
+            first: PAGE,
+            after,
           },
-        },
-        pageInfo: { hasNextPage: true, endCursor: true },
-      },
-    });
-    for (const { node } of page.documentVersions?.edges ?? []) {
-      summary.scanned += 1;
-      if (!node.storageKey || (!force && node.extractedText)) continue;
-      try {
-        const object = await s3.send(
-          new GetObjectCommand({
-            Bucket: node.isLocked
-              ? storage.bucketSigned
-              : storage.bucketVersions,
-            Key: node.storageKey,
-          }),
-        );
-        const text = extractDocumentText(
-          Buffer.from(await object.Body!.transformToByteArray()),
-          node.fileType ?? '',
-          node.fileName ?? '',
-        );
-        if (!text) {
-          summary.empty += 1;
-          continue;
-        }
-        await client.mutation({
-          updateDocumentVersion: {
-            __args: { id: node.id, data: { extractedText: text } },
-            id: true,
+          edges: {
+            node: {
+              id: true,
+              storageKey: true,
+              fileName: true,
+              fileType: true,
+              extractedText: true,
+              isLocked: true,
+            },
           },
-        });
-        summary.indexed += 1;
-      } catch {
-        summary.failed += 1;
+          pageInfo: PAGE_INFO,
+        },
+      })
+      .then((r) => r.documentVersions),
+  );
+  const failures: string[] = [];
+  for (const { node } of versions) {
+    summary.scanned += 1;
+    if (!node.storageKey || (!force && node.extractedText)) continue;
+    try {
+      const object = await s3.send(
+        new GetObjectCommand({
+          Bucket: node.isLocked ? storage.bucketSigned : storage.bucketVersions,
+          Key: node.storageKey,
+        }),
+      );
+      const text = extractDocumentText(
+        await readObjectBytes(object, node.storageKey),
+        node.fileType ?? '',
+        node.fileName ?? '',
+      );
+      if (!text) {
+        summary.empty += 1;
+        continue;
       }
+      await client.mutation({
+        updateDocumentVersion: {
+          __args: { id: node.id, data: { extractedText: text } },
+          id: true,
+        },
+      });
+      summary.indexed += 1;
+    } catch (error) {
+      // One unreadable file must not stop the sweep, but the caller is told which ones failed and why.
+      summary.failed += 1;
+      failures.push(
+        `${node.fileName ?? node.id}: ${errorMessage(error).slice(0, 120)}`,
+      );
     }
-    if (
-      !page.documentVersions?.pageInfo?.hasNextPage ||
-      !page.documentVersions.pageInfo.endCursor
-    )
-      break;
-    after = page.documentVersions.pageInfo.endCursor;
   }
-  return summary;
+  return { ...summary, failures: failures.slice(0, 20) };
 };
 
 export default defineLogicFunction({

@@ -52,7 +52,13 @@ export const SelectField = ({
             sideOffset={8}
             alignItemWithTrigger={false}
           >
-            <Select.Popup>
+            {/* Long lists (every version of a contract, every member) scroll instead of running off the widget. */}
+            <Select.Popup
+              style={{
+                maxHeight: 'min(320px, var(--available-height))',
+                overflowY: 'auto',
+              }}
+            >
               {items.map((item) => (
                 <Select.Item key={item.value} value={item.value}>
                   <Select.ItemText>{item.label}</Select.ItemText>

@@ -1,13 +1,15 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { refreshVersionFacts } from 'src/clauses/refresh-version-facts.util';
+import { refreshVersionFacts } from 'src/clauses/refresh-version-facts.service';
 import {
   assertCallerIsWorkspaceAdmin,
   authorizationResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
+import { errorMessage } from 'src/utils/error-message.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { documentVersionId?: string; limit?: number; after?: string };
@@ -29,16 +31,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     throw error;
   }
   const { documentVersionId, limit = 5, after } = routeBody<Input>(event);
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { 'content-type': 'application/json' },
-    });
   if (documentVersionId) {
     const r = await refreshVersionFacts(documentVersionId);
     return r
-      ? json(r)
-      : json(
+      ? jsonResponse(r)
+      : jsonResponse(
           { error: 'Document version not found or not cut into clauses' },
           404,
         );
@@ -70,11 +67,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       results.push({
         fileName: node.fileName,
         documentVersionId: node.id,
-        error: (error as Error).message.slice(0, 160),
+        error: errorMessage(error).slice(0, 160),
       });
     }
   }
-  return json({ processed: results.length, cursor, results });
+  return jsonResponse({ processed: results.length, cursor, results });
 };
 
 export default defineLogicFunction({

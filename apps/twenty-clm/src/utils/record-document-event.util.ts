@@ -1,9 +1,11 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import {
+  type ChainedEventInput,
   GENESIS_HASH,
   chainDocumentEvent,
 } from 'src/utils/chain-document-event.util';
+import { errorMessage } from 'src/utils/error-message.util';
 
 export type DocumentEventType =
   | 'VERSION_CREATED'
@@ -37,18 +39,42 @@ export type RecordDocumentEventInput = {
   detail?: Record<string, unknown>;
 };
 
+/** The current head of the chain: the last event's sequence and hash, or null for an empty log. */
+export type ChainHead = { sequence: number; hash: string } | null;
+
+const MAX_ATTEMPTS = 6;
+
+/** `sequence` is unique: two writers racing for the same slot lose one insert, which Twenty reports as a duplicate. */
+export const isSequenceCollision = (error: unknown): boolean =>
+  /unique|duplicate|already exists/i.test(errorMessage(error));
+
+/** The next event chained onto the head: its sequence, the hash it links back to, and its own hash. Pure. */
+export const chainNextEvent = (
+  input: RecordDocumentEventInput,
+  head: ChainHead,
+  occurredAt: string,
+): { chained: ChainedEventInput; hash: string } => {
+  const chained: ChainedEventInput = {
+    sequence: (head?.sequence ?? 0) + 1,
+    previousHash: head?.hash ?? GENESIS_HASH,
+    eventType: input.eventType,
+    occurredAt,
+    actor: input.actor ?? 'application',
+    contractId: input.contractId ?? null,
+    documentVersionId: input.documentVersionId ?? null,
+    detail: JSON.stringify({
+      ...(input.detail ?? {}),
+      ...(input.actorMemberId ? { actorMemberId: input.actorMemberId } : {}),
+    }),
+  };
+  return { chained, hash: chainDocumentEvent(chained) };
+};
+
 /**
  * Appends one event to the workspace-wide chain. Reads the current head, hashes the new event over it,
  * writes it as the app. The app's role can create events and nothing else, so the log is append-only
  * from every side. `sequence` is unique, so concurrent writers serialise by retrying.
  */
-const MAX_ATTEMPTS = 6;
-
-const isSequenceCollision = (error: unknown): boolean =>
-  /unique|duplicate|already exists/i.test(
-    error instanceof Error ? error.message : String(error),
-  );
-
 export const recordDocumentEvent = async (
   input: RecordDocumentEventInput,
 ): Promise<{ id: string; sequence: number; hash: string }> => {
@@ -56,7 +82,7 @@ export const recordDocumentEvent = async (
     try {
       return await appendDocumentEvent(input);
     } catch (error) {
-      // `sequence` is unique: two writers racing for the same slot lose one insert, which re-reads the head and tries again.
+      // A lost race re-reads the head and tries again; anything else is the caller's.
       if (!isSequenceCollision(error) || attempt >= MAX_ATTEMPTS) throw error;
       await new Promise((resolve) =>
         setTimeout(resolve, 25 * attempt + Math.floor(Math.random() * 50)),
@@ -69,40 +95,33 @@ const appendDocumentEvent = async (
   input: RecordDocumentEventInput,
 ): Promise<{ id: string; sequence: number; hash: string }> => {
   const client = new CoreApiClient({ runAs: 'application' });
-  const head = await client.query({
+  const headQuery = await client.query({
     documentEvents: {
       __args: { orderBy: [{ sequence: 'DescNullsLast' }], first: 1 },
       edges: { node: { sequence: true, hash: true } },
     },
   });
-  const last = head.documentEvents?.edges?.[0]?.node;
-  const sequence = (last?.sequence ?? 0) + 1;
-  const previousHash = last?.hash ?? GENESIS_HASH;
-  const chained = {
-    sequence,
-    previousHash,
-    eventType: input.eventType,
-    occurredAt: new Date().toISOString(),
-    actor: input.actor ?? 'application',
-    contractId: input.contractId ?? null,
-    documentVersionId: input.documentVersionId ?? null,
-    detail: JSON.stringify({
-      ...(input.detail ?? {}),
-      ...(input.actorMemberId ? { actorMemberId: input.actorMemberId } : {}),
-    }),
-  };
-  const hash = chainDocumentEvent(chained);
+  const last = headQuery.documentEvents?.edges?.[0]?.node;
+  const head: ChainHead =
+    last && last.sequence !== null && last.sequence !== undefined && last.hash
+      ? { sequence: last.sequence, hash: last.hash }
+      : null;
+  const { chained, hash } = chainNextEvent(
+    input,
+    head,
+    new Date().toISOString(),
+  );
   const created = await client.mutation({
     createDocumentEvent: {
       __args: {
         data: {
           name: input.name,
-          eventType: chained.eventType,
+          eventType: input.eventType,
           occurredAt: chained.occurredAt,
           actor: chained.actor,
           detail: chained.detail,
-          sequence,
-          previousHash,
+          sequence: chained.sequence,
+          previousHash: chained.previousHash,
           hash,
           ...(chained.contractId ? { contractId: chained.contractId } : {}),
           ...(chained.documentVersionId
@@ -115,5 +134,5 @@ const appendDocumentEvent = async (
   });
   const id = created.createDocumentEvent?.id;
   if (!id) throw new Error('Document event was not created');
-  return { id, sequence, hash };
+  return { id, sequence: chained.sequence, hash };
 };

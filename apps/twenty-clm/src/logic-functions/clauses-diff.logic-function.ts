@@ -1,56 +1,15 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { diffClauses, type DiffClause } from 'src/clauses/diff-clauses.util';
+import { diffClauses } from 'src/clauses/diff-clauses.util';
+import { loadVersionClauses } from 'src/clauses/load-version-clauses.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
-import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type Input = {
   fromVersionId?: string;
   toVersionId?: string;
   includeUnchanged?: boolean;
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
-
-const loadClauses = async (
-  client: CoreApiClient,
-  documentVersionId: string,
-): Promise<DiffClause[]> => {
-  const documentClauses = {
-    edges: await pageAll((after) =>
-      client
-        .query({
-          documentClauses: {
-            __args: {
-              filter: { documentVersionId: { eq: documentVersionId } },
-              orderBy: [{ ordinal: 'AscNullsLast' }],
-              first: PAGE,
-              after,
-            },
-            edges: {
-              node: {
-                id: true,
-                clausePath: true,
-                heading: true,
-                number: true,
-                clauseType: true,
-                text: true,
-                sha256: true,
-                ordinal: true,
-              },
-            },
-            pageInfo: PAGE_INFO,
-          },
-        })
-        .then((r) => r.documentClauses),
-    ),
-  };
-  return (documentClauses?.edges ?? []).map((e) => e.node as DiffClause);
 };
 
 /**
@@ -64,7 +23,10 @@ const handler = async (event: unknown) => {
     includeUnchanged = false,
   } = routeBody<Input>(event);
   if (!fromVersionId || !toVersionId)
-    return json({ error: 'fromVersionId and toVersionId are required' }, 400);
+    return jsonResponse(
+      { error: 'fromVersionId and toVersionId are required' },
+      400,
+    );
   const client = new CoreApiClient();
   const { documentVersions } = await client.query({
     documentVersions: {
@@ -85,14 +47,15 @@ const handler = async (event: unknown) => {
   );
   const from = versions.get(fromVersionId),
     to = versions.get(toVersionId);
-  if (!from || !to) return json({ error: 'Document version not found' }, 404);
+  if (!from || !to)
+    return jsonResponse({ error: 'Document version not found' }, 404);
   if (from.contractId !== to.contractId)
-    return json(
+    return jsonResponse(
       { error: 'Both versions must belong to the same contract' },
       400,
     );
   if (!from.clauseCount || !to.clauseCount)
-    return json(
+    return jsonResponse(
       {
         error:
           'Both versions must be cut into clauses first (POST /s/clauses/index)',
@@ -100,8 +63,8 @@ const handler = async (event: unknown) => {
       409,
     );
   const [a, b] = await Promise.all([
-    loadClauses(client, fromVersionId),
-    loadClauses(client, toVersionId),
+    loadVersionClauses(client, fromVersionId),
+    loadVersionClauses(client, toVersionId),
   ]);
   const { changes, summary } = diffClauses(a, b);
   return {
@@ -112,28 +75,32 @@ const handler = async (event: unknown) => {
     summary,
     changes: changes
       .filter((c) => includeUnchanged || c.status !== 'unchanged')
-      .map((c) => ({
-        status: c.status,
-        clausePath: (c.to ?? c.from)!.clausePath,
-        previousPath:
-          c.from && c.to && c.from.clausePath !== c.to.clausePath
-            ? c.from.clausePath
-            : undefined,
-        heading: (c.to ?? c.from)!.heading || null,
-        clauseType: (c.to ?? c.from)!.clauseType,
-        fromClauseId: c.from?.id ?? null,
-        toClauseId: c.to?.id ?? null,
-        similarity: Number(c.similarity.toFixed(3)),
-        // The changed words only, with a little context, so an answer can quote the edit.
-        edits: c.words
-          .filter((w) => w.kind !== 'same')
-          .map((w) => `${w.kind === 'added' ? '+' : '-'} ${w.text.trim()}`)
-          .slice(0, 40),
-        text:
-          c.status === 'added' || c.status === 'removed'
-            ? (c.to ?? c.from)!.text.slice(0, 600)
-            : undefined,
-      })),
+      .map((c) => {
+        // The newer side where there is one; a removed clause only has its old side.
+        const shown = c.to ?? c.from;
+        return {
+          status: c.status,
+          clausePath: shown.clausePath,
+          previousPath:
+            c.from && c.to && c.from.clausePath !== c.to.clausePath
+              ? c.from.clausePath
+              : undefined,
+          heading: shown.heading || null,
+          clauseType: shown.clauseType,
+          fromClauseId: c.from?.id ?? null,
+          toClauseId: c.to?.id ?? null,
+          similarity: Number(c.similarity.toFixed(3)),
+          // The changed words only, with a little context, so an answer can quote the edit.
+          edits: c.words
+            .filter((w) => w.kind !== 'same')
+            .map((w) => `${w.kind === 'added' ? '+' : '-'} ${w.text.trim()}`)
+            .slice(0, 40),
+          text:
+            c.status === 'added' || c.status === 'removed'
+              ? shown.text.slice(0, 600)
+              : undefined,
+        };
+      }),
   };
 };
 

@@ -1,28 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
 import {
   copyToClipboard,
   enqueueSnackbar,
-  useRecordId,
+  useSelectedRecordIds,
 } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconCopy, IconEdit, IconRefresh } from 'twenty-ui/icon';
+import { IconCopy, IconEdit } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import {
-  NARROW_PANEL_WIDTH,
-  PanelHeader,
-} from 'src/front-components/ui/panel-header';
-import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
-
-import { SelectField } from 'src/front-components/ui/select-field';
-
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { SelectField } from 'src/front-components/ui/select-field';
+import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
 
 type VersionOption = {
   id: string;
@@ -75,29 +75,40 @@ const loadVersionOptions = async (
  */
 const ContractEditor = () => {
   const theme = useTheme();
-  const contractId = useRecordId();
-  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
-  const [versions, setVersions] = useState<VersionOption[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIds = useSelectedRecordIds();
+  const contractId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const narrow = useIsNarrow();
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [opening, setOpening] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!contractId) return;
-    try {
-      const options = await loadVersionOptions(contractId);
-      setVersions(options);
-      setSelectedId((current) => current ?? options[0]?.id ?? null);
-      setError(null);
-    } catch (loadError) {
-      setError((loadError as Error).message);
-    }
-  }, [contractId]);
+  const {
+    data: versions,
+    error,
+    loading,
+    refresh,
+  } = useRefresh(contractId ? () => loadVersionOptions(contractId) : null, [
+    contractId,
+  ]);
+  // Follows the latest version until the reader picks another one.
+  const selectedId =
+    chosenId && versions?.some((v) => v.id === chosenId)
+      ? chosenId
+      : (versions?.[0]?.id ?? null);
+  const selected = versions?.find((v) => v.id === selectedId) ?? null;
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  if (contractId === null) {
+    return (
+      <PanelRoot>
+        <Callout
+          status="info"
+          title="Open one contract"
+          description="The editor opens versions of a single contract record."
+          fullWidth
+        />
+      </PanelRoot>
+    );
+  }
 
   const open = async () => {
     if (!selectedId) return;
@@ -128,144 +139,112 @@ const ContractEditor = () => {
     });
   };
 
-  const selected =
-    versions?.find((version) => version.id === selectedId) ?? null;
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minHeight: 0,
-      }}
-    >
-      <div style={{ padding: theme.spacing['3'] }}>
-        <PanelHeader
-          title="Browser editor"
-          description="Opens the chosen version in OnlyOffice with Track Changes on. Every save there becomes a new version here."
-          actions={
-            <>
-              <SelectField
-                ariaLabel="Version to open"
-                size="sm"
-                width={narrow ? '100%' : 300}
-                value={selectedId}
-                onValueChange={(v) => {
-                  setSelectedId(v);
-                  setSession(null);
-                }}
-                items={(versions ?? []).map((version) => ({
-                  value: version.id,
-                  label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}`,
-                }))}
-                placeholder={
-                  versions && versions.length === 0
-                    ? 'No versions yet'
-                    : 'Choose a version'
+    <PanelRoot>
+      <PanelHeader
+        title="Browser editor"
+        description="Opens the chosen version in OnlyOffice with Track Changes on. Every save there becomes a new version here."
+        actions={
+          <>
+            <SelectField
+              ariaLabel="Version to open"
+              size="sm"
+              width={narrow ? '100%' : 300}
+              value={selectedId}
+              onValueChange={(v) => {
+                setChosenId(v);
+                setSession(null);
+              }}
+              items={(versions ?? []).map((version) => ({
+                value: version.id,
+                label: `${version.name}${version.isLocked ? ' (signed, read-only)' : ''}`,
+              }))}
+              placeholder={
+                versions && versions.length === 0
+                  ? 'No versions yet'
+                  : 'Choose a version'
+              }
+              disabled={!versions || versions.length === 0}
+            />
+            {selected?.isLocked && <Tag color="green">Read-only</Tag>}
+            <RefreshButton onClick={() => void refresh()} loading={loading}>
+              Refresh versions
+            </RefreshButton>
+            <Button
+              size="sm"
+              variant="solid"
+              color="accent"
+              startIcon={<IconEdit size={14} />}
+              loading={opening}
+              disabled={!selectedId}
+              onClick={() => void open()}
+            >
+              {session ? 'New editor link' : 'Open in editor'}
+            </Button>
+          </>
+        }
+      />
+      <PanelState
+        data={versions}
+        error={error}
+        errorTitle="Could not load versions"
+        isEmpty={(rows) => rows.length === 0}
+        emptyTitle="Nothing to edit yet"
+        emptyDescription="Upload a first version on the Versions tab, then open it here."
+        rows={1}
+      >
+        {() =>
+          session ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: theme.spacing['2'],
+              }}
+            >
+              <Callout
+                status="info"
+                title="Editor link ready (valid for 10 minutes)"
+                description="Twenty keeps app panels in a sandbox, so the editor opens in its own browser tab. Copy the link and paste it into a new tab. Every save there becomes a new version here."
+                fullWidth
+                action={
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    startIcon={<IconCopy size={14} />}
+                    onClick={() => void copyLink()}
+                  >
+                    Copy editor link
+                  </Button>
                 }
-                disabled={!versions || versions.length === 0}
               />
-              {selected?.isLocked && <Tag color="green">Read-only</Tag>}
-              <Button
-                size="sm"
-                variant="outline"
-                startIcon={<IconRefresh size={14} />}
-                onClick={() => void refresh()}
-              >
-                Refresh versions
-              </Button>
-              <Button
-                size="sm"
-                variant="solid"
-                color="accent"
-                startIcon={<IconEdit size={14} />}
-                loading={opening}
-                disabled={!selectedId}
-                onClick={() => void open()}
-              >
-                {session ? 'New editor link' : 'Open in editor'}
-              </Button>
-            </>
-          }
-        />
-      </div>
-      {error && (
-        <div style={{ padding: theme.spacing['3'] }}>
-          <Callout
-            status="error"
-            title="Could not load versions"
-            description={error}
-            fullWidth
-          />
-        </div>
-      )}
-
-      {versions !== null && versions.length === 0 && (
-        <div style={{ padding: theme.spacing['3'] }}>
-          <Callout
-            status="info"
-            title="Nothing to edit yet"
-            description="Upload a first version on the Versions tab, then open it here."
-            fullWidth
-          />
-        </div>
-      )}
-
-      {session && (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: theme.spacing['2'],
-            padding: theme.spacing['3'],
-          }}
-        >
-          <Callout
-            status="info"
-            title="Editor link ready (valid for 10 minutes)"
-            description="Twenty keeps app panels in a sandbox, so the editor opens in its own browser tab. Copy the link and paste it into a new tab. Every save there becomes a new version here."
-            fullWidth
-            action={
-              <Button
-                size="sm"
-                variant="outline"
-                startIcon={<IconCopy size={14} />}
-                onClick={() => void copyLink()}
-              >
-                Copy editor link
-              </Button>
-            }
-          />
-          <Text size="xs" color="light" truncate>
-            {session.standaloneUrl}
-          </Text>
-          {session.compareCandidates &&
-            session.compareCandidates.length > 0 && (
-              <Text size="xs" color="light">
-                Compare inside the editor: Collaboration → Compare → Document
-                from storage, then pick one of{' '}
-                {session.compareCandidates.length} earlier version
-                {session.compareCandidates.length === 1 ? '' : 's'}.
+              <Text size="xs" color="light" truncate>
+                {session.standaloneUrl}
               </Text>
-            )}
-        </div>
-      )}
-
-      {!session && versions !== null && versions.length > 0 && (
-        <div style={{ padding: theme.spacing['3'] }}>
-          <Text color="light">
-            Each save in the editor is stored as a new immutable version with
-            its own SHA-256. The version you open is never changed.
-          </Text>
-        </div>
-      )}
-    </div>
+              {session.compareCandidates &&
+                session.compareCandidates.length > 0 && (
+                  <Text size="xs" color="light">
+                    Compare inside the editor: Collaboration, then Compare, then
+                    Document from storage, and pick one of{' '}
+                    {session.compareCandidates.length} earlier version
+                    {session.compareCandidates.length === 1 ? '' : 's'}.
+                  </Text>
+                )}
+            </div>
+          ) : (
+            <Text color="light">
+              Each save in the editor is stored as a new version with its own
+              SHA-256. The version you open is never changed.
+            </Text>
+          )
+        }
+      </PanelState>
+    </PanelRoot>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'b8c2aa76-3076-4dd6-b4d3-f169d510b427',
+  universalIdentifier: CONTRACT_EDITOR_UNIVERSAL_IDENTIFIER,
   name: 'contract-editor',
   description:
     'Opens a document version in the OnlyOffice browser editor; saves land as new versions',

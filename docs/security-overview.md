@@ -50,7 +50,7 @@ provider unless the workspace turns one on, and then only the extracted text of 
 | Concern | Control | Whose |
 | --- | --- | --- |
 | Who can sign in | SSO through the customer's identity provider, MFA, session policy | Twenty (Organization licence for SSO) |
-| Who can see and change which records | Workspace roles with object and field permissions; row-level rules for ethical walls on the Organization licence | Twenty, configured by `infra/setup-workspace-roles.mjs` |
+| Who can see and change which records | Workspace roles with object and field permissions; row-level rules for ethical walls on the Organization licence. The derived objects (versions, clauses, facts) carry the contract's matter so the same wall can be set on them | Twenty, configured by `infra/setup-workspace-roles.mjs` |
 | App actions respect roles | Every mutating route asks Twenty whether the calling member may update the target record before acting; the model routes that act on a version (type, parties, digest, obligations) check the version's contract; workspace-wide routes (backfills, facts refresh, re-index, auto-accept and its revert, the daily sweeps started by hand) are open only to a role holding the Workspace Apps permission, tested by reading the app's own settings in the caller's context; the consolidation candidates are read in the caller's context so row rules apply | Ours |
 | Files attach only to their own record | A storage key handed back after a presigned upload must sit under `contracts/<id>/` or `templates/<id>/` for the record it is attached to; anything else is refused | Ours |
 | API keys on app routes | Refused unless the workspace opts in; a key acts with the app's role, so this is off in production | Ours |

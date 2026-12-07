@@ -18716,6 +18716,16 @@ type DocumentClause {
 
   """Nesting depth, 1 for top-level clauses"""
   level: Int
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: Matter
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """DocumentClauses tied to the Note Target"""
@@ -19305,6 +19315,16 @@ input DocumentClauseCreateInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: Int
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """The number as written in the document, e.g. 12.3 or (a)"""
@@ -19387,6 +19407,14 @@ input DocumentClauseFilterInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: IntFilter
+
+  """Filter on fields of the related matter"""
+  matter: MatterFilterInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: UUIDFilter
   name: StringFilter
   not: DocumentClauseFilterInput
 
@@ -19876,6 +19904,9 @@ input DocumentClauseGroupByInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: Boolean
+
+  """Group by fields of the related matter"""
+  matter: MatterGroupByInput
   name: Boolean
 
   """The number as written in the document, e.g. 12.3 or (a)"""
@@ -19943,6 +19974,14 @@ input DocumentClauseOrderByInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
 
   """The number as written in the document, e.g. 12.3 or (a)"""
@@ -20209,6 +20248,14 @@ input DocumentClauseOrderByWithGroupByAggregateInput {
   documentVersion: DocumentVersionOrderByInput
   documentVersionId: OrderByDirection
 
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
+
   """Maximum amount contained in the field charEnd"""
   maxCharEnd: OrderByDirection
 
@@ -20443,6 +20490,14 @@ input DocumentClauseOrderByWithGroupByInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByWithGroupByInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
 
   """The number as written in the document, e.g. 12.3 or (a)"""
@@ -20568,6 +20623,16 @@ input DocumentClauseUpdateInput {
 
   """Nesting depth, 1 for top-level clauses"""
   level: Int
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this clause belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """The number as written in the document, e.g. 12.3 or (a)"""
@@ -20653,6 +20718,16 @@ type DocumentEntity {
 
   """DocumentEntities tied to the Agent chat thread target"""
   inboxThreadTargets(after: String, before: String, filter: InboxThreadTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [InboxThreadTargetOrderByInput]): InboxThreadTargetConnection
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: Matter
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -21060,6 +21135,16 @@ input DocumentEntityCreateInput {
 
   """ID"""
   id: ID
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -21179,6 +21264,14 @@ input DocumentEntityFilterInput {
 
   """ID"""
   id: UUIDFilter
+
+  """Filter on fields of the related matter"""
+  matter: MatterFilterInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: UUIDFilter
   name: StringFilter
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -21572,6 +21665,9 @@ input DocumentEntityGroupByInput {
   """A party's short name (Supplier), or the term being defined"""
   entityRole: Boolean
   entityType: Boolean
+
+  """Group by fields of the related matter"""
+  matter: MatterGroupByInput
   name: Boolean
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -21631,6 +21727,14 @@ input DocumentEntityOrderByInput {
 
   """ID"""
   id: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -21838,6 +21942,14 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
   documentVersion: DocumentVersionOrderByInput
   documentVersionId: OrderByDirection
 
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
+
   """Maximum amount contained in the field charEnd"""
   maxCharEnd: OrderByDirection
 
@@ -22041,6 +22153,14 @@ input DocumentEntityOrderByWithGroupByInput {
 
   """ID"""
   id: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByWithGroupByInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -22132,6 +22252,16 @@ input DocumentEntityUpdateInput {
 
   """ID"""
   id: ID
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
 
   """ISO date, currency and amount, days, or a cleaned name"""
@@ -23557,6 +23687,16 @@ type DocumentVersion {
   """DocumentVersions tied to the Agent chat thread target"""
   inboxThreadTargets(after: String, before: String, filter: InboxThreadTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [InboxThreadTargetOrderByInput]): InboxThreadTargetConnection
   isLocked: Boolean
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: Matter
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
   note: String
 
@@ -24099,6 +24239,16 @@ input DocumentVersionCreateInput {
   """ID"""
   id: ID
   isLocked: Boolean
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
   note: String
 
@@ -24210,6 +24360,14 @@ input DocumentVersionFilterInput {
   """ID"""
   id: UUIDFilter
   isLocked: BooleanFilter
+
+  """Filter on fields of the related matter"""
+  matter: MatterFilterInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: UUIDFilter
   name: StringFilter
   not: DocumentVersionFilterInput
   note: StringFilter
@@ -24704,6 +24862,9 @@ input DocumentVersionGroupByInput {
   fileName: Boolean
   fileType: Boolean
   isLocked: Boolean
+
+  """Group by fields of the related matter"""
+  matter: MatterGroupByInput
   name: Boolean
   note: Boolean
 
@@ -24768,6 +24929,14 @@ input DocumentVersionOrderByInput {
   """ID"""
   id: OrderByDirection
   isLocked: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
   note: OrderByDirection
 
@@ -25028,6 +25197,14 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
   """Number of unique values for versionNumber"""
   countUniqueValuesVersionNumber: OrderByDirection
 
+  """Order by fields of the related matter"""
+  matter: MatterOrderByInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
+
   """Maximum amount contained in the field clauseCount"""
   maxClauseCount: OrderByDirection
 
@@ -25272,6 +25449,14 @@ input DocumentVersionOrderByWithGroupByInput {
   """ID"""
   id: OrderByDirection
   isLocked: OrderByDirection
+
+  """Order by fields of the related matter"""
+  matter: MatterOrderByWithGroupByInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: OrderByDirection
   name: OrderByDirection
   note: OrderByDirection
 
@@ -25379,6 +25564,16 @@ input DocumentVersionUpdateInput {
   """ID"""
   id: ID
   isLocked: Boolean
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matter: MatterRelationInput
+
+  """
+  The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
+  """
+  matterId: ID
   name: String
   note: String
 
@@ -35477,6 +35672,9 @@ type Matter {
   """Deletion date"""
   deletedAt: DateTime
   description: String
+  documentClauses(after: String, before: String, filter: DocumentClauseFilterInput, first: Int, last: Int, offset: Int, orderBy: [DocumentClauseOrderByInput]): DocumentClauseConnection
+  documentEntities(after: String, before: String, filter: DocumentEntityFilterInput, first: Int, last: Int, offset: Int, orderBy: [DocumentEntityOrderByInput]): DocumentEntityConnection
+  documentVersions(after: String, before: String, filter: DocumentVersionFilterInput, first: Int, last: Int, offset: Int, orderBy: [DocumentVersionOrderByInput]): DocumentVersionConnection
 
   """ID"""
   id: UUID!

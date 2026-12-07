@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
-import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
+import {
+  enqueueSnackbar,
+  useLocale,
+  useSelectedRecordIds,
+} from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
 import {
   IconDownload,
   IconLock,
-  IconRefresh,
   IconSend,
   IconShield,
   IconUpload,
@@ -19,19 +22,22 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import {
-  NARROW_PANEL_WIDTH,
-  PanelHeader,
-} from 'src/front-components/ui/panel-header';
-import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
-
-import { SelectField } from 'src/front-components/ui/select-field';
-
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
-import { formatBytes } from 'src/front-components/utils/format-bytes.util';
-import { uploadVersion } from 'src/front-components/utils/upload-version.util';
+import { CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { ClauseChanges } from 'src/front-components/clause-changes';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { SelectField } from 'src/front-components/ui/select-field';
+import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
+import { formatBytes } from 'src/front-components/utils/format-bytes.util';
+import { formatDateTime } from 'src/front-components/utils/format-date-time.util';
+import { uploadVersion } from 'src/front-components/utils/upload-version.util';
 import { type DocumentVersionSummary } from 'src/types/document-version-summary';
+
+type Source = 'INTERNAL' | 'COUNTERPARTY';
 
 const SOURCE_COLOR: Record<
   string,
@@ -86,75 +92,73 @@ const loadVersions = async (
   );
 };
 
+type TemplateOption = { id: string; name: string; contractType: string | null };
+
+const loadTemplates = async (): Promise<TemplateOption[]> => {
+  const { templates } = await new CoreApiClient().query({
+    templates: {
+      __args: { filter: { isActive: { eq: true } }, first: 50 },
+      edges: {
+        node: { id: true, name: true, contractType: true, storageKey: true },
+      },
+    },
+  });
+  return (templates?.edges ?? [])
+    .map((e) => e.node)
+    .filter((t) => t.storageKey)
+    .map((t) => ({
+      id: t.id,
+      name: t.name ?? 'Template',
+      contractType: t.contractType ?? null,
+    }));
+};
+
+/** Versions tab: every stored version of the contract, with upload, draft generation, download, verify and the counterparty copy. */
 const ContractVersionsPanel = () => {
   const theme = useTheme();
-  const contractId = useRecordId();
-  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
+  const locale = useLocale();
+  const selectedIds = useSelectedRecordIds();
+  const contractId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const narrow = useIsNarrow();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [versions, setVersions] = useState<DocumentVersionSummary[] | null>(
-    null,
-  );
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [uploadSource, setUploadSource] = useState<'INTERNAL' | 'COUNTERPARTY'>(
-    'INTERNAL',
-  );
+  const [uploadSource, setUploadSource] = useState<Source>('INTERNAL');
   const [downloadLinks, setDownloadLinks] = useState<Record<string, string>>(
     {},
   );
-  const [templates, setTemplates] = useState<
-    { id: string; name: string; contractType: string | null }[]
-  >([]);
+  const [templates, setTemplates] = useState<TemplateOption[]>([]);
   const [templateId, setTemplateId] = useState<string>('');
 
-  const refresh = useCallback(async () => {
-    if (!contractId) return;
-    try {
-      setVersions(await loadVersions(contractId));
-      setError(null);
-    } catch (loadError) {
-      setError((loadError as Error).message);
-    }
-  }, [contractId]);
+  const {
+    data: versions,
+    error,
+    loading,
+    refresh,
+  } = useRefresh(contractId ? () => loadVersions(contractId) : null, [
+    contractId,
+  ]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const { templates: result } = await new CoreApiClient().query({
-          templates: {
-            __args: { filter: { isActive: { eq: true } }, first: 50 },
-            edges: {
-              node: {
-                id: true,
-                name: true,
-                contractType: true,
-                storageKey: true,
-              },
-            },
-          },
-        });
-        const ready = (result?.edges ?? [])
-          .map((e) => e.node)
-          .filter((t) => t.storageKey);
-        setTemplates(
-          ready.map((t) => ({
-            id: t.id,
-            name: t.name ?? 'Template',
-            contractType: t.contractType ?? null,
-          })),
-        );
-      } catch {
-        /* templates are optional */
-      }
-    })();
+    // Templates are optional: without any, the generate row simply does not appear.
+    void loadTemplates()
+      .then(setTemplates)
+      .catch(() => setTemplates([]));
   }, []);
 
+  if (contractId === null) {
+    return (
+      <PanelRoot>
+        <Callout
+          status="info"
+          title="Open one contract"
+          description="Versions are shown for a single contract record."
+          fullWidth
+        />
+      </PanelRoot>
+    );
+  }
+
   const generateDraft = async () => {
-    if (!contractId) return;
     setBusy('generate');
     try {
       const created = await new RestApiClient().post<{
@@ -180,7 +184,7 @@ const ContractVersionsPanel = () => {
     }
   };
 
-  const pickFile = (source: 'INTERNAL' | 'COUNTERPARTY') => {
+  const pickFile = (source: Source) => {
     setUploadSource(source);
     fileInputRef.current?.click();
   };
@@ -188,21 +192,22 @@ const ContractVersionsPanel = () => {
   const onFileChosen = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || !contractId) return;
-    setBusy('upload');
+    if (!file) return;
+    setBusy(`upload:${uploadSource}`);
     try {
       const created = await uploadVersion(contractId, file, {
         source: uploadSource,
         note: '',
       });
       await enqueueSnackbar({
-        message: `${created.name} stored (${created.sha256.slice(0, 12)}…)`,
+        message: `${created.name} stored`,
+        detailedMessage: `SHA-256 ${created.sha256}`,
         variant: 'success',
       });
       await refresh();
     } catch (uploadError) {
       await enqueueSnackbar({
-        message: 'Upload failed',
+        message: 'Could not upload the version',
         detailedMessage: (uploadError as Error).message,
         variant: 'error',
       });
@@ -222,7 +227,7 @@ const ContractVersionsPanel = () => {
       setDownloadLinks((links) => ({ ...links, [version.id]: downloadUrl }));
     } catch (downloadError) {
       await enqueueSnackbar({
-        message: 'Could not sign a download link',
+        message: 'Could not prepare the download',
         detailedMessage: (downloadError as Error).message,
         variant: 'error',
       });
@@ -271,14 +276,14 @@ const ContractVersionsPanel = () => {
               variant: 'success',
             }
           : {
-              message: `${version.name} DOES NOT match`,
-              detailedMessage: `Stored file hashes to ${result.computed.sha256}`,
+              message: `${version.name} does not match its recorded SHA-256`,
+              detailedMessage: `The stored file hashes to ${result.computed.sha256}`,
               variant: 'error',
             },
       );
     } catch (verifyError) {
       await enqueueSnackbar({
-        message: 'Verification failed to run',
+        message: 'Could not verify the version',
         detailedMessage: (verifyError as Error).message,
         variant: 'error',
       });
@@ -288,33 +293,22 @@ const ContractVersionsPanel = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['3'],
-        padding: theme.spacing['3'],
-        containerType: 'inline-size',
-      }}
-    >
+    <PanelRoot>
       <PanelHeader
         title="Document versions"
-        description="Every upload, generated draft, editor save and signed copy is a new immutable version with its own SHA-256."
+        description="Every upload, generated draft, editor save and signed copy is a new version that is never changed; each carries its own SHA-256."
         actions={
           <>
-            <Button
-              size="sm"
-              variant="outline"
-              startIcon={<IconRefresh size={14} />}
+            <RefreshButton
               onClick={() => void refresh()}
+              loading={loading}
               disabled={busy !== null}
-            >
-              Refresh
-            </Button>
+            />
             <Button
               size="sm"
               variant="outline"
               startIcon={<IconUpload size={14} />}
+              loading={busy === 'upload:COUNTERPARTY'}
               onClick={() => pickFile('COUNTERPARTY')}
               disabled={busy !== null}
             >
@@ -325,7 +319,7 @@ const ContractVersionsPanel = () => {
               variant="solid"
               color="accent"
               startIcon={<IconUpload size={14} />}
-              loading={busy === 'upload'}
+              loading={busy === 'upload:INTERNAL'}
               onClick={() => pickFile('INTERNAL')}
               disabled={busy !== null}
             >
@@ -385,137 +379,130 @@ const ContractVersionsPanel = () => {
         </div>
       )}
 
-      {error && (
-        <Callout
-          status="error"
-          title="Could not load versions"
-          description={error}
-          fullWidth
-        />
-      )}
-
-      {versions === null && !error && (
-        <Text color="light">Loading versions…</Text>
-      )}
-
-      {versions !== null && versions.length === 0 && (
-        <Callout
-          status="info"
-          title="No versions yet"
-          description="Upload the first draft, or counterparty paper, and every later save becomes a new immutable version with its own SHA-256."
-          fullWidth
-        />
-      )}
-
-      {versions !== null && versions.length > 0 && (
-        <Card.Root fullWidth>
-          {versions.map((version) => (
-            <Card.Content
-              key={version.id}
-              divider
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: theme.spacing['2'],
-                flexWrap: 'wrap',
-              }}
-            >
-              <Tag color="gray">{`v${version.versionNumber ?? '?'}`}</Tag>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  minWidth: 0,
-                  flex: 1,
-                }}
-              >
-                <Text truncate>{version.fileName || version.name}</Text>
-                <Text size="xs" color="light" truncate>
-                  {formatBytes(version.sizeBytes)} ·{' '}
-                  {new Date(version.createdAt).toLocaleString()} · sha256{' '}
-                  {version.sha256.slice(0, 12)}…
-                  {version.note ? ` · ${version.note}` : ''}
-                </Text>
-              </div>
-              {version.source && (
-                <Tag color={SOURCE_COLOR[version.source] ?? 'gray'}>
-                  {version.source.charAt(0) +
-                    version.source.slice(1).toLowerCase()}
-                </Tag>
-              )}
-              {version.authoringSurface && (
-                <Tag color="gray">
-                  {SURFACE_LABEL[version.authoringSurface] ??
-                    version.authoringSurface}
-                </Tag>
-              )}
-              {version.isLocked && (
-                <Tag color="green" startIcon={<IconLock size={12} />}>
-                  WORM
-                </Tag>
-              )}
-              {downloadLinks[version.id] ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  startIcon={<IconDownload size={14} />}
-                  href={downloadLinks[version.id]}
-                  target="_blank"
-                  rel="noopener noreferrer"
+      <PanelState
+        data={versions}
+        error={error}
+        errorTitle="Could not load versions"
+        isEmpty={(rows) => rows.length === 0}
+        emptyTitle="No versions yet"
+        emptyDescription="Upload the first draft, or counterparty paper. Every later save becomes a new version with its own SHA-256."
+      >
+        {(rows) => (
+          <>
+            <Card.Root fullWidth>
+              {rows.map((version) => (
+                <Card.Content
+                  key={version.id}
+                  divider
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: theme.spacing['2'],
+                    flexWrap: 'wrap',
+                  }}
                 >
-                  Open file
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  startIcon={<IconDownload size={14} />}
-                  loading={busy === `download:${version.id}`}
-                  disabled={busy !== null}
-                  onClick={() => void signDownload(version)}
-                >
-                  Download
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                startIcon={<IconShield size={14} />}
-                loading={busy === `verify:${version.id}`}
-                disabled={busy !== null}
-                onClick={() => void verify(version)}
-              >
-                Verify
-              </Button>
-              {version.fileName.toLowerCase().endsWith('.docx') &&
-                version.source !== 'EXPORTED' &&
-                version.source !== 'SIGNED' && (
+                  <Tag color="gray">{`v${version.versionNumber ?? '?'}`}</Tag>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      minWidth: 0,
+                      flex: 1,
+                    }}
+                  >
+                    <Text truncate>{version.fileName || version.name}</Text>
+                    <Text size="xs" color="light" truncate>
+                      {formatBytes(version.sizeBytes)} ·{' '}
+                      {formatDateTime(version.createdAt, locale)}
+                      {version.note ? ` · ${version.note}` : ''}
+                    </Text>
+                    <Text
+                      size="xxs"
+                      color="light"
+                      truncate
+                      title={`SHA-256 ${version.sha256}`}
+                    >
+                      SHA-256 {version.sha256.slice(0, 8)}
+                    </Text>
+                  </div>
+                  {version.source && (
+                    <Tag color={SOURCE_COLOR[version.source] ?? 'gray'}>
+                      {version.source.charAt(0) +
+                        version.source.slice(1).toLowerCase()}
+                    </Tag>
+                  )}
+                  {version.authoringSurface && (
+                    <Tag color="gray">
+                      {SURFACE_LABEL[version.authoringSurface] ??
+                        version.authoringSurface}
+                    </Tag>
+                  )}
+                  {version.isLocked && (
+                    <Tag color="green" startIcon={<IconLock size={12} />}>
+                      Locked
+                    </Tag>
+                  )}
+                  {downloadLinks[version.id] ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      startIcon={<IconDownload size={14} />}
+                      href={downloadLinks[version.id]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open file
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      startIcon={<IconDownload size={14} />}
+                      loading={busy === `download:${version.id}`}
+                      disabled={busy !== null}
+                      onClick={() => void signDownload(version)}
+                    >
+                      Download
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="outline"
-                    startIcon={<IconSend size={14} />}
-                    loading={busy === `export:${version.id}`}
+                    startIcon={<IconShield size={14} />}
+                    loading={busy === `verify:${version.id}`}
                     disabled={busy !== null}
-                    onClick={() => void exportForCounterparty(version)}
-                    title="New version with internal comments removed and the redline kept"
+                    onClick={() => void verify(version)}
                   >
-                    Counterparty copy
+                    Verify
                   </Button>
-                )}
-            </Card.Content>
-          ))}
-        </Card.Root>
-      )}
-
-      {versions !== null && versions.length > 1 && (
-        <ClauseChanges versions={versions} narrow={narrow} />
-      )}
-    </div>
+                  {version.fileName.toLowerCase().endsWith('.docx') &&
+                    version.source !== 'EXPORTED' &&
+                    version.source !== 'SIGNED' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        startIcon={<IconSend size={14} />}
+                        loading={busy === `export:${version.id}`}
+                        disabled={busy !== null}
+                        onClick={() => void exportForCounterparty(version)}
+                        title="New version with internal comments removed and the redline kept"
+                      >
+                        Counterparty copy
+                      </Button>
+                    )}
+                </Card.Content>
+              ))}
+            </Card.Root>
+            {rows.length > 1 && <ClauseChanges versions={rows} />}
+          </>
+        )}
+      </PanelState>
+    </PanelRoot>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'aeb96421-79a9-4732-9cb6-26ae63bbcf64',
+  universalIdentifier: CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER,
   name: 'contract-versions-panel',
   description:
     'Lists the immutable document versions of a contract; uploads new versions through presigned storage URLs; downloads and verifies hashes',

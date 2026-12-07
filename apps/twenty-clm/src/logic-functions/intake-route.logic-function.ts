@@ -1,5 +1,4 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
@@ -12,6 +11,7 @@ import {
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { notFoundAs } from 'src/utils/not-found-as.util';
@@ -21,12 +21,6 @@ type CreatedEvent = {
   properties?: { after?: { id?: string } };
 };
 type RouteInput = { contractId?: string };
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
 
 /**
  * INT-3 triage. Runs when a contract is created (and on demand at POST /s/intake/route).
@@ -38,7 +32,8 @@ const handler = async (event: unknown, context?: RunContext) => {
     asEvent.recordId ??
     asEvent.properties?.after?.id ??
     routeBody<RouteInput>(event).contractId;
-  if (!contractId) return json({ error: 'contractId is required' }, 400);
+  if (!contractId)
+    return jsonResponse({ error: 'contractId is required' }, 400);
 
   const client = new CoreApiClient({ runAs: 'application' });
   const { contract } = await client
@@ -53,7 +48,7 @@ const handler = async (event: unknown, context?: RunContext) => {
       },
     })
     .catch((error) => notFoundAs(error, { contract: null }));
-  if (!contract) return json({ error: 'Contract not found' }, 404);
+  if (!contract) return jsonResponse({ error: 'Contract not found' }, 404);
   if (!asEvent.recordId) {
     try {
       await assertCallerCanUpdate(

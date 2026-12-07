@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { AppPath, navigate, useLocale } from 'twenty-sdk/front-component';
-import { Callout } from 'twenty-ui/components/feedback';
 import {
-  IconArrowMerge,
-  IconCheck,
-  IconRefresh,
-  IconTrash,
-  IconX,
-} from 'twenty-ui/icon';
+  AppPath,
+  enqueueSnackbar,
+  navigate,
+  useLocale,
+} from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { IconArrowMerge, IconCheck, IconTrash, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -21,10 +20,13 @@ import {
   type CandidateRecord,
   type Cluster,
 } from 'src/consolidation/find-candidates.util';
+import { COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
-
-export const COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER =
-  '43727601-515c-4e10-945a-67a71bbc25d1';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
+import { formatDate } from 'src/front-components/utils/format-date.util';
 
 type MergeResult = {
   contractsRepointed: number;
@@ -41,6 +43,9 @@ type Pending = {
 };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const loadCandidates = () =>
+  new RestApiClient().post<Candidates>('/s/consolidation/candidates', {});
 
 /** One record of a cluster: name, the contracts behind it, what the documents called it. */
 const RecordRow = ({
@@ -83,12 +88,20 @@ const RecordRow = ({
           flexDirection: 'column',
           minWidth: 0,
           flex: 1,
-          gap: 2,
+          gap: theme.spacing['1'],
         }}
       >
-        <Text truncate>
-          <span
-            style={{ cursor: 'pointer', textDecoration: 'underline' }}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: theme.spacing['1'],
+            minWidth: 0,
+          }}
+        >
+          <Button
+            size="sm"
+            variant="link"
             onClick={() =>
               void navigate(AppPath.RecordShowPage, {
                 objectNameSingular: kind,
@@ -97,11 +110,13 @@ const RecordRow = ({
             }
           >
             {r.name || '(no name)'}
-          </span>
+          </Button>
           {r.domain ? (
-            <Text size="xs" color="light">{` · ${r.domain}`}</Text>
+            <Text size="xs" color="light" truncate>
+              {r.domain}
+            </Text>
           ) : null}
-        </Text>
+        </div>
         <Text size="xs" color="light" truncate>
           {plural(r.contracts.length, 'contract')}
           {r.contracts.length > 0
@@ -112,7 +127,7 @@ const RecordRow = ({
                   '; ',
                 )}${r.contracts.length > 3 ? ` and ${r.contracts.length - 3} more` : ''}`
             : ''}
-          {` · created ${new Date(r.createdAt).toLocaleDateString(locale)}`}
+          {` · created ${formatDate(r.createdAt, locale)}`}
         </Text>
         {r.aliases.length > 0 && (
           <Text size="xs" color="light" truncate>
@@ -124,33 +139,67 @@ const RecordRow = ({
   );
 };
 
+/** The confirm row shown under a card once a merge has been asked for. */
+const ConfirmRow = ({
+  summary,
+  busy,
+  danger,
+  label,
+  onCancel,
+  onConfirm,
+}: {
+  summary: string;
+  busy: boolean;
+  danger?: boolean;
+  label: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) => {
+  const theme = useTheme();
+  return (
+    <Card.Footer
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: theme.spacing['2'],
+        flexWrap: 'wrap',
+      }}
+    >
+      <Text size="sm">{summary}</Text>
+      <div style={{ flex: 1 }} />
+      <Button
+        size="sm"
+        variant="ghost"
+        startIcon={<IconX size={14} />}
+        disabled={busy}
+        onClick={onCancel}
+      >
+        Cancel
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        color={danger ? 'danger' : 'neutral'}
+        startIcon={<IconCheck size={14} />}
+        loading={busy}
+        onClick={onConfirm}
+      >
+        {label}
+      </Button>
+    </Card.Footer>
+  );
+};
+
 /** Counterparties page: duplicate Companies and People the app can see, merged one confirmed decision at a time. */
 const CounterpartyConsolidation = () => {
   const theme = useTheme();
   const locale = useLocale();
-  const [data, setData] = useState<Candidates | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [winners, setWinners] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    try {
-      setData(
-        await new RestApiClient().post<Candidates>(
-          '/s/consolidation/candidates',
-          {},
-        ),
-      );
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const { data, error, loading, refresh } = useRefresh(loadCandidates, []);
 
   const winnerOf = (c: Cluster) => winners[c.key] ?? c.suggestedWinnerId;
   const ask = (p: Pending) => {
@@ -175,7 +224,11 @@ const CounterpartyConsolidation = () => {
       setPending(null);
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      await enqueueSnackbar({
+        message: 'Could not merge the records',
+        detailedMessage: (e as Error).message,
+        variant: 'error',
+      });
     } finally {
       setBusy(false);
     }
@@ -238,311 +291,238 @@ const CounterpartyConsolidation = () => {
           />
         ))}
         {isPending && (
-          <Card.Footer
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: theme.spacing['2'],
-              flexWrap: 'wrap',
-            }}
-          >
-            <Text size="sm">{pending.summary}</Text>
-            <div style={{ flex: 1 }} />
-            <Button
-              size="sm"
-              variant="ghost"
-              startIcon={<IconX size={14} />}
-              disabled={busy}
-              onClick={() => setPending(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              variant="solid"
-              startIcon={<IconCheck size={14} />}
-              loading={busy}
-              onClick={() => void run()}
-            >
-              Confirm merge
-            </Button>
-          </Card.Footer>
+          <ConfirmRow
+            summary={pending.summary}
+            busy={busy}
+            label="Confirm merge"
+            onCancel={() => setPending(null)}
+            onConfirm={() => void run()}
+          />
         )}
       </Card.Root>
     );
   };
 
-  const total = data
-    ? data.companies.length +
-      data.people.length +
-      data.companiesThatArePeople.length +
-      data.placeholders.length
-    : 0;
-
   return (
-    <div
-      style={{
-        maxWidth: 1080,
-        margin: '0 auto',
-        padding: theme.spacing['4'],
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['4'],
-      }}
-    >
+    <PanelRoot variant="page">
       <PanelHeader
         title="Counterparties"
         description="Records that read as the same counterparty, with the contracts and document names behind each. Nothing is merged until you confirm it; merged records go to the trash and can be restored."
         actions={
-          <Button
-            size="sm"
-            variant="outline"
-            startIcon={<IconRefresh size={14} />}
+          <RefreshButton
             onClick={() => void refresh()}
-          >
-            Refresh
-          </Button>
+            loading={loading}
+            disabled={busy}
+          />
         }
       />
-      {error && (
-        <Callout
-          status="error"
-          title="Something went wrong"
-          description={error}
-          fullWidth
-        />
-      )}
       {done && (
         <Callout status="success" title="Done" description={done} fullWidth />
       )}
-      {data && total === 0 && (
-        <Callout
-          status="success"
-          title="No duplicates found"
-          description={`Checked ${data.counts.companies} companies and ${data.counts.people} people against ${data.counts.contracts} contracts.`}
-          fullWidth
-        />
-      )}
-      {!data && !error && <Text color="light">Comparing names…</Text>}
+      <PanelState
+        data={data}
+        error={error}
+        errorTitle="Could not compare counterparties"
+        isEmpty={(d) =>
+          d.companies.length +
+            d.people.length +
+            d.companiesThatArePeople.length +
+            d.placeholders.length ===
+          0
+        }
+        emptyTitle="No duplicates found"
+        emptyDescription={
+          data
+            ? `Checked ${data.counts.companies} companies and ${data.counts.people} people against ${data.counts.contracts} contracts.`
+            : undefined
+        }
+        rows={4}
+      >
+        {(d) => (
+          <>
+            {d.companies.length > 0 && (
+              <>
+                <Heading level={2} size="md">
+                  Companies
+                </Heading>
+                {d.companies.map(clusterCard)}
+              </>
+            )}
+            {d.people.length > 0 && (
+              <>
+                <Heading level={2} size="md">
+                  People
+                </Heading>
+                {d.people.map(clusterCard)}
+              </>
+            )}
 
-      {data && data.companies.length > 0 && (
-        <>
-          <Heading level={2} size="md">
-            Companies
-          </Heading>
-          {data.companies.map(clusterCard)}
-        </>
-      )}
-      {data && data.people.length > 0 && (
-        <>
-          <Heading level={2} size="md">
-            People
-          </Heading>
-          {data.people.map(clusterCard)}
-        </>
-      )}
+            {d.companiesThatArePeople.length > 0 && (
+              <>
+                <Heading level={2} size="md">
+                  Companies that are people
+                </Heading>
+                <Text size="sm" color="light">
+                  An early sweep created these as Companies. Each matches a
+                  Person record; its contracts can point at the person as
+                  counterparty contact instead.
+                </Text>
+                {d.companiesThatArePeople.map(({ company, person }) => {
+                  const key = `cip:${company.id}`;
+                  const isPending = pending?.key === key;
+                  return (
+                    <Card.Root key={key} fullWidth>
+                      <Card.Header
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: theme.spacing['2'],
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <Tag color="orange">Company is a person</Tag>
+                        <div style={{ flex: 1 }} />
+                        {!isPending && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            startIcon={<IconArrowMerge size={14} />}
+                            disabled={busy || pending !== null}
+                            onClick={() =>
+                              ask({
+                                key,
+                                kind: 'company-is-person',
+                                winnerId: person.id,
+                                loserIds: [company.id],
+                                summary: `${plural(company.contracts.length, 'contract')} will point at ${person.name} as counterparty contact with no company; the Company record goes to the trash.`,
+                              })
+                            }
+                          >
+                            Use the person
+                          </Button>
+                        )}
+                      </Card.Header>
+                      <RecordRow
+                        r={company}
+                        kind="company"
+                        chosen={false}
+                        locale={locale}
+                      />
+                      <RecordRow
+                        r={person}
+                        kind="person"
+                        chosen
+                        locale={locale}
+                      />
+                      {isPending && (
+                        <ConfirmRow
+                          summary={pending.summary}
+                          busy={busy}
+                          label="Confirm"
+                          onCancel={() => setPending(null)}
+                          onConfirm={() => void run()}
+                        />
+                      )}
+                    </Card.Root>
+                  );
+                })}
+              </>
+            )}
 
-      {data && data.companiesThatArePeople.length > 0 && (
-        <>
-          <Heading level={2} size="md">
-            Companies that are people
-          </Heading>
-          <Text size="sm" color="light">
-            An early sweep created these as Companies. Each matches a Person
-            record; its contracts can point at the person as counterparty
-            contact instead.
-          </Text>
-          {data.companiesThatArePeople.map(({ company, person }) => {
-            const key = `cip:${company.id}`;
-            const isPending = pending?.key === key;
-            return (
-              <Card.Root key={key} fullWidth>
-                <Card.Header
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: theme.spacing['2'],
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <Tag color="orange">Company is a person</Tag>
-                  <div style={{ flex: 1 }} />
-                  {!isPending && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      startIcon={<IconArrowMerge size={14} />}
-                      disabled={busy || pending !== null}
-                      onClick={() =>
-                        ask({
-                          key,
-                          kind: 'company-is-person',
-                          winnerId: person.id,
-                          loserIds: [company.id],
-                          summary: `${plural(company.contracts.length, 'contract')} will point at ${person.name} as counterparty contact with no company; the Company record goes to the trash.`,
-                        })
-                      }
-                    >
-                      Use the person
-                    </Button>
-                  )}
-                </Card.Header>
-                <RecordRow
-                  r={company}
-                  kind="company"
-                  chosen={false}
-                  locale={locale}
-                />
-                <RecordRow r={person} kind="person" chosen locale={locale} />
-                {isPending && (
-                  <Card.Footer
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: theme.spacing['2'],
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <Text size="sm">{pending.summary}</Text>
-                    <div style={{ flex: 1 }} />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      startIcon={<IconX size={14} />}
-                      disabled={busy}
-                      onClick={() => setPending(null)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="solid"
-                      startIcon={<IconCheck size={14} />}
-                      loading={busy}
-                      onClick={() => void run()}
-                    >
-                      Confirm
-                    </Button>
-                  </Card.Footer>
-                )}
-              </Card.Root>
-            );
-          })}
-        </>
-      )}
-
-      {data && data.placeholders.length > 0 && (
-        <>
-          <Heading level={2} size="md">
-            Not counterparties
-          </Heading>
-          <Text size="sm" color="light">
-            Company records whose name is a role, a phrase or a bare
-            abbreviation. Removing one clears it from its contracts and moves it
-            to the trash.
-          </Text>
-          <Card.Root fullWidth>
-            {data.placeholders.map(({ record, reason }) => {
-              const key = `ph:${record.id}`;
-              const isPending = pending?.key === key;
-              return (
-                <Card.Content
-                  key={key}
-                  divider
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: theme.spacing['2'],
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: theme.spacing['2'],
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        minWidth: 0,
-                        flex: 1,
-                        gap: 2,
-                      }}
-                    >
-                      <Text truncate>{record.name}</Text>
-                      <Text size="xs" color="light" truncate>
-                        {reason} · {plural(record.contracts.length, 'contract')}
-                        {record.contracts.length
-                          ? `: ${record.contracts
-                              .slice(0, 3)
-                              .map((c) => c.name)
-                              .join('; ')}`
-                          : ''}
-                      </Text>
-                    </div>
-                    {!isPending && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        color="danger"
-                        startIcon={<IconTrash size={14} />}
-                        disabled={busy || pending !== null}
-                        onClick={() =>
-                          ask({
-                            key,
-                            kind: 'placeholder',
-                            winnerId: null,
-                            loserIds: [record.id],
-                            summary: `Clear the counterparty on ${plural(record.contracts.length, 'contract')} and move "${record.name}" to the trash.`,
-                          })
-                        }
+            {d.placeholders.length > 0 && (
+              <>
+                <Heading level={2} size="md">
+                  Not counterparties
+                </Heading>
+                <Text size="sm" color="light">
+                  Company records whose name is a role, a phrase or a bare
+                  abbreviation. Removing one clears it from its contracts and
+                  moves it to the trash.
+                </Text>
+                <Card.Root fullWidth>
+                  {d.placeholders.map(({ record, reason }) => {
+                    const key = `ph:${record.id}`;
+                    const isPending = pending?.key === key;
+                    return (
+                      <Card.Content
+                        key={key}
+                        divider
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: theme.spacing['2'],
+                        }}
                       >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                  {isPending && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: theme.spacing['2'],
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <Text size="sm">{pending.summary}</Text>
-                      <div style={{ flex: 1 }} />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        startIcon={<IconX size={14} />}
-                        disabled={busy}
-                        onClick={() => setPending(null)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="solid"
-                        color="danger"
-                        startIcon={<IconCheck size={14} />}
-                        loading={busy}
-                        onClick={() => void run()}
-                      >
-                        Confirm
-                      </Button>
-                    </div>
-                  )}
-                </Card.Content>
-              );
-            })}
-          </Card.Root>
-        </>
-      )}
-    </div>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: theme.spacing['2'],
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              minWidth: 0,
+                              flex: 1,
+                              gap: theme.spacing['1'],
+                            }}
+                          >
+                            <Text truncate>{record.name}</Text>
+                            <Text size="xs" color="light" truncate>
+                              {reason} ·{' '}
+                              {plural(record.contracts.length, 'contract')}
+                              {record.contracts.length
+                                ? `: ${record.contracts
+                                    .slice(0, 3)
+                                    .map((c) => c.name)
+                                    .join('; ')}`
+                                : ''}
+                            </Text>
+                          </div>
+                          {!isPending && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              color="danger"
+                              startIcon={<IconTrash size={14} />}
+                              disabled={busy || pending !== null}
+                              onClick={() =>
+                                ask({
+                                  key,
+                                  kind: 'placeholder',
+                                  winnerId: null,
+                                  loserIds: [record.id],
+                                  summary: `Clear the counterparty on ${plural(record.contracts.length, 'contract')} and move "${record.name}" to the trash.`,
+                                })
+                              }
+                            >
+                              Remove
+                            </Button>
+                          )}
+                        </div>
+                        {isPending && (
+                          <ConfirmRow
+                            summary={pending.summary}
+                            busy={busy}
+                            danger
+                            label="Confirm"
+                            onCancel={() => setPending(null)}
+                            onConfirm={() => void run()}
+                          />
+                        )}
+                      </Card.Content>
+                    );
+                  })}
+                </Card.Root>
+              </>
+            )}
+          </>
+        )}
+      </PanelState>
+    </PanelRoot>
   );
 };
 

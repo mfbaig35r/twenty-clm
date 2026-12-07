@@ -1,5 +1,6 @@
-import { parseDate } from 'src/extraction/stub-provider';
+import { parseDate } from 'src/utils/parse-date.util';
 import { type ExtractableField } from 'src/extraction/types';
+import { normaliseText } from 'src/utils/normalise-text.util';
 
 export type ClauseFact = {
   entityType: string;
@@ -8,7 +9,16 @@ export type ClauseFact = {
 };
 export type Verification = 'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED';
 
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+const VERIFICATIONS: readonly Verification[] = [
+  'VERIFIED',
+  'UNVERIFIED',
+  'NOT_CHECKED',
+];
+
+/** A stored verification as its type; anything unknown or missing counts as not checked. */
+export const asVerification = (
+  value: string | null | undefined,
+): Verification => VERIFICATIONS.find((v) => v === value) ?? 'NOT_CHECKED';
 
 /**
  * Does the proposed value appear among the facts the rules read from the cited clause? Dates, durations, amounts
@@ -47,15 +57,18 @@ export const verifyAgainstFacts = (
         facts.some(
           (f) =>
             f.entityType === 'GOVERNING_LAW' &&
-            (norm(f.normalizedValue).includes(norm(v)) ||
-              norm(v).includes(norm(f.normalizedValue))),
+            (normaliseText(f.normalizedValue).includes(normaliseText(v)) ||
+              normaliseText(v).includes(normaliseText(f.normalizedValue))),
         )
       )
         return 'VERIFIED';
       // No fact, but the cited clause is a governing-law clause that names the jurisdiction: the text itself is the evidence.
       return /\bgovern/i.test(clauseText) &&
-        norm(clauseText).includes(
-          norm(v).replace(/^(the )?(state|commonwealth|province) of /, ''),
+        normaliseText(clauseText).includes(
+          normaliseText(v).replace(
+            /^(the )?(state|commonwealth|province) of /,
+            '',
+          ),
         )
         ? 'VERIFIED'
         : 'UNVERIFIED';
@@ -75,13 +88,17 @@ export const verifyAgainstFacts = (
     }
     case 'counterpartyName':
       return facts.some(
-        (f) => f.entityType === 'PARTY' && norm(f.normalizedValue) === norm(v),
-      ) || norm(clauseText).includes(norm(v))
+        (f) =>
+          f.entityType === 'PARTY' &&
+          normaliseText(f.normalizedValue) === normaliseText(v),
+      ) || normaliseText(clauseText).includes(normaliseText(v))
         ? 'VERIFIED'
         : 'UNVERIFIED';
     case 'name':
       return clauseText &&
-        norm(clauseText).includes(norm(v).replace(/\s*\(.*\)$/, ''))
+        normaliseText(clauseText).includes(
+          normaliseText(v).replace(/\s*\(.*\)$/, ''),
+        )
         ? 'VERIFIED'
         : 'NOT_CHECKED';
     case 'contractType':
@@ -90,15 +107,18 @@ export const verifyAgainstFacts = (
   }
 };
 
-/** Our own side, from the OUR_ENTITIES setting: names and aliases, normalised. */
-export const parseOurEntities = (setting: string | undefined): string[] =>
+/** Our own side, from the OUR_ENTITIES setting: names and aliases, normalised for matching unless `keepCase` asks for them as written. */
+export const parseOurEntities = (
+  setting: string | undefined,
+  options: { keepCase?: boolean } = {},
+): string[] =>
   (setting ?? '')
     .split('|')
-    .map((s) => norm(s))
+    .map((s) => normaliseText(s, options))
     .filter((s) => s.length > 1);
 
 const matchesOurs = (name: string, aliases: string[], ours: string[]) => {
-  const candidates = [name, ...aliases].map(norm);
+  const candidates = [name, ...aliases].map((s) => normaliseText(s));
   return ours.some((o) =>
     candidates.some(
       (c) =>
@@ -128,10 +148,10 @@ export const pickCitedClause = <T extends { text: string; factCount: number }>(
   quote: string,
 ): T | undefined => {
   if (candidates.length <= 1) return candidates[0];
-  const needle = norm(quote).slice(0, 120);
+  const needle = normaliseText(quote).slice(0, 120);
   return (
     (needle.length >= 12
-      ? candidates.find((c) => norm(c.text).includes(needle))
+      ? candidates.find((c) => normaliseText(c.text).includes(needle))
       : undefined) ??
     candidates.find((c) => c.factCount > 0) ??
     candidates[0]

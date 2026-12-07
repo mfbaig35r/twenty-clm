@@ -4,8 +4,13 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
 } from 'twenty-sdk/define';
 
+import {
+  COUNTERPARTIES_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+  COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
 export default definePageLayout({
-  universalIdentifier: '0a9f13f6-5701-456e-85b1-16a5285f745e',
+  universalIdentifier: COUNTERPARTIES_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
   name: 'Counterparties',
   type: 'STANDALONE_PAGE',
   tabs: [
@@ -25,7 +30,7 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier:
-              '43727601-515c-4e10-945a-67a71bbc25d1',
+              COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

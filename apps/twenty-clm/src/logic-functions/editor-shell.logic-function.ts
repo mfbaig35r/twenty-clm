@@ -4,6 +4,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { buildEditorShell } from 'src/utils/build-editor-shell.util';
 import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
+import { errorMessage } from 'src/utils/error-message.util';
 import { verifySessionToken } from 'src/utils/verify-session-token.util';
 
 const html = (body: string, status = 200) =>
@@ -38,9 +39,9 @@ const handler = async (event: RoutePayload) => {
       (await buildEditorShell(session, editor, readStorageConfig())).html,
     );
   } catch (error) {
-    return (error as Error).message === 'NOT_FOUND'
+    return errorMessage(error) === 'NOT_FOUND'
       ? html('<p>Document version not found.</p>', 404)
-      : html(`<p>${(error as Error).message}</p>`, 500);
+      : html(`<p>${errorMessage(error)}</p>`, 500);
   }
 };
 

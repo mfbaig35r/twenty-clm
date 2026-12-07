@@ -8,6 +8,7 @@ import { createS3Client } from 'src/s3-client/create-s3-client';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { buildStorageKey } from 'src/utils/build-storage-key.util';
+import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import {
@@ -89,7 +90,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       Key: documentVersion.storageKey,
     }),
   );
-  const source = Buffer.from(await object.Body!.transformToByteArray());
+  const source = await readObjectBytes(object, documentVersion.storageKey);
   const stripped = stripInternalComments(source, {
     stripAllComments: input.stripAllComments === true,
     ...(input.authorPrefix ? { authorPrefix: input.authorPrefix } : {}),

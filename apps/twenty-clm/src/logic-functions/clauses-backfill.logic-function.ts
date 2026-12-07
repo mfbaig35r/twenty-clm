@@ -2,12 +2,13 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { indexVersionClauses } from 'src/clauses/index-version-clauses.util';
+import { indexVersionClauses } from 'src/clauses/index-version-clauses.service';
 import {
   assertCallerIsWorkspaceAdmin,
   authorizationResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
+import { errorMessage } from 'src/utils/error-message.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; force?: boolean; after?: string };
@@ -58,7 +59,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       results.push({
         fileName: node.fileName,
         documentVersionId: node.id,
-        error: (error as Error).message.slice(0, 160),
+        error: errorMessage(error).slice(0, 160),
       });
     }
   }

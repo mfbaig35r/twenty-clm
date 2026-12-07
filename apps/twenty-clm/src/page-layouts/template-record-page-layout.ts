@@ -5,14 +5,14 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
 } from 'twenty-sdk/define';
 
-const TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER =
-  '93f55ad8-ff09-46fd-9f82-eb6e50fda149';
+import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 export default definePageLayout({
   universalIdentifier: '8879f447-58ce-4521-9c0d-fdbb745b4808',
   name: 'Default Template Layout',
   type: PageLayoutType.RECORD_PAGE,
-  objectUniversalIdentifier: '4949c941-b077-4ac6-afc0-dae10024ad2b',
+  objectUniversalIdentifier: CLM_OBJECT.template,
   tabs: [
     {
       universalIdentifier: '0ac43d6c-63ba-4873-aa71-8eb285162622',

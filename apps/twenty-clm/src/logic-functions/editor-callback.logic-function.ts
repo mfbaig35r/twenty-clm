@@ -1,7 +1,7 @@
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
 
 import { verifyOnlyofficeToken } from 'src/onlyoffice-client/verify-onlyoffice-token';
 import { createS3Client } from 'src/s3-client/create-s3-client';
@@ -10,6 +10,7 @@ import { readEditorConfig } from 'src/utils/read-editor-config.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { rewriteUrlOrigin } from 'src/utils/rewrite-url-origin.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { verifySessionToken } from 'src/utils/verify-session-token.util';
 
 type CallbackBody = {
@@ -19,12 +20,6 @@ type CallbackBody = {
   token?: string;
   forcesavetype?: number;
 };
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
 
 /** OnlyOffice document status codes that carry a saved file. */
 const SAVED_STATUSES = new Set([2, 6]);
@@ -47,7 +42,10 @@ const handler = async (event: RoutePayload) => {
   // Twenty will not forward the Authorization header to routes; OnlyOffice also signs the body (body.token), which is what we verify.
   const onlyofficeToken = body.token;
   if (!onlyofficeToken)
-    return json({ error: 1, message: 'Missing OnlyOffice token in body' }, 401);
+    return jsonResponse(
+      { error: 1, message: 'Missing OnlyOffice token in body' },
+      401,
+    );
   let claims: Record<string, unknown>;
   try {
     claims = (await verifyOnlyofficeToken(
@@ -55,13 +53,14 @@ const handler = async (event: RoutePayload) => {
       editor.onlyofficeJwtSecret,
     )) as Record<string, unknown>;
   } catch {
-    return json({ error: 1, message: 'Invalid OnlyOffice token' }, 401);
+    return jsonResponse({ error: 1, message: 'Invalid OnlyOffice token' }, 401);
   }
   // The signed claims are authoritative over the raw body.
   const payload = { ...body, ...(claims as CallbackBody) };
 
   const sessionToken = event.queryStringParameters?.session;
-  if (!sessionToken) return json({ error: 1, message: 'Missing session' }, 400);
+  if (!sessionToken)
+    return jsonResponse({ error: 1, message: 'Missing session' }, 400);
   let session;
   try {
     session = await verifySessionToken(
@@ -69,18 +68,18 @@ const handler = async (event: RoutePayload) => {
       editor.onlyofficeJwtSecret,
     );
   } catch {
-    return json({ error: 1, message: 'Invalid session' }, 401);
+    return jsonResponse({ error: 1, message: 'Invalid session' }, 401);
   }
 
   if (!SAVED_STATUSES.has(payload.status ?? 0) || !payload.url) {
-    return json({ error: 0 });
+    return jsonResponse({ error: 0 });
   }
 
   const source = await fetch(
     rewriteUrlOrigin(payload.url, editor.onlyofficeInternalUrl),
   );
   if (!source.ok)
-    return json(
+    return jsonResponse(
       {
         error: 1,
         message: `Could not fetch saved document (${source.status})`,
@@ -123,7 +122,7 @@ const handler = async (event: RoutePayload) => {
         : 'Saved from the browser editor',
   });
 
-  return json({
+  return jsonResponse({
     error: 0,
     documentVersionId: stored.id,
     versionNumber: stored.versionNumber,

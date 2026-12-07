@@ -50,7 +50,7 @@ export const classifyGraphqlError = (error: unknown): GraphqlFailure => {
     return 'not-found';
   const text =
     errors.map((e) => e.message ?? '').join(' ') ||
-    ((error as Error)?.message ?? '');
+    (error instanceof Error ? error.message : '');
   if (/does not have permission|forbidden/i.test(text)) return 'forbidden';
   if (/record not found/i.test(text)) return 'not-found';
   return 'other';

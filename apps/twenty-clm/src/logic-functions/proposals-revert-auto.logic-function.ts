@@ -1,10 +1,13 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { asVerification } from 'src/clauses/verify-proposal.util';
 import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
+import { autoAcceptFloor } from 'src/utils/auto-accept-floor.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 import {
@@ -35,6 +38,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     throw error;
   }
   const { since, dryRun = false } = routeBody<Input>(event);
+  const floor = autoAcceptFloor();
   const client = new CoreApiClient({ runAs: 'application' });
   const extractionProposals = {
     edges: await pageAll((after) =>
@@ -89,10 +93,10 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       !mayAutoAccept(
         field,
         '',
-        (p.verification ?? 'NOT_CHECKED') as
-          'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED',
+        asVerification(p.verification),
         p.confidence ?? 0,
-        0.8,
+        // The same floor the accept used, or the revert disagrees with the accept.
+        floor,
         { intent: p.documentVersion?.documentIntent ?? null, value },
       )
     )
@@ -174,16 +178,13 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       },
     });
   }
-  return new Response(
-    JSON.stringify({
-      dryRun,
-      reverted: reverted.length,
-      kept: kept.length,
-      revertedValues: reverted,
-      orphanedCompanies: [...orphaned],
-    }),
-    { status: 200, headers: { 'content-type': 'application/json' } },
-  );
+  return jsonResponse({
+    dryRun,
+    reverted: reverted.length,
+    kept: kept.length,
+    revertedValues: reverted,
+    orphanedCompanies: [...orphaned],
+  });
 };
 
 export default defineLogicFunction({

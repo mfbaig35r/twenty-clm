@@ -1,19 +1,20 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { digestVersion } from 'src/clauses/digest-version.util';
-import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.util';
-import { resolveVersionParties } from 'src/clauses/resolve-version-parties.util';
-import {
-  selectComplete,
-  typeVersionClausesWithModel,
-} from 'src/clauses/type-version-clauses.util';
+import { digestVersion } from 'src/clauses/digest-version.service';
+import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.service';
+import { resolveVersionParties } from 'src/clauses/resolve-version-parties.service';
+import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.service';
+import { ModelConfigurationError } from 'src/model/model-configuration-error';
+import { selectComplete } from 'src/model/select-model';
 import {
   assertCallerIsWorkspaceAdmin,
   authorizationResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
+import { errorMessage } from 'src/utils/error-message.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = {
@@ -52,13 +53,17 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     obligations = false,
     skipDone = false,
   } = routeBody<Input>(event);
-  if (!selectComplete())
-    return new Response(
-      JSON.stringify({
-        error: 'Needs AI_PROVIDER=anthropic or openai and AI_API_KEY.',
-      }),
-      { status: 409, headers: { 'content-type': 'application/json' } },
-    );
+  try {
+    if (!selectComplete())
+      return jsonResponse(
+        { error: 'Needs AI_PROVIDER=anthropic or openai and AI_API_KEY.' },
+        409,
+      );
+  } catch (error) {
+    if (error instanceof ModelConfigurationError)
+      return jsonResponse({ error: error.message }, 409);
+    throw error;
+  }
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersions } = await client.query({
     documentVersions: {
@@ -183,14 +188,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           });
       }
     } catch (error) {
-      row.error = (error as Error).message.slice(0, 200);
+      row.error = errorMessage(error).slice(0, 200);
     }
     results.push(row);
   }
-  return new Response(
-    JSON.stringify({ processed: results.length, cursor, results }),
-    { status: 200, headers: { 'content-type': 'application/json' } },
-  );
+  return jsonResponse({ processed: results.length, cursor, results });
 };
 
 export default defineLogicFunction({

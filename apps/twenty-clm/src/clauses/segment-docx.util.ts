@@ -42,7 +42,11 @@ const decode = (s: string) =>
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    // Word writes curly quotes and dashes as hex references: &#x2019; is a right single quote.
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) =>
+      String.fromCodePoint(parseInt(h, 16)),
+    );
 
 /** Body paragraphs in order, with the little structure the XML carries. Deleted (tracked) text is left out. */
 export const readParagraphs = (bytes: Uint8Array | Buffer): Paragraph[] => {
@@ -290,7 +294,6 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
     charStart: number;
     pathParts: string[];
     kind: Kind;
-    words: number;
   };
   const clauses: Open[] = [];
   const stack: Open[] = [];
@@ -338,7 +341,6 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
       charStart,
       pathParts,
       kind: m.kind,
-      words: words(m.rest),
     };
     clauses.push(clause);
     stack.push(clause);
@@ -363,19 +365,16 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
         charStart: offset,
         pathParts: ['0'],
         kind: 'caps',
-        words: words(p.text),
       });
       stack.push(clauses[0]);
     } else {
       clauses[clauses.length - 1].parts.push(p.text);
-      clauses[clauses.length - 1].words += words(p.text);
     }
     offset += p.text.length + 1;
   }
 
   // No structure at all: cut into blocks of roughly 1,500 characters so search and citation still work.
   const fallback = structured < 2 && plainText.length > 3000;
-  void clauses.map((c) => c.words);
   const final: SegmentedClause[] = [];
   if (fallback) {
     let start = 0,
@@ -399,9 +398,7 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
     flush();
   } else {
     clauses.forEach((c, i) => {
-      const text = [c.heading && !c.parts.length ? '' : '', ...c.parts]
-        .filter(Boolean)
-        .join('\n');
+      const text = c.parts.filter(Boolean).join('\n');
       const full = c.heading
         ? text
           ? `${c.heading}\n${text}`

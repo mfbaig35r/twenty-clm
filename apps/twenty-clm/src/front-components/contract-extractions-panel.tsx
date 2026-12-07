@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
-import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
+import {
+  enqueueSnackbar,
+  useSelectedRecordIds,
+} from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconCheck, IconRefresh, IconSparkles, IconX } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -12,8 +15,14 @@ import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { SelectField } from 'src/front-components/ui/select-field';
+import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
 
 type ProposalRow = {
   id: string;
@@ -33,6 +42,13 @@ type ProposalRow = {
   createdAt: string;
 };
 type VersionOption = { id: string; name: string; source: string | null };
+type DigestFailure = { error: string; ms: number; at: string };
+type ExtractionsData = {
+  rows: ProposalRow[];
+  versions: VersionOption[];
+  digest: string;
+  digestFailure: DigestFailure | null;
+};
 
 const LABEL: Record<string, string> = {
   name: 'Title',
@@ -48,9 +64,7 @@ const LABEL: Record<string, string> = {
 const confidenceColor = (c: number | null): 'green' | 'yellow' | 'gray' =>
   c === null ? 'gray' : c >= 0.7 ? 'green' : c >= 0.5 ? 'yellow' : 'gray';
 
-type DigestFailure = { error: string; ms: number; at: string };
-
-const load = async (contractId: string) => {
+const load = async (contractId: string): Promise<ExtractionsData> => {
   const client = new CoreApiClient();
   const [
     { extractionProposals },
@@ -148,38 +162,57 @@ const load = async (contractId: string) => {
   };
 };
 
+/** The digest with its "[§1.2]" citations rendered as chips. */
+const Digest = ({ text }: { text: string }) => {
+  const theme = useTheme();
+  return (
+    <Text size="sm" style={{ lineHeight: theme.text.lineHeight.lg }}>
+      {text.split(/(\[§[^\]]*\])/g).map((part, i) =>
+        /^\[§/.test(part) ? (
+          <Tag key={i} color="gray" variant="soft">
+            {part.slice(1, -1)}
+          </Tag>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </Text>
+  );
+};
+
 /** Review tab: values a provider read from a document, each beside the current value, accepted or rejected one click at a time. */
 const ContractExtractionsPanel = () => {
   const theme = useTheme();
-  const contractId = useRecordId();
-  const [rows, setRows] = useState<ProposalRow[] | null>(null);
-  const [digest, setDigest] = useState('');
-  const [digestFailure, setDigestFailure] = useState<DigestFailure | null>(
-    null,
-  );
-  const [versions, setVersions] = useState<VersionOption[]>([]);
-  const [versionId, setVersionId] = useState<string | null>(null);
+  const selectedIds = useSelectedRecordIds();
+  const contractId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const narrow = useIsNarrow();
+  const [chosenVersionId, setChosenVersionId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [off, setOff] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!contractId) return;
-    try {
-      const r = await load(contractId);
-      setRows(r.rows);
-      setVersions(r.versions);
-      setDigest(r.digest);
-      setDigestFailure(r.digestFailure);
-      setVersionId((v) => v ?? r.versions[0]?.id ?? null);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, [contractId]);
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const { data, error, loading, refresh } = useRefresh(
+    contractId ? () => load(contractId) : null,
+    [contractId],
+  );
+  const versions = data?.versions ?? [];
+  // Follows the latest version until the reader picks another one.
+  const versionId =
+    chosenVersionId && versions.some((v) => v.id === chosenVersionId)
+      ? chosenVersionId
+      : (versions[0]?.id ?? null);
+
+  if (contractId === null) {
+    return (
+      <PanelRoot>
+        <Callout
+          status="info"
+          title="Open one contract"
+          description="Proposals are shown for a single contract record."
+          fullWidth
+        />
+      </PanelRoot>
+    );
+  }
 
   const propose = async () => {
     if (!versionId) return;
@@ -201,7 +234,7 @@ const ContractExtractionsPanel = () => {
       if (/Extraction is off/.test(message)) setOff(message);
       else
         await enqueueSnackbar({
-          message: 'Could not extract',
+          message: 'Could not extract from the document',
           detailedMessage: message,
           variant: 'error',
         });
@@ -229,7 +262,7 @@ const ContractExtractionsPanel = () => {
       await refresh();
     } catch (e) {
       await enqueueSnackbar({
-        message: 'The digest failed again',
+        message: 'Could not write the digest',
         detailedMessage: (e as Error).message,
         variant: 'error',
       });
@@ -245,11 +278,12 @@ const ContractExtractionsPanel = () => {
         proposalId: row.id,
         decision,
       });
+      const field = LABEL[row.contractField] ?? row.contractField;
       await enqueueSnackbar({
         message:
           decision === 'ACCEPT'
-            ? `${LABEL[row.contractField] ?? row.contractField} set to ${row.proposedValue}`
-            : `${LABEL[row.contractField] ?? row.contractField} proposal set aside`,
+            ? `${field} set to ${row.proposedValue}`
+            : `${field} proposal rejected`,
         variant: decision === 'ACCEPT' ? 'success' : 'info',
       });
       await refresh();
@@ -263,9 +297,6 @@ const ContractExtractionsPanel = () => {
       setBusy(null);
     }
   };
-
-  const open = (rows ?? []).filter((r) => r.status === 'PROPOSED');
-  const decided = (rows ?? []).filter((r) => r.status !== 'PROPOSED');
 
   const renderRow = (row: ProposalRow, withActions: boolean) => (
     <Card.Content
@@ -290,7 +321,7 @@ const ContractExtractionsPanel = () => {
         </Text>
         <Tag color={confidenceColor(row.confidence)}>
           {row.confidence === null
-            ? 'confidence ?'
+            ? 'confidence unknown'
             : `${Math.round(row.confidence * 100)}% confidence`}
         </Tag>
         {row.verification === 'VERIFIED' && (
@@ -352,39 +383,29 @@ const ContractExtractionsPanel = () => {
   );
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['3'],
-        padding: theme.spacing['3'],
-      }}
-    >
+    <PanelRoot>
       <PanelHeader
         title="Extraction review"
         description="Values read from a document by the configured provider, beside what the contract holds now. Nothing is written until you accept it, and every decision is recorded."
         actions={
           <>
-            <Button
-              size="sm"
-              variant="outline"
-              startIcon={<IconRefresh size={14} />}
+            <RefreshButton
               onClick={() => void refresh()}
+              loading={loading}
               disabled={busy !== null}
-            >
-              Refresh
-            </Button>
+            />
             <SelectField
               ariaLabel="Version to read"
               size="sm"
-              width={260}
+              width={narrow ? '100%' : 260}
               value={versionId}
-              onValueChange={setVersionId}
+              onValueChange={setChosenVersionId}
               items={versions.map((v) => ({
                 value: v.id,
                 label: `${v.name}${v.source ? ` (${v.source.toLowerCase()})` : ''}`,
               }))}
               placeholder="Pick a version"
+              disabled={versions.length === 0}
             />
             <Button
               size="sm"
@@ -400,67 +421,6 @@ const ContractExtractionsPanel = () => {
           </>
         }
       />
-      {digestFailure && !digest && (
-        <Callout
-          status="warning"
-          title="The digest of the latest document failed at the model"
-          description={`${digestFailure.error}${digestFailure.ms ? ` after ${(digestFailure.ms / 1000).toFixed(0)} s` : ''}. Long documents can outrun the model's time limit; a retry sends the same clauses again.`}
-          fullWidth
-          action={
-            <Button
-              size="sm"
-              variant="outline"
-              startIcon={<IconRefresh size={14} />}
-              loading={busy === 'digest'}
-              disabled={busy !== null}
-              onClick={() => void retryDigest()}
-            >
-              Retry the digest
-            </Button>
-          }
-        />
-      )}
-      {digest && (
-        <Card.Root fullWidth>
-          <Card.Content
-            style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
-          >
-            <Text size="xs" color="light">
-              Digest of the latest document, written by the model from the
-              clause summaries; each sentence cites its clauses.
-            </Text>
-            <div style={{ fontSize: theme.font.size.sm, lineHeight: 1.6 }}>
-              {digest.split(/(\[§[^\]]*\])/g).map((part, i) =>
-                /^\[§/.test(part) ? (
-                  <span
-                    key={i}
-                    style={{
-                      fontSize: theme.font.size.xs,
-                      color: theme.font.color.light,
-                      background: theme.background.transparent.light,
-                      borderRadius: 4,
-                      padding: '0 4px',
-                      marginLeft: 2,
-                    }}
-                  >
-                    {part.slice(1, -1)}
-                  </span>
-                ) : (
-                  <span key={i}>{part}</span>
-                ),
-              )}
-            </div>
-          </Card.Content>
-        </Card.Root>
-      )}
-      {error && (
-        <Callout
-          status="error"
-          title="Could not load proposals"
-          description={error}
-          fullWidth
-        />
-      )}
       {off && (
         <Callout
           status="info"
@@ -469,35 +429,91 @@ const ContractExtractionsPanel = () => {
           fullWidth
         />
       )}
-      {rows !== null && rows.length === 0 && !off && (
-        <Callout
-          status="info"
-          title="No proposals yet"
-          description="Counterparty and migrated versions are read automatically when a provider is configured. Pick a version and press Extract to run it now."
-          fullWidth
-        />
-      )}
-      {open.length > 0 && (
-        <Card.Root fullWidth>
-          {open.map((row) => renderRow(row, true))}
-        </Card.Root>
-      )}
-      {decided.length > 0 && (
-        <>
-          <Text size="xs" color="light">
-            Decided
-          </Text>
-          <Card.Root fullWidth>
-            {decided.map((row) => renderRow(row, false))}
-          </Card.Root>
-        </>
-      )}
-    </div>
+      <PanelState
+        data={data}
+        error={error}
+        errorTitle="Could not load proposals"
+        isEmpty={(d) =>
+          d.rows.length === 0 && !d.digest && !d.digestFailure && !off
+        }
+        emptyTitle="No proposals yet"
+        emptyDescription="Counterparty and migrated versions are read automatically when a provider is configured. Pick a version and press Extract to run it now."
+      >
+        {({ rows, digest, digestFailure }) => {
+          const open = rows.filter((r) => r.status === 'PROPOSED');
+          const decided = rows.filter((r) => r.status !== 'PROPOSED');
+          return (
+            <>
+              {digestFailure && !digest && (
+                <Callout
+                  status="warning"
+                  title="The digest of the latest document failed at the model"
+                  description={`${digestFailure.error}${digestFailure.ms ? ` after ${(digestFailure.ms / 1000).toFixed(0)} s` : ''}. Long documents can outrun the model's time limit; a retry sends the same clauses again.`}
+                  fullWidth
+                  action={
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      startIcon={<IconRefresh size={14} />}
+                      loading={busy === 'digest'}
+                      disabled={busy !== null}
+                      onClick={() => void retryDigest()}
+                    >
+                      Retry the digest
+                    </Button>
+                  }
+                />
+              )}
+              {digest && (
+                <Card.Root fullWidth>
+                  <Card.Content
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: theme.spacing['1'],
+                    }}
+                  >
+                    <Text size="xs" color="light">
+                      Digest of the latest document, written by the model from
+                      the clause summaries; each sentence cites its clauses.
+                    </Text>
+                    <Digest text={digest} />
+                  </Card.Content>
+                </Card.Root>
+              )}
+              {rows.length === 0 && !off && (
+                <Callout
+                  status="info"
+                  title="No proposals yet"
+                  description="Counterparty and migrated versions are read automatically when a provider is configured. Pick a version and press Extract to run it now."
+                  fullWidth
+                />
+              )}
+              {open.length > 0 && (
+                <Card.Root fullWidth>
+                  {open.map((row) => renderRow(row, true))}
+                </Card.Root>
+              )}
+              {decided.length > 0 && (
+                <>
+                  <Text size="xs" color="light">
+                    Decided
+                  </Text>
+                  <Card.Root fullWidth>
+                    {decided.map((row) => renderRow(row, false))}
+                  </Card.Root>
+                </>
+              )}
+            </>
+          );
+        }}
+      </PanelState>
+    </PanelRoot>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: '52947d7a-11ad-4323-bd10-ffb8732e6b00',
+  universalIdentifier: CONTRACT_EXTRACTIONS_PANEL_UNIVERSAL_IDENTIFIER,
   name: 'contract-extractions-panel',
   description:
     'Review values proposed from a document and accept or reject each one',

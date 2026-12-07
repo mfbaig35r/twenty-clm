@@ -45,10 +45,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 
   // The caller must be allowed to change what survives and what goes: Twenty's roles decide, not the app's.
   try {
-    if (kind === 'company')
-      await assertCallerCanUpdate(event, 'company', winnerId!, context);
-    if (kind === 'person' || kind === 'company-is-person')
-      await assertCallerCanUpdate(event, 'person', winnerId!, context);
+    // winnerId is present for every kind but placeholder, checked above; the guard here is what the types see.
+    if (kind === 'company' && winnerId)
+      await assertCallerCanUpdate(event, 'company', winnerId, context);
+    if ((kind === 'person' || kind === 'company-is-person') && winnerId)
+      await assertCallerCanUpdate(event, 'person', winnerId, context);
     for (const id of loserIds)
       await assertCallerCanUpdate(
         event,

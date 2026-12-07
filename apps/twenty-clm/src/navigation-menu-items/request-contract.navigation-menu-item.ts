@@ -3,6 +3,11 @@ import {
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
 
+import {
+  CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
+  REQUEST_CONTRACT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
 export default defineNavigationMenuItem({
   universalIdentifier: 'ae8488c9-43f6-405e-be2b-459f5200f08a',
   name: 'Request a contract',
@@ -10,6 +15,8 @@ export default defineNavigationMenuItem({
   color: 'blue',
   position: 1,
   type: NavigationMenuItemType.PAGE_LAYOUT,
-  pageLayoutUniversalIdentifier: '9770f15f-e9fb-4722-a726-c9b745afac3b',
-  parentUniversalIdentifier: 'e9642bf7-1bc2-4735-8d02-54ce09290cd1',
+  pageLayoutUniversalIdentifier:
+    REQUEST_CONTRACT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+  parentUniversalIdentifier:
+    CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
 });

@@ -1,15 +1,15 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import {
   focusTextFromClauses,
   locateQuote,
-  type ClauseForExtraction,
 } from 'src/clauses/clauses-for-extraction.util';
+import { loadVersionClauses } from 'src/clauses/load-version-clauses.util';
+import { sameValue } from 'src/clauses/verify-proposal.util';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { selectProvider } from 'src/extraction/select-provider';
-import { selectComplete } from 'src/clauses/type-version-clauses.util';
+import { selectComplete } from 'src/model/select-model';
 import { FIELD_LABEL } from 'src/extraction/types';
 import { type RunContext } from 'src/types/run-context';
 import {
@@ -20,6 +20,7 @@ import {
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 import { notFoundAs } from 'src/utils/not-found-as.util';
@@ -30,11 +31,6 @@ type CreatedEvent = {
 };
 type RouteInput = { documentVersionId?: string };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
 const AUTO_SOURCES = ['COUNTERPARTY', 'MIGRATION'];
 
 /**
@@ -51,13 +47,13 @@ const handler = async (event: unknown, context?: RunContext) => {
     asEvent.properties?.after?.id ??
     routeBody<RouteInput>(event).documentVersionId;
   if (!documentVersionId)
-    return json({ error: 'documentVersionId is required' }, 400);
+    return jsonResponse({ error: 'documentVersionId is required' }, 400);
 
   const provider = selectProvider();
   if (!provider)
     return fromEvent
       ? { skipped: 'AI_PROVIDER is off' }
-      : json(
+      : jsonResponse(
           {
             error:
               'Extraction is off. Set AI_PROVIDER to stub or anthropic under Settings > Apps > Twenty CLM > Variables.',
@@ -88,7 +84,7 @@ const handler = async (event: unknown, context?: RunContext) => {
     })
     .catch((error) => notFoundAs(error, { documentVersion: null }));
   if (!documentVersion?.contractId)
-    return json({ error: 'Document version not found' }, 404);
+    return jsonResponse({ error: 'Document version not found' }, 404);
   if (fromEvent && !AUTO_SOURCES.includes(documentVersion.source ?? ''))
     return {
       skipped: `source ${documentVersion.source} is not extracted automatically`,
@@ -109,35 +105,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   }
   // When the version has been cut into clauses, read the clauses that carry these values rather than the whole
   // document, and cite the clause on each proposal. Versions without clauses fall back to the extracted text.
-  const documentClauses = {
-    edges: await pageAll((after) =>
-      client
-        .query({
-          documentClauses: {
-            __args: {
-              filter: { documentVersionId: { eq: documentVersion.id } },
-              orderBy: [{ ordinal: 'AscNullsLast' }],
-              first: PAGE,
-              after,
-            },
-            edges: {
-              node: {
-                id: true,
-                clausePath: true,
-                clauseType: true,
-                ordinal: true,
-                text: true,
-              },
-            },
-            pageInfo: PAGE_INFO,
-          },
-        })
-        .then((r) => r.documentClauses),
-    ),
-  };
-  const clauses: ClauseForExtraction[] = (documentClauses?.edges ?? []).map(
-    (e) => e.node as ClauseForExtraction,
-  );
+  const clauses = await loadVersionClauses(client, documentVersion.id);
   const text =
     clauses.length > 0
       ? focusTextFromClauses(clauses)
@@ -145,7 +113,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   if (text.trim().length < 20)
     return fromEvent
       ? { skipped: 'no text extracted from this version' }
-      : json({ error: 'This version has no extractable text' }, 422);
+      : jsonResponse({ error: 'This version has no extractable text' }, 422);
 
   const { contract } = await client.query({
     contract: {
@@ -161,32 +129,28 @@ const handler = async (event: unknown, context?: RunContext) => {
       counterparty: { name: true },
     },
   });
-  if (!contract) return json({ error: 'Contract not found' }, 404);
+  if (!contract) return jsonResponse({ error: 'Contract not found' }, 404);
 
-  const extractionProposals = {
-    edges: await pageAll((after) =>
-      client
-        .query({
-          extractionProposals: {
-            __args: {
-              filter: {
-                contractId: { eq: contract.id },
-                status: { eq: 'PROPOSED' },
-              },
-              first: PAGE,
-              after,
+  const openProposals = await pageAll((after) =>
+    client
+      .query({
+        extractionProposals: {
+          __args: {
+            filter: {
+              contractId: { eq: contract.id },
+              status: { eq: 'PROPOSED' },
             },
-            edges: { node: { contractField: true, proposedValue: true } },
-            pageInfo: PAGE_INFO,
+            first: PAGE,
+            after,
           },
-        })
-        .then((r) => r.extractionProposals),
-    ),
-  };
+          edges: { node: { contractField: true, proposedValue: true } },
+          pageInfo: PAGE_INFO,
+        },
+      })
+      .then((r) => r.extractionProposals),
+  );
   const open = new Set(
-    (extractionProposals?.edges ?? []).map(
-      (e) => `${e.node.contractField}=${e.node.proposedValue}`,
-    ),
+    openProposals.map((e) => `${e.node.contractField}=${e.node.proposedValue}`),
   );
 
   const proposals = await provider.extract(text);
@@ -194,7 +158,8 @@ const handler = async (event: unknown, context?: RunContext) => {
   let unchanged = 0;
   for (const proposal of proposals) {
     const current = currentContractValue(contract, proposal.field);
-    if (current.trim().toLowerCase() === proposal.value.trim().toLowerCase()) {
+    // The same notion of "already holds this value" as the digest pass, so the two never disagree.
+    if (sameValue(current, proposal.value)) {
       unchanged += 1;
       continue;
     }

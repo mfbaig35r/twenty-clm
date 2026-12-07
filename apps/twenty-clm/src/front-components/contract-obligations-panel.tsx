@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
-import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
+import {
+  enqueueSnackbar,
+  useLocale,
+  useSelectedRecordIds,
+} from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
 import {
   IconCheck,
@@ -14,18 +18,21 @@ import {
 } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Button, Input } from 'twenty-ui/primitives/input';
+import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import {
-  NARROW_PANEL_WIDTH,
-  PanelHeader,
-} from 'src/front-components/ui/panel-header';
-import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
-
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { DateField } from 'src/front-components/ui/date-field';
+import { FormField } from 'src/front-components/ui/form-field';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
+import { formatDate } from 'src/front-components/utils/format-date.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type Obligation = {
@@ -51,6 +58,7 @@ type ContractDates = {
   effectiveDate: string | null;
   status: string | null;
 };
+type ObligationsData = { rows: Obligation[]; contract: ContractDates | null };
 
 const KIND_LABEL: Record<string, string> = {
   RENEWAL_NOTICE: 'Notice deadline',
@@ -105,81 +113,231 @@ const daysFromToday = (iso: string) =>
       86_400_000,
   );
 
+const load = async (contractId: string): Promise<ObligationsData> => {
+  const client = new CoreApiClient();
+  const [edges, { contract }] = await Promise.all([
+    pageAll((after) =>
+      client
+        .query({
+          obligations: {
+            __args: {
+              filter: { contractId: { eq: contractId } },
+              orderBy: [{ dueDate: 'AscNullsLast' }],
+              first: PAGE,
+              after,
+            },
+            edges: {
+              node: {
+                id: true,
+                name: true,
+                kind: true,
+                status: true,
+                outcome: true,
+                dueDate: true,
+                description: true,
+                decidedAt: true,
+                proposed: true,
+                obligor: true,
+                trigger: true,
+                confidence: true,
+                documentClause: { clausePath: true, heading: true },
+                owner: { name: { firstName: true, lastName: true } },
+              },
+            },
+            pageInfo: PAGE_INFO,
+          },
+        })
+        .then((r) => r.obligations),
+    ),
+    client.query({
+      contract: {
+        __args: { filter: { id: { eq: contractId } } },
+        endDate: true,
+        effectiveDate: true,
+        status: true,
+      },
+    }),
+  ]);
+  return {
+    rows: edges.map((e) => e.node as Obligation),
+    contract: (contract ?? null) as ContractDates | null,
+  };
+};
+
+type ProposedGroupProps = {
+  group: (typeof PROPOSED_GROUPS)[number];
+  items: Obligation[];
+  busy: string | null;
+  locale: string;
+  onDecideAll: (decision: 'ACCEPT' | 'DISMISS') => void;
+  onDecide: (row: Obligation, decision: 'ACCEPT' | 'DISMISS') => void;
+};
+
+/** One kind of proposed obligation: a folded group with Accept all and Dismiss all, each row decided on its own inside. */
+const ProposedGroup = ({
+  group,
+  items,
+  busy,
+  locale,
+  onDecideAll,
+  onDecide,
+}: ProposedGroupProps) => {
+  const theme = useTheme();
+  const [open, setOpen] = useState(group.openByDefault);
+  return (
+    <Collapsible.Root open={open} onOpenChange={setOpen}>
+      <Card.Content
+        divider
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.spacing['2'],
+          flexWrap: 'wrap',
+        }}
+      >
+        <Collapsible.Trigger
+          aria-label={`${open ? 'Collapse' : 'Expand'} ${group.label}`}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: theme.spacing['2'],
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            color: 'inherit',
+            font: 'inherit',
+            flex: 1,
+            minWidth: 0,
+            textAlign: 'left',
+          }}
+        >
+          {open ? (
+            <IconChevronDown size={14} />
+          ) : (
+            <IconChevronRight size={14} />
+          )}
+          <Tag color={group.color}>{group.label}</Tag>
+          <Text size="xs" color="light">{`${items.length} proposed`}</Text>
+        </Collapsible.Trigger>
+        <Button
+          size="sm"
+          variant="outline"
+          color="success"
+          startIcon={<IconCheck size={14} />}
+          loading={busy === `ACCEPT-ALL:${group.kind}`}
+          disabled={busy !== null}
+          onClick={() => onDecideAll('ACCEPT')}
+        >
+          Accept all
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          startIcon={<IconX size={14} />}
+          loading={busy === `DISMISS-ALL:${group.kind}`}
+          disabled={busy !== null}
+          onClick={() => onDecideAll('DISMISS')}
+        >
+          Dismiss all
+        </Button>
+      </Card.Content>
+      <Collapsible.Panel>
+        {items.map((row) => (
+          <Card.Content
+            key={row.id}
+            divider
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.spacing['2'],
+              flexWrap: 'wrap',
+              paddingLeft: `calc(${theme.spacing['3']} + ${theme.spacing['2']} + 14px)`,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                minWidth: 0,
+                flex: 1,
+              }}
+            >
+              <Text truncate>
+                {row.obligor ? `${row.obligor}: ${row.name}` : row.name}
+              </Text>
+              <Text size="xs" color="light" truncate>
+                {row.trigger ? `${row.trigger} · ` : ''}
+                {row.dueDate ? `due ${formatDate(row.dueDate, locale)} · ` : ''}
+                {row.documentClause
+                  ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''}`
+                  : ''}
+                {row.confidence !== null
+                  ? ` · ${Math.round(row.confidence * 100)}%`
+                  : ''}
+              </Text>
+            </div>
+            <Button
+              size="sm"
+              variant="solid"
+              color="success"
+              startIcon={<IconCheck size={14} />}
+              loading={busy === `ACCEPT:${row.id}`}
+              disabled={busy !== null}
+              onClick={() => onDecide(row, 'ACCEPT')}
+            >
+              Accept
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              startIcon={<IconX size={14} />}
+              loading={busy === `DISMISS:${row.id}`}
+              disabled={busy !== null}
+              onClick={() => onDecide(row, 'DISMISS')}
+            >
+              Dismiss
+            </Button>
+          </Card.Content>
+        ))}
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+};
+
 /** Obligations tab: the renewal decision lives here, next to the notice deadline it answers. */
 const ContractObligationsPanel = () => {
   const theme = useTheme();
-  const contractId = useRecordId();
-  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
-  const [rows, setRows] = useState<Obligation[] | null>(null);
-  const [contract, setContract] = useState<ContractDates | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const locale = useLocale();
+  const selectedIds = useSelectedRecordIds();
+  const contractId = selectedIds.length === 1 ? selectedIds[0] : null;
   const [busy, setBusy] = useState<string | null>(null);
   const [newEndDate, setNewEndDate] = useState<string | null>(null);
   const [note, setNote] = useState('');
 
-  const refresh = useCallback(async () => {
-    if (!contractId) return;
-    try {
-      const client = new CoreApiClient();
-      const [{ obligations }, { contract: c }] = await Promise.all([
-        pageAll((after) =>
-          client
-            .query({
-              obligations: {
-                __args: {
-                  filter: { contractId: { eq: contractId } },
-                  orderBy: [{ dueDate: 'AscNullsLast' }],
-                  first: PAGE,
-                  after,
-                },
-                edges: {
-                  node: {
-                    id: true,
-                    name: true,
-                    kind: true,
-                    status: true,
-                    outcome: true,
-                    dueDate: true,
-                    description: true,
-                    decidedAt: true,
-                    proposed: true,
-                    obligor: true,
-                    trigger: true,
-                    confidence: true,
-                    documentClause: { clausePath: true, heading: true },
-                    owner: { name: { firstName: true, lastName: true } },
-                  },
-                },
-                pageInfo: PAGE_INFO,
-              },
-            })
-            .then((r) => r.obligations),
-        ).then((edges) => ({ obligations: { edges } })),
-        client.query({
-          contract: {
-            __args: { filter: { id: { eq: contractId } } },
-            endDate: true,
-            effectiveDate: true,
-            status: true,
-          },
-        }),
-      ]);
-      setRows((obligations?.edges ?? []).map((e) => e.node as Obligation));
-      setContract((c ?? null) as ContractDates | null);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, [contractId]);
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const { data, error, loading, refresh } = useRefresh(
+    contractId ? () => load(contractId) : null,
+    [contractId],
+  );
+  const contract = data?.contract ?? null;
+
+  if (contractId === null) {
+    return (
+      <PanelRoot>
+        <Callout
+          status="info"
+          title="Open one contract"
+          description="Obligations are shown for a single contract record."
+          fullWidth
+        />
+      </PanelRoot>
+    );
+  }
 
   const decide = async (
     decision: 'RENEW' | 'RENEGOTIATE' | 'TERMINATE',
     obligationId?: string,
   ) => {
-    if (!contractId) return;
     setBusy(decision);
     try {
       const r = await new RestApiClient().post<{
@@ -194,7 +352,7 @@ const ContractObligationsPanel = () => {
         note,
       });
       await enqueueSnackbar({
-        message: `Contract is now ${r.contractStatus.replace(/_/g, ' ').toLowerCase()}${r.newEndDate ? `, new end date ${r.newEndDate}` : ''}`,
+        message: `Contract is now ${r.contractStatus.replace(/_/g, ' ').toLowerCase()}${r.newEndDate ? `, new end date ${formatDate(r.newEndDate, locale)}` : ''}`,
         variant: decision === 'TERMINATE' ? 'warning' : 'success',
       });
       setNote('');
@@ -211,14 +369,11 @@ const ContractObligationsPanel = () => {
     }
   };
 
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-
   const decideMany = async (
     items: Obligation[],
     decision: 'ACCEPT' | 'DISMISS',
     kind: string,
   ) => {
-    if (!contractId) return;
     setBusy(`${decision}-ALL:${kind}`);
     try {
       const r = await new RestApiClient().post<{ count: number }>(
@@ -228,14 +383,15 @@ const ContractObligationsPanel = () => {
       await enqueueSnackbar({
         message:
           decision === 'ACCEPT'
-            ? `Tracking ${r.count} obligations`
-            : `Set aside ${r.count} proposals`,
+            ? `Accepted ${r.count} obligation${r.count === 1 ? '' : 's'}`
+            : `Dismissed ${r.count} proposal${r.count === 1 ? '' : 's'}`,
         variant: decision === 'ACCEPT' ? 'success' : 'info',
       });
       await refresh();
     } catch (e) {
       await enqueueSnackbar({
-        message: (e as Error).message,
+        message: 'Could not record the decisions',
+        detailedMessage: (e as Error).message,
         variant: 'error',
       });
     } finally {
@@ -256,14 +412,15 @@ const ContractObligationsPanel = () => {
       await enqueueSnackbar({
         message:
           decision === 'ACCEPT'
-            ? `Tracking: ${row.name}`
-            : `Set aside: ${row.name}`,
+            ? `Accepted: ${row.name}`
+            : `Dismissed: ${row.name}`,
         variant: decision === 'ACCEPT' ? 'success' : 'info',
       });
       await refresh();
     } catch (e) {
       await enqueueSnackbar({
-        message: (e as Error).message,
+        message: 'Could not record the decision',
+        detailedMessage: (e as Error).message,
         variant: 'error',
       });
     } finally {
@@ -293,246 +450,187 @@ const ContractObligationsPanel = () => {
     }
   };
 
-  const live = (rows ?? []).filter((r) => !r.proposed);
-  const proposed = (rows ?? []).filter((r) => r.proposed);
-  const openRenewal = live.find(
-    (r) =>
-      isRenewalKind(r.kind) && (r.status === 'OPEN' || r.status === 'OVERDUE'),
-  );
-  const others = live.filter((r) => r !== openRenewal);
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['3'],
-        padding: theme.spacing['3'],
-      }}
-    >
+    <PanelRoot>
       <PanelHeader
         title="Obligations"
         description={
           contract?.endDate
-            ? `Ends ${contract.endDate}. The daily sweep raises a notice deadline inside the lead window; the decision is taken here.`
+            ? `Ends ${formatDate(contract.endDate, locale)}. The daily sweep raises a notice deadline inside the lead window; the decision is taken here.`
             : 'Set an end date and notice period on the contract and the daily sweep will raise the notice deadline here.'
         }
         actions={
-          <Button
-            size="sm"
-            variant="outline"
-            startIcon={<IconRefresh size={14} />}
+          <RefreshButton
             onClick={() => void refresh()}
+            loading={loading}
             disabled={busy !== null}
-          >
-            Refresh
-          </Button>
+          />
         }
       />
-      {error && (
-        <Callout
-          status="error"
-          title="Could not load obligations"
-          description={error}
-          fullWidth
-        />
-      )}
-
-      {openRenewal && (
-        <Card.Root fullWidth>
-          <Card.Header>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: theme.spacing['2'],
-                flexWrap: 'wrap',
-              }}
-            >
-              <Tag color={STATUS_COLOR[openRenewal.status ?? ''] ?? 'gray'}>
-                {KIND_LABEL[openRenewal.kind ?? ''] ?? 'Deadline'}
-              </Tag>
-              <Text weight="medium">
-                {openRenewal.dueDate
-                  ? `${openRenewal.dueDate} (${daysFromToday(openRenewal.dueDate) < 0 ? `${-daysFromToday(openRenewal.dueDate)} days ago` : `in ${daysFromToday(openRenewal.dueDate)} days`})`
-                  : 'No date'}
-              </Text>
-            </div>
-          </Card.Header>
-          <Card.Content
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: theme.spacing['3'],
-            }}
-          >
-            <Text size="xs" color="light">
-              {openRenewal.description}
-            </Text>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: narrow
-                  ? '1fr'
-                  : 'minmax(180px, 300px) 1fr',
-                gap: theme.spacing['2'],
-                alignItems: 'end',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <Text size="xs" weight="medium">
-                  New end date if renewing
-                </Text>
-                <DateField
-                  ariaLabel="New end date"
-                  size="sm"
-                  value={newEndDate}
-                  onValueChange={setNewEndDate}
-                  minDate={contract?.endDate ?? null}
-                  placeholder="Roll forward one term"
-                />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <Text size="xs" weight="medium">
-                  Note
-                </Text>
-                <Input
-                  size="sm"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Why, and anything the next owner should know"
-                />
-              </div>
-            </div>
-          </Card.Content>
-          <Card.Footer
-            style={{
-              display: 'flex',
-              gap: theme.spacing['2'],
-              flexWrap: 'wrap',
-            }}
-          >
-            <Button
-              size="sm"
-              variant="solid"
-              color="success"
-              startIcon={<IconRefresh size={14} />}
-              loading={busy === 'RENEW'}
-              disabled={busy !== null}
-              onClick={() => void decide('RENEW', openRenewal.id)}
-            >
-              Renew
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              startIcon={<IconMessageCircle size={14} />}
-              loading={busy === 'RENEGOTIATE'}
-              disabled={busy !== null}
-              onClick={() => void decide('RENEGOTIATE', openRenewal.id)}
-            >
-              Renegotiate
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              color="danger"
-              startIcon={<IconX size={14} />}
-              loading={busy === 'TERMINATE'}
-              disabled={busy !== null}
-              onClick={() => void decide('TERMINATE', openRenewal.id)}
-            >
-              Terminate
-            </Button>
-          </Card.Footer>
-        </Card.Root>
-      )}
-
-      {proposed.length > 0 && (
-        <Card.Root fullWidth>
-          <Card.Header>
-            <Text weight="medium">{`Read from the document · ${proposed.length} to review`}</Text>
-            <Text size="xs" color="light">
-              Duties the model found in the clauses, by kind. Accept to track
-              one; dismiss to set it aside. Each cites its clause. Payments and
-              notices first; covenants are folded until you open them.
-            </Text>
-          </Card.Header>
-          {PROPOSED_GROUPS.map((group) => {
-            const items = proposed
-              .filter((r) => (r.kind ?? 'OTHER') === group.kind)
-              .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
-            if (items.length === 0) return null;
-            const isOpen = openGroups[group.kind] ?? group.openByDefault;
-            return (
-              <div key={group.kind}>
-                <Card.Content
-                  divider
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: theme.spacing['2'],
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${group.label}`}
-                    onClick={() =>
-                      setOpenGroups({ ...openGroups, [group.kind]: !isOpen })
-                    }
+      <PanelState
+        data={data}
+        error={error}
+        errorTitle="Could not load obligations"
+        isEmpty={(d) => d.rows.length === 0}
+        emptyTitle="No obligations yet"
+        emptyDescription="Notice deadlines and expiries appear here automatically. Add payments, deliverables or reports as Obligation records."
+      >
+        {({ rows }) => {
+          const live = rows.filter((r) => !r.proposed);
+          const proposed = rows.filter((r) => r.proposed);
+          const openRenewal = live.find(
+            (r) =>
+              isRenewalKind(r.kind) &&
+              (r.status === 'OPEN' || r.status === 'OVERDUE'),
+          );
+          const others = live.filter((r) => r !== openRenewal);
+          return (
+            <>
+              {openRenewal && (
+                <Card.Root fullWidth>
+                  <Card.Header>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: theme.spacing['2'],
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <Tag
+                        color={STATUS_COLOR[openRenewal.status ?? ''] ?? 'gray'}
+                      >
+                        {KIND_LABEL[openRenewal.kind ?? ''] ?? 'Deadline'}
+                      </Tag>
+                      <Text weight="medium">
+                        {openRenewal.dueDate
+                          ? `${formatDate(openRenewal.dueDate, locale)} (${daysFromToday(openRenewal.dueDate) < 0 ? `${-daysFromToday(openRenewal.dueDate)} days ago` : `in ${daysFromToday(openRenewal.dueDate)} days`})`
+                          : 'No date'}
+                      </Text>
+                    </div>
+                  </Card.Header>
+                  <Card.Content
                     style={{
                       display: 'flex',
-                      alignItems: 'center',
-                      gap: theme.spacing['2'],
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      color: 'inherit',
-                      flex: 1,
-                      minWidth: 0,
-                      textAlign: 'left',
+                      flexDirection: 'column',
+                      gap: theme.spacing['3'],
                     }}
                   >
-                    {isOpen ? (
-                      <IconChevronDown size={14} />
-                    ) : (
-                      <IconChevronRight size={14} />
-                    )}
-                    <Tag color={group.color}>{group.label}</Tag>
-                    <Text
-                      size="xs"
-                      color="light"
-                    >{`${items.length} proposed`}</Text>
-                  </button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    color="success"
-                    startIcon={<IconCheck size={14} />}
-                    loading={busy === `ACCEPT-ALL:${group.kind}`}
-                    disabled={busy !== null}
-                    onClick={() => void decideMany(items, 'ACCEPT', group.kind)}
+                    <Text size="xs" color="light">
+                      {openRenewal.description}
+                    </Text>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns:
+                          'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: theme.spacing['2'],
+                        alignItems: 'end',
+                      }}
+                    >
+                      <FormField label="New end date if renewing">
+                        <DateField
+                          ariaLabel="New end date"
+                          size="sm"
+                          value={newEndDate}
+                          onValueChange={setNewEndDate}
+                          minDate={contract?.endDate ?? null}
+                          placeholder="Roll forward one term"
+                        />
+                      </FormField>
+                      <FormField label="Note">
+                        <Input
+                          size="sm"
+                          value={note}
+                          onChange={(e) => setNote(e.target.value)}
+                          placeholder="Why, and anything the next owner should know"
+                        />
+                      </FormField>
+                    </div>
+                  </Card.Content>
+                  <Card.Footer
+                    style={{
+                      display: 'flex',
+                      gap: theme.spacing['2'],
+                      flexWrap: 'wrap',
+                    }}
                   >
-                    Accept all
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    startIcon={<IconX size={14} />}
-                    loading={busy === `DISMISS-ALL:${group.kind}`}
-                    disabled={busy !== null}
-                    onClick={() =>
-                      void decideMany(items, 'DISMISS', group.kind)
-                    }
-                  >
-                    Dismiss all
-                  </Button>
-                </Card.Content>
-                {isOpen &&
-                  items.map((row) => (
+                    <Button
+                      size="sm"
+                      variant="solid"
+                      color="success"
+                      startIcon={<IconRefresh size={14} />}
+                      loading={busy === 'RENEW'}
+                      disabled={busy !== null}
+                      onClick={() => void decide('RENEW', openRenewal.id)}
+                    >
+                      Renew
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      startIcon={<IconMessageCircle size={14} />}
+                      loading={busy === 'RENEGOTIATE'}
+                      disabled={busy !== null}
+                      onClick={() => void decide('RENEGOTIATE', openRenewal.id)}
+                    >
+                      Renegotiate
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      color="danger"
+                      startIcon={<IconX size={14} />}
+                      loading={busy === 'TERMINATE'}
+                      disabled={busy !== null}
+                      onClick={() => void decide('TERMINATE', openRenewal.id)}
+                    >
+                      Terminate
+                    </Button>
+                  </Card.Footer>
+                </Card.Root>
+              )}
+
+              {proposed.length > 0 && (
+                <Card.Root fullWidth>
+                  <Card.Header>
+                    <Text weight="medium">{`Read from the document · ${proposed.length} to review`}</Text>
+                    <Text size="xs" color="light">
+                      Duties the model found in the clauses, by kind. Accept one
+                      to track it; dismiss one to drop it. Each cites its
+                      clause. Payments and notices first; covenants are folded
+                      until you open them.
+                    </Text>
+                  </Card.Header>
+                  {PROPOSED_GROUPS.map((group) => {
+                    const items = proposed
+                      .filter((r) => (r.kind ?? 'OTHER') === group.kind)
+                      .sort(
+                        (a, b) => (b.confidence ?? 0) - (a.confidence ?? 0),
+                      );
+                    if (items.length === 0) return null;
+                    return (
+                      <ProposedGroup
+                        key={group.kind}
+                        group={group}
+                        items={items}
+                        busy={busy}
+                        locale={locale}
+                        onDecideAll={(decision) =>
+                          void decideMany(items, decision, group.kind)
+                        }
+                        onDecide={(row, decision) =>
+                          void decideProposed(row, decision)
+                        }
+                      />
+                    );
+                  })}
+                </Card.Root>
+              )}
+
+              {others.length > 0 && (
+                <Card.Root fullWidth>
+                  {others.map((row) => (
                     <Card.Content
                       key={row.id}
                       divider
@@ -541,9 +639,11 @@ const ContractObligationsPanel = () => {
                         alignItems: 'center',
                         gap: theme.spacing['2'],
                         flexWrap: 'wrap',
-                        paddingLeft: `calc(${theme.spacing['3']} + 22px)`,
                       }}
                     >
+                      <Tag color={STATUS_COLOR[row.status ?? ''] ?? 'gray'}>
+                        {(row.status ?? 'OPEN').toLowerCase()}
+                      </Tag>
                       <div
                         style={{
                           display: 'flex',
@@ -552,141 +652,69 @@ const ContractObligationsPanel = () => {
                           flex: 1,
                         }}
                       >
-                        <Text truncate>
-                          {row.obligor
-                            ? `${row.obligor}: ${row.name}`
-                            : row.name}
-                        </Text>
+                        <Text truncate>{row.name}</Text>
                         <Text size="xs" color="light" truncate>
-                          {row.trigger ? `${row.trigger} · ` : ''}
-                          {row.dueDate ? `due ${row.dueDate} · ` : ''}
-                          {row.documentClause
-                            ? `clause ${row.documentClause.clausePath}${row.documentClause.heading ? ` ${row.documentClause.heading}` : ''}`
+                          {KIND_LABEL[row.kind ?? ''] ?? row.kind} ·{' '}
+                          {row.dueDate
+                            ? `due ${formatDate(row.dueDate, locale)}`
+                            : 'no due date'}
+                          {row.outcome && row.outcome !== 'OPEN'
+                            ? ` · ${row.outcome.toLowerCase()}`
                             : ''}
-                          {row.confidence !== null
-                            ? ` · ${Math.round(row.confidence * 100)}%`
+                          {row.owner?.name?.firstName
+                            ? ` · ${row.owner.name.firstName} ${row.owner.name.lastName ?? ''}`
                             : ''}
                         </Text>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="solid"
-                        color="success"
-                        startIcon={<IconCheck size={14} />}
-                        loading={busy === `ACCEPT:${row.id}`}
-                        disabled={busy !== null}
-                        onClick={() => void decideProposed(row, 'ACCEPT')}
-                      >
-                        Accept
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        startIcon={<IconX size={14} />}
-                        loading={busy === `DISMISS:${row.id}`}
-                        disabled={busy !== null}
-                        onClick={() => void decideProposed(row, 'DISMISS')}
-                      >
-                        Dismiss
-                      </Button>
+                      {row.status === 'OPEN' || row.status === 'OVERDUE' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            color="success"
+                            startIcon={<IconCheck size={14} />}
+                            loading={busy === `DONE:${row.id}`}
+                            disabled={busy !== null || isRenewalKind(row.kind)}
+                            onClick={() => void update(row, 'DONE')}
+                          >
+                            Done
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            startIcon={<IconX size={14} />}
+                            loading={busy === `CANCELLED:${row.id}`}
+                            disabled={busy !== null}
+                            onClick={() => void update(row, 'CANCELLED')}
+                          >
+                            Cancel
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          loading={busy === `OPEN:${row.id}`}
+                          disabled={busy !== null}
+                          onClick={() => void update(row, 'OPEN')}
+                        >
+                          Reopen
+                        </Button>
+                      )}
                     </Card.Content>
                   ))}
-              </div>
-            );
-          })}
-        </Card.Root>
-      )}
-
-      {rows !== null && rows.length === 0 && (
-        <Callout
-          status="info"
-          title="No obligations yet"
-          description="Notice deadlines and expiries appear here automatically. Add payments, deliverables or reports as Obligation records."
-          fullWidth
-        />
-      )}
-
-      {others.length > 0 && (
-        <Card.Root fullWidth>
-          {others.map((row) => (
-            <Card.Content
-              key={row.id}
-              divider
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: theme.spacing['2'],
-                flexWrap: 'wrap',
-              }}
-            >
-              <Tag color={STATUS_COLOR[row.status ?? ''] ?? 'gray'}>
-                {(row.status ?? 'OPEN').toLowerCase()}
-              </Tag>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  minWidth: 0,
-                  flex: 1,
-                }}
-              >
-                <Text truncate>{row.name}</Text>
-                <Text size="xs" color="light" truncate>
-                  {KIND_LABEL[row.kind ?? ''] ?? row.kind} · due{' '}
-                  {row.dueDate ?? 'n/a'}
-                  {row.outcome && row.outcome !== 'OPEN'
-                    ? ` · ${row.outcome.toLowerCase()}`
-                    : ''}
-                  {row.owner?.name?.firstName
-                    ? ` · ${row.owner.name.firstName} ${row.owner.name.lastName ?? ''}`
-                    : ''}
-                </Text>
-              </div>
-              {row.status === 'OPEN' || row.status === 'OVERDUE' ? (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    color="success"
-                    startIcon={<IconCheck size={14} />}
-                    loading={busy === `DONE:${row.id}`}
-                    disabled={busy !== null || isRenewalKind(row.kind)}
-                    onClick={() => void update(row, 'DONE')}
-                  >
-                    Done
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    startIcon={<IconX size={14} />}
-                    loading={busy === `CANCELLED:${row.id}`}
-                    disabled={busy !== null}
-                    onClick={() => void update(row, 'CANCELLED')}
-                  >
-                    Cancel
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  loading={busy === `OPEN:${row.id}`}
-                  disabled={busy !== null}
-                  onClick={() => void update(row, 'OPEN')}
-                >
-                  Reopen
-                </Button>
+                </Card.Root>
               )}
-            </Card.Content>
-          ))}
-        </Card.Root>
-      )}
-    </div>
+            </>
+          );
+        }}
+      </PanelState>
+    </PanelRoot>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'a55d76f0-ab91-485e-958f-66978df8f46e',
+  universalIdentifier: CONTRACT_OBLIGATIONS_PANEL_UNIVERSAL_IDENTIFIER,
   name: 'contract-obligations-panel',
   description:
     'Obligations of a contract with the renew / renegotiate / terminate decision on the open notice deadline',

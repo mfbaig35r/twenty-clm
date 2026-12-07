@@ -11,6 +11,7 @@ import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { renderDocxTemplate } from 'src/utils/render-docx-template.util';
 import { storeDocumentVersion } from 'src/utils/store-document-version.util';
 import { notFoundAs } from 'src/utils/not-found-as.util';
+import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 
 const DOCX =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -100,7 +101,7 @@ export const generateDraft = async (
     }),
   );
   const rendered = renderDocxTemplate(
-    Buffer.from(await source.Body!.transformToByteArray()),
+    await readObjectBytes(source, template.storageKey),
     buildTemplateContext(
       contract as Parameters<typeof buildTemplateContext>[0],
     ),

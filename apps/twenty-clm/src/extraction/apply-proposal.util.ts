@@ -8,12 +8,13 @@ import {
 } from 'src/extraction/counterparty-sanity.util';
 import { type ExtractableField } from 'src/extraction/types';
 import { escapeLike } from 'src/utils/escape-like.util';
+import { normaliseText } from 'src/utils/normalise-text.util';
 
 export type ApplyResult =
   { applied: Record<string, unknown> } | { error: string; status: number };
 
-const norm = (s: string) =>
-  s.replace(/\s+/g, ' ').replace(/[.,]/g, '').trim().toLowerCase();
+/** Names match without punctuation as well as case: "Acme, Inc." is "Acme Inc". Looser than normaliseText on purpose. */
+const nameKey = (s: string) => normaliseText(s.replace(/[.,]/g, ''));
 
 /**
  * Writes one accepted value into the contract. A counterparty name resolves to a Company: an exact or normalised
@@ -60,8 +61,8 @@ export const applyProposal = async (
       .map((e) => e.node)
       .find(
         (p) =>
-          norm(`${p.name?.firstName ?? ''} ${p.name?.lastName ?? ''}`) ===
-          norm(`${firstName} ${lastName}`),
+          nameKey(`${p.name?.firstName ?? ''} ${p.name?.lastName ?? ''}`) ===
+          nameKey(`${firstName} ${lastName}`),
       );
     let personId = match?.id;
     if (!personId) {
@@ -95,7 +96,7 @@ export const applyProposal = async (
     // A single substring hit is enough when a person is deciding; the automatic path takes only an exact match,
     // or "Plug" would land on the one company whose name contains it.
     const match =
-      candidates.find((c) => norm(c.name ?? '') === norm(value)) ??
+      candidates.find((c) => nameKey(c.name ?? '') === nameKey(value)) ??
       (!options.strict && candidates.length === 1 ? candidates[0] : undefined);
     if (match) applied = { counterpartyId: match.id };
     else if (options.createCompany) {

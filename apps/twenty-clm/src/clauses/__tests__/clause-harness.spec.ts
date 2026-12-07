@@ -4,23 +4,24 @@ import { describe, expect, it } from 'vitest';
 
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { errorMessage } from 'src/utils/error-message.util';
 
 /**
  * Segmentation harness over a folder of .docx files. Not a unit test: it runs only when CLAUSE_HARNESS_DIR is set
  * and writes a JSON report beside the folder so segmenter changes can be judged on real paper.
  *   CLAUSE_HARNESS_DIR=/path/to/docx yarn vitest run --config vitest.unit.config.ts src/clauses/__tests__/clause-harness.spec.ts
  */
-const dir = process.env.CLAUSE_HARNESS_DIR;
+const dir = process.env.CLAUSE_HARNESS_DIR ?? '';
 
 describe.skipIf(!dir)('clause harness', () => {
   it('segments every document and reports', () => {
-    const files = readdirSync(dir!)
+    const files = readdirSync(dir)
       .filter((f) => f.endsWith('.docx'))
       .sort();
     const rows = files.map((file) => {
       const started = Date.now();
       try {
-        const r = segmentDocx(readFileSync(join(dir!, file)));
+        const r = segmentDocx(readFileSync(join(dir, file)));
         const types = new Map<string, number>();
         for (const c of r.clauses)
           types.set(c.clauseType, (types.get(c.clauseType) ?? 0) + 1);
@@ -46,7 +47,7 @@ describe.skipIf(!dir)('clause harness', () => {
             .map((l) => l.slice(0, 80)),
         };
       } catch (e) {
-        return { file, error: (e as Error).message };
+        return { file, error: errorMessage(e) };
       }
     });
     const ok = rows.filter((r) => !('error' in r)) as Exclude<
@@ -72,7 +73,7 @@ describe.skipIf(!dir)('clause harness', () => {
       totalMs: ok.reduce((n, r) => n + r.ms, 0),
     };
     writeFileSync(
-      join(dir!, '..', 'clause-harness-report.json'),
+      join(dir, '..', 'clause-harness-report.json'),
       JSON.stringify({ summary, rows }, null, 1),
     );
     expect(summary.errors).toBe(0);

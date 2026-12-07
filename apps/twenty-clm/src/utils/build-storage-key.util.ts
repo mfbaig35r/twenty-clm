@@ -2,7 +2,7 @@ const UNSAFE = /[^A-Za-z0-9._-]+/g;
 const EDGE_DOTS_OR_UNDERSCORES = /^[._]+|[._]+$/g;
 const DOT_RUNS = /\.{2,}/g;
 
-/** contracts/<contractId>/<unique>/<file name> — unique segment keeps re-uploads of the same name apart. */
+/** contracts/<contractId>/<unique>/<file name>: the unique segment keeps re-uploads of the same name apart. */
 export const buildStorageKey = (
   contractId: string,
   fileName: string,

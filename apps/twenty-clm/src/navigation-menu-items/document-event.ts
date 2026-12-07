@@ -3,6 +3,8 @@ import {
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
 
+import { CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
 export default defineNavigationMenuItem({
@@ -13,5 +15,6 @@ export default defineNavigationMenuItem({
   position: 6,
   type: NavigationMenuItemType.OBJECT,
   targetObjectUniversalIdentifier: CLM_OBJECT.documentEvent,
-  parentUniversalIdentifier: 'e9642bf7-1bc2-4735-8d02-54ce09290cd1',
+  parentUniversalIdentifier:
+    CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
 });

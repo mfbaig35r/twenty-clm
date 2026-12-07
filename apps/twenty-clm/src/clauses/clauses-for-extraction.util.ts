@@ -1,4 +1,5 @@
 import { type ClauseType } from 'src/clauses/clause-types';
+import { normaliseText } from 'src/utils/normalise-text.util';
 
 export type ClauseForExtraction = {
   id: string;
@@ -52,15 +53,13 @@ export const focusTextFromClauses = (
   return parts.join('\n\n');
 };
 
-const normalise = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
-
 /** The clause a quoted passage came from, or null when no clause contains it. */
 export const locateQuote = (
   clauses: ClauseForExtraction[],
   quote: string,
 ): string | null => {
-  const needle = normalise(quote).slice(0, 200);
+  const needle = normaliseText(quote).slice(0, 200);
   if (needle.length < 12) return null;
-  const hit = clauses.find((c) => normalise(c.text).includes(needle));
+  const hit = clauses.find((c) => normaliseText(c.text).includes(needle));
   return hit?.id ?? null;
 };

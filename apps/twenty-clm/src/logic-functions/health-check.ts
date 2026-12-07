@@ -7,6 +7,7 @@ import { defineHealthCheck } from 'twenty-sdk/define';
 
 import { HEALTH_CHECK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { createS3Client } from 'src/s3-client/create-s3-client';
+import { errorMessage } from 'src/utils/error-message.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 
 /** Storage is the one thing only the app can check: reachable buckets, versioning on, object lock on signed copies. */
@@ -21,7 +22,7 @@ export default defineHealthCheck({
       return {
         status: 'ERROR',
         title: 'Storage is not configured',
-        description: (error as Error).message,
+        description: errorMessage(error),
         action: { label: 'Open variables', location: '#variables' },
       };
     }
@@ -34,7 +35,7 @@ export default defineHealthCheck({
       return {
         status: 'ERROR',
         title: 'Storage buckets are not reachable',
-        description: (error as Error).message,
+        description: errorMessage(error),
         action: { label: 'Open variables', location: '#variables' },
       };
     }

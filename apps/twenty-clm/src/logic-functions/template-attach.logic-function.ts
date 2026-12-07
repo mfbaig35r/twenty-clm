@@ -5,6 +5,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { extractPlaceholders } from 'src/utils/extract-placeholders.util';
+import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
@@ -48,7 +49,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const object = await createS3Client(config, 'internal').send(
     new GetObjectCommand({ Bucket: config.bucketVersions, Key: storageKey }),
   );
-  const bytes = Buffer.from(await object.Body!.transformToByteArray());
+  const bytes = await readObjectBytes(object, storageKey);
   const placeholders = extractPlaceholders(bytes);
 
   await new CoreApiClient({ runAs: 'application' }).mutation({

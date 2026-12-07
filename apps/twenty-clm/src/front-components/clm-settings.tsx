@@ -12,7 +12,11 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  APPLICATION_UNIVERSAL_IDENTIFIER,
+  CLM_SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+import { FORM_MAX_WIDTH } from 'src/front-components/ui/layout-constants';
 import { FormField } from 'src/front-components/ui/form-field';
 import { SelectField } from 'src/front-components/ui/select-field';
 
@@ -335,7 +339,7 @@ const ClmSettings = () => {
         flexDirection: 'column',
         gap: theme.spacing['6'],
         padding: theme.spacing['4'],
-        maxWidth: 760,
+        maxWidth: FORM_MAX_WIDTH,
       }}
     >
       {error && (
@@ -481,7 +485,7 @@ const ClmSettings = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e8cdcbcd-0c38-4549-8c80-0e7a35b5e1b3',
+  universalIdentifier: CLM_SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   name: 'clm-settings',
   description:
     'Twenty CLM setup: storage, editor, renewals, intake, audit log, AI and access',

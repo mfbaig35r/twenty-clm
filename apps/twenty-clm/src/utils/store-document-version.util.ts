@@ -62,6 +62,13 @@ export const storeDocumentVersion = async (
     input.fileName,
   );
   const client = new CoreApiClient({ runAs: 'application' });
+  // The contract's matter rides on the version so row-level walls set by matter reach it.
+  const { contract: owner } = await client.query({
+    contract: {
+      __args: { filter: { id: { eq: input.contractId } } },
+      matterId: true,
+    },
+  });
   const existing = await client.query({
     documentVersions: {
       __args: {
@@ -91,6 +98,7 @@ export const storeDocumentVersion = async (
           note: input.note,
           extractedText,
           contractId: input.contractId,
+          matterId: owner?.matterId ?? undefined,
         },
       },
       id: true,

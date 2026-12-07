@@ -88,5 +88,41 @@ export default defineObject({
         '457ab258-1311-4d72-a95b-e1c4e3d98aa4',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: 'a360c512-2755-4e13-b4dc-8b81a1768cab',
+      type: FieldType.RELATION,
+      name: 'documentVersions',
+      label: 'Document versions',
+      icon: 'IconVersions',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentVersion,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '6236e91e-acd0-46e9-93c0-d68ae4fb342b',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
+    {
+      universalIdentifier: 'e15ee5ef-706d-4d07-9013-fd1ea8e8b6eb',
+      type: FieldType.RELATION,
+      name: 'documentClauses',
+      label: 'Document clauses',
+      icon: 'IconListNumbers',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentClause,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '69b079b1-a4fb-4e7b-b54c-0d050a5d2af6',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
+    {
+      universalIdentifier: '5bec4d0f-72a9-4f5c-9f10-05d5658414d0',
+      type: FieldType.RELATION,
+      name: 'documentEntities',
+      label: 'Document facts',
+      icon: 'IconTags',
+      relationTargetObjectMetadataUniversalIdentifier:
+        CLM_OBJECT.documentEntity,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '35e35653-344a-438d-bdc5-8f7a4f693363',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });

@@ -3,13 +3,20 @@ import {
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
 
+import {
+  CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
+  MAIN_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+  MAIN_PAGE_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
 export default defineNavigationMenuItem({
-  universalIdentifier: '6ad236b3-ff57-4051-98bb-d93be92ed11f',
+  universalIdentifier: MAIN_PAGE_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
   name: 'Overview',
   icon: 'IconLayoutDashboard',
   color: 'blue',
   position: 0,
   type: NavigationMenuItemType.PAGE_LAYOUT,
-  pageLayoutUniversalIdentifier: '8f6eab64-4260-4265-aa99-c8ac6e37d4e5',
-  parentUniversalIdentifier: 'e9642bf7-1bc2-4735-8d02-54ce09290cd1',
+  pageLayoutUniversalIdentifier: MAIN_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+  parentUniversalIdentifier:
+    CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
 });

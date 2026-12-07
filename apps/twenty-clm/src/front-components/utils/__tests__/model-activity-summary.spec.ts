@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { summarise } from 'src/front-components/model-activity';
+import { summarise } from 'src/logic-functions/model-activity-summary.logic-function';
 
 describe('model activity summary', () => {
   it('counts calls and failures, takes percentiles and sums tokens per purpose', () => {

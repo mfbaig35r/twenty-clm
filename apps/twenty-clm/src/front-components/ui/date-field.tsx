@@ -10,6 +10,9 @@ import {
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 
+import { useFormFieldLabelId } from 'src/front-components/ui/form-field';
+import { formatDate } from 'src/front-components/utils/format-date.util';
+
 type DateFieldProps = {
   value: string | null;
   onValueChange: (date: string | null) => void;
@@ -21,14 +24,6 @@ type DateFieldProps = {
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
-
-const formatDate = (iso: string, locale: string): string =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 
 /**
  * Twenty's calendar behind a button that sits at the same height as the other controls.
@@ -48,11 +43,16 @@ export const DateField = ({
 }: DateFieldProps) => {
   const theme = useTheme();
   const locale = useLocale();
+  // Inside a FormField the visible label names the button; elsewhere the caller's aria-label does.
+  const labelId = useFormFieldLabelId();
   const [open, setOpen] = useState(false);
   const [viewedMonth, setViewedMonth] = useState(
     (value ?? today()).slice(0, 7),
   );
   const Chevron = open ? IconChevronUp : IconChevronDown;
+  const naming = labelId
+    ? { 'aria-labelledby': labelId }
+    : { 'aria-label': ariaLabel };
 
   return (
     <div
@@ -69,7 +69,7 @@ export const DateField = ({
         fullWidth
         startIcon={<IconCalendar size={14} />}
         endIcon={<Chevron size={14} />}
-        aria-label={ariaLabel}
+        {...naming}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         style={{ justifyContent: 'flex-start' }}
@@ -87,7 +87,7 @@ export const DateField = ({
       {open && (
         <div
           role="group"
-          aria-label={ariaLabel}
+          {...naming}
           style={{
             alignSelf: 'flex-start',
             width: 300,

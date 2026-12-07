@@ -3,8 +3,11 @@ import {
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
 
+import { CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
 export default defineNavigationMenuItem({
-  universalIdentifier: 'e9642bf7-1bc2-4735-8d02-54ce09290cd1',
+  universalIdentifier:
+    CONTRACTS_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
   name: 'Contracts',
   icon: 'IconFileText',
   color: 'blue',

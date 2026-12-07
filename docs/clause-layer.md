@@ -48,12 +48,12 @@ duration, governing law, place, person, email, address), the raw value, a normal
    the subject comes from the heading when the heading is a real subject (party names, exhibit labels and
    furniture are refused) and unheaded sub-clauses inherit their parent's. With `AI_PROVIDER=anthropic` or `openai` (the latter with
    `AI_BASE_URL`, which also takes an Azure OpenAI deployment root) a model
-   pass runs after indexing (`src/clauses/type-version-clauses.util.ts`, also `POST /s/clauses/type`): top-level
+   pass runs after indexing (`src/clauses/type-version-clauses.service.ts`, also `POST /s/clauses/type`): top-level
    and headed clauses first, then the longest sub-clauses, up to 240 per version, in batches of 40 with id,
    path, heading and a 700-character excerpt. The model names a subject for every clause it sees and picks the
    closest type or OTHER. Subjects are written as `subjectSource = MODEL`; a type only changes when the rules
    left Other and the model is at least 0.6 confident, recorded as `typeSource = MODEL`. A model outage never
-   fails indexing. The prompt is `SYSTEM` in `src/clauses/type-clauses-with-model.util.ts`. Run live against an
+   fails indexing. The prompt is `LABELS_PROMPT` in `src/prompts/labels.prompt.ts`; every prompt carries an id and a version that are written on each MODEL_CALL event. Run live against an
    OpenAI model on 2026-12-06: on the Master Lease it named 64 subjects and moved 11 types off Other, all
    defensible; parties resolved correctly on a lease, an LLC interest purchase and a 1999 letter agreement.
 

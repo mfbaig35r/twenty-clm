@@ -36,8 +36,7 @@ export const currentContractValue = (
           contract.counterpartyContact?.name?.lastName,
         ]
           .filter(Boolean)
-          .join(' ') ??
-        ''
+          .join(' ')
       );
     case 'effectiveDate':
       return contract.effectiveDate?.slice(0, 10) ?? '';
@@ -55,8 +54,9 @@ export const currentContractValue = (
     case 'governingLaw':
       return contract.governingLaw ?? '';
     case 'value':
+      // An amount without a currency code is shown bare; proposals always carry a code, so it never compares equal.
       return contract.value?.amountMicros
-        ? `${contract.value.currencyCode ?? 'GBP'} ${Number(contract.value.amountMicros) / 1_000_000}`
+        ? `${contract.value.currencyCode ?? ''} ${Number(contract.value.amountMicros) / 1_000_000}`.trim()
         : '';
   }
 };

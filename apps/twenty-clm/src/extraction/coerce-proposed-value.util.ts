@@ -1,4 +1,4 @@
-import { parseDate } from 'src/extraction/stub-provider';
+import { parseDate } from 'src/utils/parse-date.util';
 import { CONTRACT_TYPES, type ExtractableField } from 'src/extraction/types';
 
 export type ContractPatch = Partial<{
@@ -54,10 +54,13 @@ export const coerceProposedValue = (
         /^([A-Za-z]{3}|[£$€])?\s*([\d,]+(?:\.\d+)?)\s*([A-Za-z]{3})?$/,
       );
       if (!m) return { error: `"${v}" is not an amount` };
+      // The prompts ask for "<ISO currency> <amount>"; a bare number is refused rather than guessed in one currency.
+      const symbol = m[1] ?? m[3];
+      if (!symbol) return { error: `"${v}" has no ISO currency` };
       const currency =
         ({ '£': 'GBP', $: 'USD', '€': 'EUR' } as Record<string, string>)[
-          m[1] ?? ''
-        ] ?? (m[1] ?? m[3] ?? 'GBP').toUpperCase();
+          symbol
+        ] ?? symbol.toUpperCase();
       return {
         patch: {
           value: {

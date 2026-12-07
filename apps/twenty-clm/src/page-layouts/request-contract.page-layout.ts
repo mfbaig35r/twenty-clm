@@ -4,11 +4,13 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
 } from 'twenty-sdk/define';
 
-const CONTRACT_REQUEST_FORM_UNIVERSAL_IDENTIFIER =
-  '81b397da-a4c7-463d-81ac-1e6355aff63d';
+import {
+  CONTRACT_REQUEST_FORM_UNIVERSAL_IDENTIFIER,
+  REQUEST_CONTRACT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 export default definePageLayout({
-  universalIdentifier: '9770f15f-e9fb-4722-a726-c9b745afac3b',
+  universalIdentifier: REQUEST_CONTRACT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
   name: 'Request a contract',
   type: 'STANDALONE_PAGE',
   tabs: [

@@ -194,5 +194,22 @@ export default defineObject({
         joinColumnName: 'contractId',
       },
     },
+    {
+      universalIdentifier: '35e35653-344a-438d-bdc5-8f7a4f693363',
+      type: FieldType.RELATION,
+      name: 'matter',
+      label: 'Matter',
+      icon: 'IconFolder',
+      description:
+        'The matter of the contract this fact belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.matter,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '5bec4d0f-72a9-4f5c-9f10-05d5658414d0',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.SET_NULL,
+        joinColumnName: 'matterId',
+      },
+    },
   ],
 });

@@ -1,27 +1,25 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
+import { type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { applyProposal } from 'src/extraction/apply-proposal.util';
-import { sameValue } from 'src/clauses/verify-proposal.util';
+import { asVerification, sameValue } from 'src/clauses/verify-proposal.util';
 import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
+import { autoAcceptFloor } from 'src/utils/auto-accept-floor.util';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
+import { errorMessage } from 'src/utils/error-message.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import {
   assertCallerIsWorkspaceAdmin,
   authorizationResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
+import { jsonResponse } from 'src/utils/json-response.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; contractId?: string };
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
 
 /**
  * POST /s/proposals/auto-accept: apply the auto-accept rule to proposals that are already open. Same rule as at
@@ -45,14 +43,14 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     (process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !==
     'true'
   )
-    return json(
+    return jsonResponse(
       {
         error:
           'AUTO_ACCEPT_PROPOSALS is not on. Turn it on under Settings > Apps > Twenty CLM > Setup, Metadata from documents.',
       },
       409,
     );
-  const floor = Number(process.env.AUTO_ACCEPT_MIN_CONFIDENCE ?? '0.8') || 0.8;
+  const floor = autoAcceptFloor();
   const client = new CoreApiClient({ runAs: 'application' });
   const { extractionProposals } = await client.query({
     extractionProposals: {
@@ -137,8 +135,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       !mayAutoAccept(
         field,
         current,
-        (p.verification ?? 'NOT_CHECKED') as
-          'VERIFIED' | 'UNVERIFIED' | 'NOT_CHECKED',
+        asVerification(p.verification),
         p.confidence ?? 0,
         floor,
         {
@@ -169,7 +166,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     } catch (error) {
       // A permission or coercion error on one proposal must not stop the sweep; the proposal simply stays open.
       failures.push(
-        `${contract.name}: ${field}: ${(error as Error).message.slice(0, 120)}`,
+        `${contract.name}: ${field}: ${errorMessage(error).slice(0, 120)}`,
       );
       failed += 1;
       continue;

@@ -2,16 +2,13 @@ import { type ReactNode } from 'react';
 import { Section } from 'twenty-ui/components/layout';
 import { useTheme } from 'twenty-ui/theme';
 
-import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
+import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
 
 type PanelHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
 };
-
-/** Breakpoint under which a panel is "narrow": Twenty's record side panel, or a small widget. */
-export const NARROW_PANEL_WIDTH = 720;
 
 /**
  * Section.Header that survives the record side panel. Wide: title left, actions right.
@@ -23,7 +20,7 @@ export const PanelHeader = ({
   actions,
 }: PanelHeaderProps) => {
   const theme = useTheme();
-  const narrow = useWidgetWidth() < NARROW_PANEL_WIDTH;
+  const narrow = useIsNarrow();
   const actionRow = actions ? (
     <div
       style={{

@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent, PageLayoutType } from 'twenty-sdk/define';
-import { enqueueSnackbar, useRecordId } from 'twenty-sdk/front-component';
+import {
+  enqueueSnackbar,
+  useSelectedRecordIds,
+} from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconUpload } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -10,9 +13,13 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import { PanelHeader } from 'src/front-components/ui/panel-header';
-
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import { TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { formatBytes } from 'src/front-components/utils/format-bytes.util';
 
 type TemplateFile = {
@@ -46,40 +53,51 @@ const KNOWN = [
   'today',
 ];
 
+const loadTemplateFile = async (templateId: string): Promise<TemplateFile> => {
+  const { template } = await new CoreApiClient().query({
+    template: {
+      __args: { filter: { id: { eq: templateId } } },
+      storageKey: true,
+      variables: true,
+    },
+  });
+  return (template ?? { storageKey: null, variables: null }) as TemplateFile;
+};
+
 /** Template page: upload the .docx, see which {placeholders} it uses and which of them the app can fill. */
 const TemplateFilePanel = () => {
   const theme = useTheme();
-  const templateId = useRecordId();
+  const selectedIds = useSelectedRecordIds();
+  const templateId = selectedIds.length === 1 ? selectedIds[0] : null;
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<TemplateFile | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!templateId) return;
-    try {
-      const { template } = await new CoreApiClient().query({
-        template: {
-          __args: { filter: { id: { eq: templateId } } },
-          storageKey: true,
-          variables: true,
-        },
-      });
-      setFile((template ?? null) as TemplateFile | null);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, [templateId]);
+  const {
+    data: file,
+    error,
+    loading,
+    refresh,
+  } = useRefresh(templateId ? () => loadTemplateFile(templateId) : null, [
+    templateId,
+  ]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  if (templateId === null) {
+    return (
+      <PanelRoot>
+        <Callout
+          status="info"
+          title="Open one template"
+          description="The template file is shown for a single template record."
+          fullWidth
+        />
+      </PanelRoot>
+    );
+  }
 
   const onChosen = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const chosen = event.target.files?.[0];
     event.target.value = '';
-    if (!chosen || !templateId) return;
+    if (!chosen) return;
     setBusy(true);
     try {
       const api = new RestApiClient();
@@ -109,7 +127,7 @@ const TemplateFilePanel = () => {
       await refresh();
     } catch (e) {
       await enqueueSnackbar({
-        message: 'Upload failed',
+        message: 'Could not upload the template file',
         detailedMessage: (e as Error).message,
         variant: 'error',
       });
@@ -118,28 +136,25 @@ const TemplateFilePanel = () => {
     }
   };
 
-  const placeholders = file?.variables?.placeholders ?? [];
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['3'],
-        padding: theme.spacing['3'],
-      }}
-    >
+    <PanelRoot>
       <PanelHeader
         title="Template file"
         description="A Word document with {placeholder} tags. Green tags are filled from the contract; orange ones render empty."
         actions={
           <>
+            <RefreshButton
+              onClick={() => void refresh()}
+              loading={loading}
+              disabled={busy}
+            />
             <Button
               size="sm"
               variant="solid"
               color="accent"
               startIcon={<IconUpload size={14} />}
               loading={busy}
+              disabled={busy}
               onClick={() => input.current?.click()}
             >
               {file?.storageKey ? 'Replace .docx' : 'Upload .docx'}
@@ -155,56 +170,52 @@ const TemplateFilePanel = () => {
           </>
         }
       />
-      {error && (
-        <Callout
-          status="error"
-          title="Could not load the template"
-          description={error}
-          fullWidth
-        />
-      )}
-      {!file?.storageKey && !error && (
-        <Callout
-          status="info"
-          title="No file yet"
-          description={`Upload a Word document that uses {placeholder} tags. The app fills: ${KNOWN.join(', ')}.`}
-          fullWidth
-        />
-      )}
-      {file?.storageKey && (
-        <>
-          <Text size="xs" color="light">
-            {file.variables?.fileName} ·{' '}
-            {formatBytes(file.variables?.sizeBytes)}
-          </Text>
-          <div
-            style={{
-              display: 'flex',
-              gap: theme.spacing['1'],
-              flexWrap: 'wrap',
-            }}
-          >
-            {placeholders.length === 0 && (
-              <Text color="light">
-                No placeholders found. Add tags like {'{counterparty}'} to the
-                document.
+      <PanelState
+        data={file}
+        error={error}
+        errorTitle="Could not load the template"
+        isEmpty={(f) => !f.storageKey}
+        emptyTitle="No file yet"
+        emptyDescription={`Upload a Word document that uses {placeholder} tags. The app fills: ${KNOWN.join(', ')}.`}
+        rows={1}
+      >
+        {(f) => {
+          const placeholders = f.variables?.placeholders ?? [];
+          return (
+            <>
+              <Text size="xs" color="light">
+                {f.variables?.fileName} · {formatBytes(f.variables?.sizeBytes)}
               </Text>
-            )}
-            {placeholders.map((p) => (
-              <Tag
-                key={p}
-                color={KNOWN.includes(p) ? 'green' : 'orange'}
-              >{`{${p}}`}</Tag>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: theme.spacing['1'],
+                  flexWrap: 'wrap',
+                }}
+              >
+                {placeholders.length === 0 && (
+                  <Text color="light">
+                    No placeholders found. Add tags like {'{counterparty}'} to
+                    the document.
+                  </Text>
+                )}
+                {placeholders.map((p) => (
+                  <Tag
+                    key={p}
+                    color={KNOWN.includes(p) ? 'green' : 'orange'}
+                  >{`{${p}}`}</Tag>
+                ))}
+              </div>
+            </>
+          );
+        }}
+      </PanelState>
+    </PanelRoot>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: '93f55ad8-ff09-46fd-9f82-eb6e50fda149',
+  universalIdentifier: TEMPLATE_FILE_PANEL_UNIVERSAL_IDENTIFIER,
   name: 'template-file-panel',
   description:
     'Upload the .docx behind a Template and list the placeholders it uses',

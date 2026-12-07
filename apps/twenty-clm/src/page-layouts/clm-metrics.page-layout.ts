@@ -7,10 +7,14 @@ import {
 } from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
+import {
+  CLM_METRICS_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+  MODEL_ACTIVITY_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 /** RPT-1: the numbers legal ops asks for, as Twenty's own chart widgets over the CLM objects. */
 export default definePageLayout({
-  universalIdentifier: 'd8b89422-2b6d-469b-a851-1d2c2daa2251',
+  universalIdentifier: CLM_METRICS_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
   name: 'CLM metrics',
   // A standalone page with a grid tab: navigation items can point at standalone pages, not dashboards.
   type: 'STANDALONE_PAGE',
@@ -384,7 +388,7 @@ export default definePageLayout({
           configuration: {
             configurationType: 'FRONT_COMPONENT',
             frontComponentUniversalIdentifier:
-              '56da4d61-23ee-494e-b88f-194b6747921a',
+              MODEL_ACTIVITY_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
           },
         },
       ],

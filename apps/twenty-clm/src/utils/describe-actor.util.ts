@@ -9,11 +9,13 @@ type Identified = {
 
 export type ActorDescription = { actor: string; actorMemberId: string | null };
 
-const nameCache = new Map<string, string>();
+/** Names are cached per worker for a while, not for ever: a member who changes their name shows up within the hour. */
+const NAME_TTL_MS = 60 * 60 * 1000;
+const nameCache = new Map<string, { name: string; expiresAt: number }>();
 
 const memberName = async (workspaceMemberId: string): Promise<string> => {
   const cached = nameCache.get(workspaceMemberId);
-  if (cached) return cached;
+  if (cached && cached.expiresAt > Date.now()) return cached.name;
   let name = '';
   try {
     const { workspaceMember } = await new CoreApiClient({
@@ -32,7 +34,10 @@ const memberName = async (workspaceMemberId: string): Promise<string> => {
     name = '';
   }
   const resolved = name || `member ${workspaceMemberId.slice(0, 8)}`;
-  nameCache.set(workspaceMemberId, resolved);
+  nameCache.set(workspaceMemberId, {
+    name: resolved,
+    expiresAt: Date.now() + NAME_TTL_MS,
+  });
   return resolved;
 };
 

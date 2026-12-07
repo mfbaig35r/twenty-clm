@@ -3,8 +3,11 @@ import {
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
 
+import { LEGAL_LIBRARY_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
 export default defineNavigationMenuItem({
-  universalIdentifier: '3de5fb96-4164-436e-a335-1c24efa3c6b6',
+  universalIdentifier:
+    LEGAL_LIBRARY_FOLDER_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIER,
   name: 'Legal library',
   icon: 'IconBook',
   color: 'gray',

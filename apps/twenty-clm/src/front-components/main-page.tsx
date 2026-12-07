@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { AppPath, navigate } from 'twenty-sdk/front-component';
 import { MetricRow } from 'twenty-ui/components/data-display';
-import { Callout } from 'twenty-ui/components/feedback';
-import { Section } from 'twenty-ui/components/layout';
 import {
   IconBell,
   IconCircleCheck,
@@ -20,6 +17,11 @@ import {
   APP_DISPLAY_NAME,
   MAIN_PAGE_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
+import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PanelRoot } from 'src/front-components/ui/panel-root';
+import { PanelState } from 'src/front-components/ui/panel-state';
+import { RefreshButton } from 'src/front-components/ui/refresh-button';
+import { useRefresh } from 'src/front-components/ui/use-refresh';
 
 type Counts = {
   total: number;
@@ -118,14 +120,7 @@ const loadCounts = async (): Promise<Counts> => {
 /** The app's home page: where contracts sit in the lifecycle and what needs a human this week. */
 const Overview = () => {
   const theme = useTheme();
-  const [counts, setCounts] = useState<Counts | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    void loadCounts()
-      .then(setCounts)
-      .catch((e: Error) => setError(e.message));
-  }, []);
+  const { data: counts, error, loading, refresh } = useRefresh(loadCounts, []);
 
   const goTo = (objectNamePlural: string) =>
     void navigate(AppPath.RecordIndexPage, { objectNamePlural });
@@ -133,160 +128,153 @@ const Overview = () => {
     counts && counts.total > 0 ? Math.round((count / counts.total) * 100) : 0;
 
   return (
-    <div
-      style={{
-        maxWidth: 880,
-        margin: '0 auto',
-        padding: theme.spacing['6'],
-        display: 'flex',
-        flexDirection: 'column',
-        gap: theme.spacing['5'],
-      }}
-    >
-      <Section.Header
+    <PanelRoot variant="page">
+      <PanelHeader
         title={APP_DISPLAY_NAME}
-        description="Contracts from request to renewal, inside Twenty. Versions are immutable and hashed; approvals and alerts run as workflows."
+        description="Contracts from request to renewal, inside Twenty. Versions are never changed once stored and each carries its hash; approvals and alerts run as workflows."
         actions={
-          <Button
-            size="sm"
-            variant="solid"
-            color="accent"
-            startIcon={<IconFileText size={14} />}
-            onClick={() => goTo('contracts')}
-          >
-            Open contracts
-          </Button>
+          <>
+            <RefreshButton onClick={() => void refresh()} loading={loading} />
+            <Button
+              size="sm"
+              variant="solid"
+              color="accent"
+              startIcon={<IconFileText size={14} />}
+              onClick={() => goTo('contracts')}
+            >
+              Open contracts
+            </Button>
+          </>
         }
       />
 
-      {error && (
-        <Callout
-          status="error"
-          title="Could not load the overview"
-          description={error}
-          fullWidth
-        />
-      )}
-
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: theme.spacing['4'],
-        }}
+      <PanelState
+        data={counts}
+        error={error}
+        errorTitle="Could not load the overview"
+        rows={4}
       >
-        <Card.Root fullWidth>
-          <Card.Header>
-            <Heading level={2} size="md">
-              Pipeline
-            </Heading>
-          </Card.Header>
-          <Card.Content
+        {(c) => (
+          <div
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: theme.spacing['2'],
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: theme.spacing['4'],
             }}
           >
-            {counts === null && !error && <Text color="light">Counting…</Text>}
-            {counts?.byStage.map((stage) => (
-              <MetricRow
-                key={stage.label}
-                value={stage.count}
-                progress={pct(stage.count)}
-                progressValueText={`${stage.count} of ${counts.total}`}
+            <Card.Root fullWidth>
+              <Card.Header>
+                <Heading level={2} size="md">
+                  Pipeline
+                </Heading>
+              </Card.Header>
+              <Card.Content
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: theme.spacing['2'],
+                }}
               >
-                {stage.label}
-              </MetricRow>
-            ))}
-          </Card.Content>
-          <Card.Footer>
-            <Text size="xs" color="light">
-              {counts ? `${counts.total} contracts in total` : ''}
-            </Text>
-          </Card.Footer>
-        </Card.Root>
+                {c.byStage.map((stage) => (
+                  <MetricRow
+                    key={stage.label}
+                    value={stage.count}
+                    progress={pct(stage.count)}
+                    progressValueText={`${stage.count} of ${c.total}`}
+                  >
+                    {stage.label}
+                  </MetricRow>
+                ))}
+              </Card.Content>
+              <Card.Footer>
+                <Text size="xs" color="light">
+                  {`${c.total} contracts in total`}
+                </Text>
+              </Card.Footer>
+            </Card.Root>
 
-        <Card.Root fullWidth>
-          <Card.Header>
-            <Heading level={2} size="md">
-              Needs a human
-            </Heading>
-          </Card.Header>
-          <Card.Content
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: theme.spacing['2'],
-            }}
-          >
-            <MetricRow
-              startIcon={<IconCircleCheck size={14} />}
-              value={counts?.pendingApprovals ?? '…'}
-            >
-              Approvals waiting for a decision
-            </MetricRow>
-            <MetricRow
-              startIcon={<IconBell size={14} />}
-              value={counts?.obligationsDueSoon ?? '…'}
-            >
-              Notice deadlines and expiries in the next 30 days
-            </MetricRow>
-            <MetricRow
-              startIcon={<IconBell size={14} />}
-              value={counts?.obligationsOverdue ?? '…'}
-            >
-              Overdue obligations
-            </MetricRow>
-            <MetricRow
-              startIcon={<IconSignature size={14} />}
-              value={
-                counts?.byStage.find((s) => s.label === 'Out for signature')
-                  ?.count ?? '…'
-              }
-            >
-              Out for signature
-            </MetricRow>
-          </Card.Content>
-          <Card.Footer
-            style={{
-              display: 'flex',
-              gap: theme.spacing['2'],
-              flexWrap: 'wrap',
-            }}
-          >
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => goTo('approvals')}
-            >
-              Approvals
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => goTo('obligations')}
-            >
-              Obligations
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => goTo('templates')}
-            >
-              Templates
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => goTo('routingRules')}
-            >
-              Routing rules
-            </Button>
-          </Card.Footer>
-        </Card.Root>
-      </div>
-    </div>
+            <Card.Root fullWidth>
+              <Card.Header>
+                <Heading level={2} size="md">
+                  Needs a human
+                </Heading>
+              </Card.Header>
+              <Card.Content
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: theme.spacing['2'],
+                }}
+              >
+                <MetricRow
+                  startIcon={<IconCircleCheck size={14} />}
+                  value={c.pendingApprovals}
+                >
+                  Approvals waiting for a decision
+                </MetricRow>
+                <MetricRow
+                  startIcon={<IconBell size={14} />}
+                  value={c.obligationsDueSoon}
+                >
+                  Notice deadlines and expiries in the next 30 days
+                </MetricRow>
+                <MetricRow
+                  startIcon={<IconBell size={14} />}
+                  value={c.obligationsOverdue}
+                >
+                  Overdue obligations
+                </MetricRow>
+                <MetricRow
+                  startIcon={<IconSignature size={14} />}
+                  value={
+                    c.byStage.find((s) => s.label === 'Out for signature')
+                      ?.count ?? 0
+                  }
+                >
+                  Out for signature
+                </MetricRow>
+              </Card.Content>
+              <Card.Footer
+                style={{
+                  display: 'flex',
+                  gap: theme.spacing['2'],
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => goTo('approvals')}
+                >
+                  Approvals
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => goTo('obligations')}
+                >
+                  Obligations
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => goTo('templates')}
+                >
+                  Templates
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => goTo('routingRules')}
+                >
+                  Routing rules
+                </Button>
+              </Card.Footer>
+            </Card.Root>
+          </div>
+        )}
+      </PanelState>
+    </PanelRoot>
   );
 };
 
