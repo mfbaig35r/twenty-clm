@@ -38,6 +38,16 @@ Twenty view, filter, workflow and permission applies to them. The app adds:
 Authorization stays with Twenty's workspace roles. Before a route changes anything it asks Twenty whether
 the calling member may update the target record; see `docs/security-matrix.md`.
 
+## Screens
+
+The Plug Power repository from SEC EDGAR, loaded with `infra/seed-edgar.mjs`.
+
+| | |
+| --- | --- |
+| ![Review tab: digest with clause citations, proposals verified against clause facts](docs/media/04-review.png) Review: the digest cites its clauses; each proposed value is checked against the facts read from the cited clause | ![Clauses tab: subjects, summaries and facts per clause](docs/media/03-clauses.png) Clauses: every version cut into clauses with a subject, a summary and the facts it states |
+| ![Versions tab: clause-by-clause comparison of two versions](docs/media/06-versions.png) Versions: two versions compared clause by clause, edited words marked | ![Obligations tab: duties read from the document as proposals](docs/media/05-obligations.png) Obligations: the duties in the document, each citing its clause, accepted or dismissed in groups |
+| ![Model activity: calls, latency, tokens and the fields the app filled on its own](docs/media/08-model-activity.png) Model activity: every model call from the audit log, and what the app filled on its own | ![Counterparties: duplicate companies and people with evidence](docs/media/09-counterparties.png) Counterparties: records that read as the same party, merged one confirmed decision at a time |
+
 ## Run it locally
 
 Prerequisites: Node 24, Docker, the Twenty CLI (`npm i -g twenty-sdk`), Python 3 for two helper scripts, pandoc for the sample corpus.
