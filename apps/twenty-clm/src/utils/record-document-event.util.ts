@@ -20,7 +20,8 @@ export type DocumentEventType =
   | 'EXTRACTION_PROPOSED'
   | 'EXTRACTION_DECIDED'
   | 'REQUEST_RECEIVED'
-  | 'MODEL_CALL';
+  | 'MODEL_CALL'
+  | 'COUNTERPARTY_MERGED';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;

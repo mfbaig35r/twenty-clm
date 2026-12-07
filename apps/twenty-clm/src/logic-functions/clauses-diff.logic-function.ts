@@ -4,14 +4,13 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { diffClauses, type DiffClause } from 'src/clauses/diff-clauses.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type Input = { fromVersionId?: string; toVersionId?: string; includeUnchanged?: boolean };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 const loadClauses = async (client: CoreApiClient, documentVersionId: string): Promise<DiffClause[]> => {
-  const { documentClauses } = await client.query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, number: true, clauseType: true, text: true, sha256: true, ordinal: true } } },
-  });
+  const documentClauses = { edges: await pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, number: true, clauseType: true, text: true, sha256: true, ordinal: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)) };
   return (documentClauses?.edges ?? []).map((e) => e.node as DiffClause);
 };
 

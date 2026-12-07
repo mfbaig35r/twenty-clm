@@ -12,6 +12,7 @@ import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { describeActor } from 'src/utils/describe-actor.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type CreatedEvent = { recordId?: string; properties?: { after?: { id?: string; source?: string } } };
 type RouteInput = { documentVersionId?: string };
@@ -50,9 +51,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   }
   // When the version has been cut into clauses, read the clauses that carry these values rather than the whole
   // document, and cite the clause on each proposal. Versions without clauses fall back to the extracted text.
-  const { documentClauses } = await client.query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersion.id } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 400 }, edges: { node: { id: true, clausePath: true, clauseType: true, ordinal: true, text: true } } },
-  });
+  const documentClauses = { edges: await pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersion.id } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, clauseType: true, ordinal: true, text: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)) };
   const clauses: ClauseForExtraction[] = (documentClauses?.edges ?? []).map((e) => e.node as ClauseForExtraction);
   const text = clauses.length > 0 ? focusTextFromClauses(clauses) : (documentVersion.extractedText ?? '');
   if (text.trim().length < 20) return fromEvent ? { skipped: 'no text extracted from this version' } : json({ error: 'This version has no extractable text' }, 422);
@@ -66,9 +65,7 @@ const handler = async (event: unknown, context?: RunContext) => {
   });
   if (!contract) return json({ error: 'Contract not found' }, 404);
 
-  const { extractionProposals } = await client.query({
-    extractionProposals: { __args: { filter: { contractId: { eq: contract.id }, status: { eq: 'PROPOSED' } }, first: 200 }, edges: { node: { contractField: true, proposedValue: true } } },
-  });
+  const extractionProposals = { edges: await pageAll((after) => client.query({ extractionProposals: { __args: { filter: { contractId: { eq: contract.id }, status: { eq: 'PROPOSED' } }, first: PAGE, after }, edges: { node: { contractField: true, proposedValue: true } }, pageInfo: PAGE_INFO } }).then((r) => r.extractionProposals)) };
   const open = new Set((extractionProposals?.edges ?? []).map((e) => `${e.node.contractField}=${e.node.proposedValue}`));
 
   const proposals = await provider.extract(text);

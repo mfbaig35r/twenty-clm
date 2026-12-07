@@ -10,6 +10,7 @@ import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { FIELD_LABEL } from 'src/extraction/types';
 import { currentContractValue } from 'src/utils/current-contract-value.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export type DigestResult =
   | { status: 'off' }
@@ -30,8 +31,8 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, name: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
   const [{ documentClauses }, { documentEntities }, { contract }] = await Promise.all([
-    client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, subject: true, summary: true, text: true, clauseType: true } } } }),
-    client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: 2000 }, edges: { node: { documentClauseId: true, entityType: true, value: true, normalizedValue: true, entityRole: true, aliases: true } } } }),
+    pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, subject: true, summary: true, text: true, clauseType: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)).then((edges) => ({ documentClauses: { edges } })),
+    pageAll((after) => client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, first: PAGE, after }, edges: { node: { documentClauseId: true, entityType: true, value: true, normalizedValue: true, entityRole: true, aliases: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEntities)).then((edges) => ({ documentEntities: { edges } })),
     client.query({ contract: { __args: { filter: { id: { eq: documentVersion.contractId } } }, id: true, name: true, contractType: true, effectiveDate: true, endDate: true, noticePeriodDays: true, autoRenew: true, governingLaw: true, value: { amountMicros: true, currencyCode: true }, counterparty: { name: true }, counterpartyContact: { name: { firstName: true, lastName: true } } } }),
   ]);
   if (!contract) return { status: 'not-found' };
@@ -58,7 +59,7 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
   const fields = digest.fields.filter((f) => f.field !== 'counterpartyName');
   if (byElimination && !isPlaceholderName(byElimination.name)) fields.push({ field: 'counterpartyName', value: byElimination.name, clausePath: clauses[0].clausePath, quote: byElimination.name, confidence: 0.9 });
 
-  const { extractionProposals } = await client.query({ extractionProposals: { __args: { filter: { contractId: { eq: contract.id }, status: { eq: 'PROPOSED' } }, first: 200 }, edges: { node: { contractField: true, proposedValue: true } } } });
+  const extractionProposals = { edges: await pageAll((after) => client.query({ extractionProposals: { __args: { filter: { contractId: { eq: contract.id }, status: { eq: 'PROPOSED' } }, first: PAGE, after }, edges: { node: { contractField: true, proposedValue: true } }, pageInfo: PAGE_INFO } }).then((r) => r.extractionProposals)) };
   const open = new Set((extractionProposals?.edges ?? []).map((e) => `${e.node.contractField}=${e.node.proposedValue}`));
   const autoAccept = (env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() === 'true';
   const floor = Number(env.AUTO_ACCEPT_MIN_CONFIDENCE ?? '0.8') || 0.8;

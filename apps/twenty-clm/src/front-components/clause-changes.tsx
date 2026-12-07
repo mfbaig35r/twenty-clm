@@ -10,6 +10,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { type ClauseChange, condenseRuns, type DiffClause, diffClauses } from 'src/clauses/diff-clauses.util';
 import { SelectField } from 'src/front-components/ui/select-field';
 import { type DocumentVersionSummary } from 'src/types/document-version-summary';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type TagColor = 'blue' | 'sky' | 'turquoise' | 'purple' | 'yellow' | 'orange' | 'pink' | 'red' | 'green' | 'gray';
 const STATUS: Record<ClauseChange['status'], { label: string; color: TagColor }> = {
@@ -21,9 +22,9 @@ const STATUS: Record<ClauseChange['status'], { label: string; color: TagColor }>
 };
 
 const loadClauses = async (documentVersionId: string): Promise<DiffClause[]> => {
-  const { documentClauses } = await new CoreApiClient().query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, number: true, clauseType: true, text: true, sha256: true, ordinal: true } } },
-  });
+  const documentClauses = {
+    edges: await pageAll((after) => new CoreApiClient().query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, number: true, clauseType: true, text: true, sha256: true, ordinal: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)),
+  };
   return (documentClauses?.edges ?? []).map((e) => e.node as DiffClause);
 };
 

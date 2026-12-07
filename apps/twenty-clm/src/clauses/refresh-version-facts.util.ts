@@ -6,6 +6,7 @@ import { type ClauseType } from 'src/clauses/clause-types';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { pickCitedClause, verifyAgainstFacts } from 'src/clauses/verify-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export type RefreshResult = { documentVersionId: string; clauses: number; factsBefore: number; factsAfter: number; reverified: number; nowVerified: number; retyped: number };
 
@@ -20,7 +21,7 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) return null;
-  const { documentClauses } = await client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, typeSource: true, heading: true, text: true } } } });
+  const documentClauses = { edges: await pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, typeSource: true, heading: true, text: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)) };
   const clauses = (documentClauses?.edges ?? []).map((e) => e.node);
   if (clauses.length === 0) return null;
 
@@ -38,7 +39,7 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
   // Out with the old rule facts, in batches; model parties stay.
   let factsBefore = 0;
   for (;;) {
-    const page = await client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId }, source: { eq: 'RULES' } }, first: 200 }, edges: { node: { id: true } } } });
+    const page = { documentEntities: { edges: await pageAll((after) => client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId }, source: { eq: 'RULES' } }, first: PAGE, after }, edges: { node: { id: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEntities)) } };
     const ids = (page.documentEntities?.edges ?? []).map((e) => e.node.id);
     if (ids.length === 0) break;
     factsBefore += ids.length;
@@ -63,7 +64,7 @@ export const refreshVersionFacts = async (documentVersionId: string): Promise<Re
   for (const r of rows) factsByClause.set(r.documentClauseId, [...(factsByClause.get(r.documentClauseId) ?? []), r]);
   const byPath = new Map<string, typeof clauses>();
   for (const c of clauses) byPath.set(c.clausePath ?? '', [...(byPath.get(c.clausePath ?? '') ?? []), c]);
-  const { extractionProposals } = await client.query({ extractionProposals: { __args: { filter: { documentVersionId: { eq: documentVersionId }, status: { eq: 'PROPOSED' } }, first: 100 }, edges: { node: { id: true, contractField: true, proposedValue: true, quote: true, verification: true, documentClauseId: true, documentClause: { clausePath: true } } } } });
+  const extractionProposals = { edges: await pageAll((after) => client.query({ extractionProposals: { __args: { filter: { documentVersionId: { eq: documentVersionId }, status: { eq: 'PROPOSED' } }, first: PAGE, after }, edges: { node: { id: true, contractField: true, proposedValue: true, quote: true, verification: true, documentClauseId: true, documentClause: { clausePath: true } } }, pageInfo: PAGE_INFO } }).then((r) => r.extractionProposals)) };
   let reverified = 0, nowVerified = 0;
   for (const { node: p } of extractionProposals?.edges ?? []) {
     const field = p.contractField ?? '';

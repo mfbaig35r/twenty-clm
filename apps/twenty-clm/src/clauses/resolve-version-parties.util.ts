@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { openingText, resolvePartiesWithModel } from 'src/clauses/resolve-parties-with-model.util';
 import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export type ResolvePartiesResult =
   | { status: 'off' }
@@ -18,9 +19,7 @@ export const resolveVersionParties = async (documentVersionId: string, chosen = 
   const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion?.contractId) return { status: 'not-found' };
-  const { documentClauses } = await client.query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, text: true } } },
-  });
+  const documentClauses = { edges: await pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, ordinal: true, clausePath: true, clauseType: true, text: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)) };
   const clauses = (documentClauses?.edges ?? []).map((e) => ({ id: e.node.id, ordinal: e.node.ordinal ?? 0, clausePath: e.node.clausePath ?? '', clauseType: e.node.clauseType ?? 'OTHER', text: e.node.text ?? '' }));
   if (clauses.length === 0) return { status: 'done', documentVersionId, parties: [], replaced: 0, model: chosen.model };
   const opening = openingText(clauses);
@@ -30,7 +29,7 @@ export const resolveVersionParties = async (documentVersionId: string, chosen = 
 
   // The clause the opening came from carries the entities; offsets point at the name when it appears there.
   const anchor = clauses.find((c) => c.clausePath === '0' || c.clausePath.startsWith('0.')) ?? clauses[0];
-  const existing = await client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId }, entityType: { eq: 'PARTY' } }, first: 100 }, edges: { node: { id: true } } } });
+  const existing = { documentEntities: { edges: await pageAll((after) => client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId }, entityType: { eq: 'PARTY' } }, first: PAGE, after }, edges: { node: { id: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEntities)) } };
   const oldIds = (existing.documentEntities?.edges ?? []).map((e) => e.node.id);
   if (oldIds.length > 0) await client.mutation({ deleteDocumentEntities: { __args: { filter: { id: { in: oldIds } } }, id: true } });
   await client.mutation({

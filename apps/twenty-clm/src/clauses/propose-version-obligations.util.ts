@@ -4,6 +4,7 @@ import { type ObligationClause, type ObligationParty, proposeObligationsWithMode
 import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export type ProposeObligationsResult =
   | { status: 'off' }
@@ -24,9 +25,9 @@ export const proposeVersionObligations = async (documentVersionId: string, chose
   const { documentVersions: newer } = await client.query({ documentVersions: { __args: { filter: { contractId: { eq: documentVersion.contractId }, versionNumber: { gt: documentVersion.versionNumber ?? 0 } }, first: 1 }, edges: { node: { id: true } } } });
   if ((newer?.edges ?? []).length > 0) return { status: 'not-latest' };
   const [{ documentClauses }, { documentEntities }, { obligations: existing }] = await Promise.all([
-    client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, subject: true, summary: true, text: true, clauseType: true } } } }),
+    pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, subject: true, summary: true, text: true, clauseType: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)).then((edges) => ({ documentClauses: { edges } })),
     client.query({ documentEntities: { __args: { filter: { documentVersionId: { eq: documentVersionId }, entityType: { eq: 'PARTY' } }, first: 20 }, edges: { node: { normalizedValue: true, value: true, entityRole: true } } } }),
-    client.query({ obligations: { __args: { filter: { contractId: { eq: documentVersion.contractId } }, first: 500 }, edges: { node: { name: true, documentClauseId: true } } } }),
+    pageAll((after) => client.query({ obligations: { __args: { filter: { contractId: { eq: documentVersion.contractId } }, first: PAGE, after }, edges: { node: { name: true, documentClauseId: true } }, pageInfo: PAGE_INFO } }).then((r) => r.obligations)).then((edges) => ({ obligations: { edges } })),
   ]);
   const rows = (documentClauses?.edges ?? []).map((e) => e.node);
   if (rows.length === 0) return { status: 'no-clauses' };

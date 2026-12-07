@@ -13,6 +13,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type Entity = { id: string; entityType: string; value: string; normalizedValue: string; entityRole: string };
 type Clause = { id: string; clausePath: string; heading: string; number: string; level: number | null; ordinal: number | null; clauseType: string; subject: string; subjectSource: string | null; summary: string; text: string; documentEntities: { edges: { node: Entity }[] } };
@@ -55,12 +56,9 @@ const loadLatestVersion = async (contractId: string): Promise<Version | null> =>
 };
 
 const loadClauses = async (documentVersionId: string): Promise<Clause[]> => {
-  const { documentClauses } = await new CoreApiClient().query({
-    documentClauses: {
-      __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 400 },
-      edges: { node: { id: true, clausePath: true, heading: true, number: true, level: true, ordinal: true, clauseType: true, subject: true, subjectSource: true, summary: true, text: true, documentEntities: { __args: { first: 60 }, edges: { node: { id: true, entityType: true, value: true, normalizedValue: true, entityRole: true } } } } },
-    },
-  });
+  const documentClauses = {
+    edges: await pageAll((after) => new CoreApiClient().query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, number: true, level: true, ordinal: true, clauseType: true, subject: true, subjectSource: true, summary: true, text: true, documentEntities: { __args: { first: 60 }, edges: { node: { id: true, entityType: true, value: true, normalizedValue: true, entityRole: true } } } } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)),
+  };
   return (documentClauses?.edges ?? []).map((e) => e.node as Clause);
 };
 

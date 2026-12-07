@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { type ChosenModel, usageBox, withModelLog } from 'src/clauses/model-call-log.util';
 import { anthropicComplete, labelClausesWithModel, MIN_CONFIDENCE } from 'src/clauses/type-clauses-with-model.util';
 import { openaiComplete } from 'src/extraction/openai-provider';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export type TypeVersionResult =
   | { status: 'off' }
@@ -54,9 +55,7 @@ export const typeVersionClausesWithModel = async (documentVersionId: string, cho
   const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion) return { status: 'not-found' };
   const logged = withModelLog(chosen, { purpose: 'labels', contractId: documentVersion.contractId ?? null, documentVersionId });
-  const { documentClauses } = await client.query({
-    documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, text: true, level: true, ordinal: true, clauseType: true, typeSource: true, subject: true } } },
-  });
+  const documentClauses = { edges: await pageAll((after) => client.query({ documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, clausePath: true, heading: true, text: true, level: true, ordinal: true, clauseType: true, typeSource: true, subject: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentClauses)) };
   const rows: Row[] = (documentClauses?.edges ?? []).map((e) => ({ id: e.node.id, clausePath: e.node.clausePath ?? '', heading: e.node.heading || null, text: e.node.text ?? '', level: e.node.level ?? 1, ordinal: e.node.ordinal ?? 0, clauseType: e.node.clauseType ?? 'OTHER', typeSource: e.node.typeSource ?? 'RULES', subject: e.node.subject || null }));
   const sent = chooseForModel(rows);
   if (sent.length === 0) return { status: 'done', documentVersionId, sent: 0, subjects: 0, inherited: 0, typed: 0, model: chosen.model };

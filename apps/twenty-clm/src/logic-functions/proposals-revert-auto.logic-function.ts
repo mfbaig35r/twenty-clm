@@ -6,6 +6,7 @@ import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { isExtractableField } from 'src/extraction/types';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { since?: string; dryRun?: boolean };
@@ -19,12 +20,9 @@ type Input = { since?: string; dryRun?: boolean };
 const handler = async (event: RoutePayload) => {
   const { since, dryRun = false } = routeBody<Input>(event);
   const client = new CoreApiClient({ runAs: 'application' });
-  const { extractionProposals } = await client.query({
-    extractionProposals: {
-      __args: { filter: { autoAccepted: { eq: true }, ...(since ? { decidedAt: { gte: since } } : {}) }, first: 500 },
-      edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentVersion: { documentIntent: true }, contract: { counterpartyId: true, endDate: true, counterparty: { id: true, name: true }, value: { amountMicros: true } } } },
-    },
-  });
+  const extractionProposals = {
+    edges: await pageAll((after) => client.query({ extractionProposals: { __args: { filter: { autoAccepted: { eq: true }, ...(since ? { decidedAt: { gte: since } } : {}) }, first: PAGE, after }, edges: { node: { id: true, name: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, verification: true, contractId: true, documentVersionId: true, documentVersion: { documentIntent: true }, contract: { counterpartyId: true, endDate: true, counterparty: { id: true, name: true }, value: { amountMicros: true } } } }, pageInfo: PAGE_INFO } }).then((r) => r.extractionProposals)),
+  };
   const reverted: string[] = [];
   const kept: string[] = [];
   const orphaned = new Set<string>();

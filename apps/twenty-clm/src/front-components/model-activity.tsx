@@ -12,6 +12,7 @@ import { Heading, Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
 import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 export const MODEL_ACTIVITY_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = 'a1b2c3d4-0010-4e5f-8a9b-0c1d2e3f4a5b';
 
@@ -51,7 +52,7 @@ const load = async () => {
   const client = new CoreApiClient();
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const [{ documentEvents }, { extractionProposals }] = await Promise.all([
-    client.query({ documentEvents: { __args: { filter: { eventType: { eq: 'MODEL_CALL' }, occurredAt: { gte: since } }, orderBy: [{ occurredAt: 'DescNullsLast' }], first: 1000 }, edges: { node: { occurredAt: true, detail: true } } } }),
+    pageAll((after) => client.query({ documentEvents: { __args: { filter: { eventType: { eq: 'MODEL_CALL' }, occurredAt: { gte: since } }, orderBy: [{ occurredAt: 'DescNullsLast' }], first: PAGE, after }, edges: { node: { occurredAt: true, detail: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEvents)).then((edges) => ({ documentEvents: { edges } })),
     client.query({ extractionProposals: { __args: { filter: { autoAccepted: { eq: true } }, orderBy: [{ decidedAt: 'DescNullsLast' }], first: 40 }, edges: { node: { id: true, contractField: true, proposedValue: true, currentValue: true, confidence: true, verification: true, decidedAt: true, model: true, contract: { id: true, name: true }, documentClause: { clausePath: true, heading: true, subject: true } } } } }),
   ]);
   const calls: Call[] = (documentEvents?.edges ?? []).map((e) => {

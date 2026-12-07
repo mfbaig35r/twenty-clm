@@ -1,7 +1,7 @@
 import { Response } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-export type WritableObject = 'contract' | 'obligation' | 'approval' | 'template';
+export type WritableObject = 'contract' | 'obligation' | 'approval' | 'template' | 'company' | 'person';
 
 export class CallerForbiddenError extends Error {
   constructor(public readonly object: WritableObject, message = `The caller may not change this ${object}`) {
@@ -35,6 +35,8 @@ export const assertCallerCanUpdate = async (event: Triggered, object: WritableOb
     if (object === 'contract') await client.mutation({ updateContract: { __args: { id, data: {} }, id: true } });
     else if (object === 'obligation') await client.mutation({ updateObligation: { __args: { id, data: {} }, id: true } });
     else if (object === 'approval') await client.mutation({ updateApproval: { __args: { id, data: {} }, id: true } });
+    else if (object === 'company') await client.mutation({ updateCompany: { __args: { id, data: {} }, id: true } });
+    else if (object === 'person') await client.mutation({ updatePerson: { __args: { id, data: {} }, id: true } });
     else await client.mutation({ updateTemplate: { __args: { id, data: {} }, id: true } });
   } catch {
     throw new CallerForbiddenError(object);

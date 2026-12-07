@@ -12,6 +12,7 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type EventRow = { id: string; name: string; eventType: string | null; occurredAt: string | null; actor: string; detail: string; sequence: number | null; hash: string; documentVersion: { name: string } | null };
 
@@ -35,6 +36,7 @@ const TYPE: Record<string, { label: string; color: TagColor }> = {
   EXTRACTION_DECIDED: { label: 'Field written', color: 'purple' },
   REQUEST_RECEIVED: { label: 'Request', color: 'orange' },
   MODEL_CALL: { label: 'Model call', color: 'purple' },
+  COUNTERPARTY_MERGED: { label: 'Merged', color: 'turquoise' },
 };
 
 /** Facts worth a glance, from the event's JSON detail. Hashes, ids and the actor id stay in the record page. */
@@ -52,12 +54,9 @@ const summarise = (detail: string): string => {
 };
 
 const load = async (contractId: string): Promise<EventRow[]> => {
-  const { documentEvents } = await new CoreApiClient().query({
-    documentEvents: {
-      __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ sequence: 'DescNullsLast' }], first: 100 },
-      edges: { node: { id: true, name: true, eventType: true, occurredAt: true, actor: true, detail: true, sequence: true, hash: true, documentVersion: { name: true } } },
-    },
-  });
+  const documentEvents = {
+    edges: await pageAll((after) => new CoreApiClient().query({ documentEvents: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ sequence: 'DescNullsLast' }], first: PAGE, after }, edges: { node: { id: true, name: true, eventType: true, occurredAt: true, actor: true, detail: true, sequence: true, hash: true, documentVersion: { name: true } } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEvents)),
+  };
   return (documentEvents?.edges ?? []).map((e) => e.node as EventRow);
 };
 

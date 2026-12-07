@@ -16,6 +16,7 @@ import { useWidgetWidth } from 'src/front-components/ui/use-widget-width';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { DateField } from 'src/front-components/ui/date-field';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
 type Obligation = {
   id: string; name: string; kind: string | null; status: string | null; outcome: string | null; dueDate: string | null; description: string; decidedAt: string | null; proposed: boolean | null; obligor: string | null; trigger: string | null; confidence: number | null; documentClause: { clausePath: string; heading: string } | null;
@@ -55,7 +56,7 @@ const ContractObligationsPanel = () => {
     try {
       const client = new CoreApiClient();
       const [{ obligations }, { contract: c }] = await Promise.all([
-        client.query({ obligations: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ dueDate: 'AscNullsLast' }], first: 100 }, edges: { node: { id: true, name: true, kind: true, status: true, outcome: true, dueDate: true, description: true, decidedAt: true, proposed: true, obligor: true, trigger: true, confidence: true, documentClause: { clausePath: true, heading: true }, owner: { name: { firstName: true, lastName: true } } } } } }),
+        pageAll((after) => client.query({ obligations: { __args: { filter: { contractId: { eq: contractId } }, orderBy: [{ dueDate: 'AscNullsLast' }], first: PAGE, after }, edges: { node: { id: true, name: true, kind: true, status: true, outcome: true, dueDate: true, description: true, decidedAt: true, proposed: true, obligor: true, trigger: true, confidence: true, documentClause: { clausePath: true, heading: true }, owner: { name: { firstName: true, lastName: true } } } }, pageInfo: PAGE_INFO } }).then((r) => r.obligations)).then((edges) => ({ obligations: { edges } })),
         client.query({ contract: { __args: { filter: { id: { eq: contractId } } }, endDate: true, effectiveDate: true, status: true } }),
       ]);
       setRows((obligations?.edges ?? []).map((e) => e.node as Obligation));
