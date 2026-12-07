@@ -33,7 +33,7 @@ const handler = async (event: unknown) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a4b5c6d7-e8f9-4a0b-8c1d-3e4f5a6b7c8d',
+  universalIdentifier: 'e18cff6a-c851-4465-a64c-6f027d0a8d35',
   name: 'entities-find',
   description: 'find_entities: facts read from contract clauses, each anchored to its clause (PARTY, DEFINED_TERM, DATE, AMOUNT, DURATION, GOVERNING_LAW, PLACE, PERSON, EMAIL, ADDRESS). Each hit points at its contract and clause; use clauses-get to read the passage.',
   timeoutSeconds: 30,

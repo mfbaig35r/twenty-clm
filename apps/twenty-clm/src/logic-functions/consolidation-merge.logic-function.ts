@@ -77,7 +77,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a1b2c3d4-0021-4e5f-8a9b-0c1d2e3f4a5b',
+  universalIdentifier: '7825b413-abc5-492d-bfb2-97b0031eba5a',
   name: 'consolidation-merge',
   description: 'Merge duplicate counterparties a person confirmed: repoint their contracts and people, trash the losers under the caller\'s own permissions',
   timeoutSeconds: 120,

@@ -20,7 +20,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a1b2c3d4-0020-4e5f-8a9b-0c1d2e3f4a5b',
+  universalIdentifier: 'be09de1c-1484-41a4-bad7-8fbb3e5ea3b4',
   name: 'consolidation-candidates',
   description: 'Possible duplicate Companies and People among contract counterparties, with the evidence for each; proposes only',
   timeoutSeconds: 120,

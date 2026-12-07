@@ -116,7 +116,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'f0e1d2c3-b4a5-4968-8776-655443322110',
+  universalIdentifier: '7bec0992-a1b0-4f4b-834b-c0cfcbe8b89e',
   name: 'extract-propose',
   description: 'Propose contract field values from a document version through the configured AI provider',
   timeoutSeconds: 120,

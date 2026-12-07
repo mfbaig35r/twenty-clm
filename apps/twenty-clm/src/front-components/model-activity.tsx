@@ -14,7 +14,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 
-export const MODEL_ACTIVITY_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = 'a1b2c3d4-0010-4e5f-8a9b-0c1d2e3f4a5b';
+export const MODEL_ACTIVITY_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = '56da4d61-23ee-494e-b88f-194b6747921a';
 
 type CallDetail = { purpose?: string; provider?: string; model?: string; ms?: number; ok?: boolean; error?: string; inputTokens?: number | null; outputTokens?: number | null };
 type Call = { occurredAt: string; detail: CallDetail };

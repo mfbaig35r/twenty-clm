@@ -35,7 +35,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'c6d7e8f9-a0b1-4c2d-8e3f-5a6b7c8d9e0f',
+  universalIdentifier: '98e945f6-cc38-42af-aa45-d947adce11f8',
   name: 'clauses-type',
   description: 'Name a subject for every clause of a version with the configured model, and fill the types the rules left as Other',
   timeoutSeconds: 300,

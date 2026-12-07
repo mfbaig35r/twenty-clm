@@ -132,7 +132,7 @@ export default definePageLayout({
     },
     // Clause layer: how much of the repository is structured, and how well.
     {
-      universalIdentifier: 'a1b2c3d4-0001-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: 'cc111382-37c0-4916-9771-87063dd70b24',
       title: 'Clauses',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentClause,
@@ -145,7 +145,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0002-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: '6a58894a-6088-4e06-bc16-d9392baee1a4',
       title: 'Versions cut into clauses',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentVersion,
@@ -158,7 +158,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0003-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: '322472af-e044-4251-a284-46c4d3e9c5f1',
       title: 'Clause coverage',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentVersion,
@@ -171,7 +171,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0004-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: '5f2ad340-b7ea-4934-ae85-7355534654a7',
       title: 'Facts read',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentEntity,
@@ -184,7 +184,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0005-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: '2d4cc2a9-122d-45f6-954f-fe7eef43ac31',
       title: 'Clauses by type',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentClause,
@@ -199,7 +199,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0006-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: '66ecb886-5277-4704-8db4-376cd42c43de',
       title: 'Clause types by source',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentClause,
@@ -212,7 +212,7 @@ export default definePageLayout({
       },
     },
     {
-      universalIdentifier: 'a1b2c3d4-0007-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: 'b4ae369d-09c7-4be3-be61-24cb08ae556d',
       title: 'Facts by type',
       type: 'GRAPH',
       objectUniversalIdentifier: CLM_OBJECT.documentEntity,
@@ -235,18 +235,18 @@ export default definePageLayout({
       ],
     },
     {
-      universalIdentifier: 'a1b2c3d4-0011-4e5f-8a9b-0c1d2e3f4a5b',
+      universalIdentifier: 'e1128115-f163-45cf-b5dc-90333fea6f47',
       title: 'Model activity',
       position: 1,
       icon: 'IconCpu',
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
       widgets: [
         {
-          universalIdentifier: 'a1b2c3d4-0012-4e5f-8a9b-0c1d2e3f4a5b',
+          universalIdentifier: 'e38954c0-6c88-4839-9478-84de77e4c026',
           title: ' ',
           type: 'FRONT_COMPONENT',
           heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
-          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'a1b2c3d4-0010-4e5f-8a9b-0c1d2e3f4a5b' },
+          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: '56da4d61-23ee-494e-b88f-194b6747921a' },
         },
       ],
     },

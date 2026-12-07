@@ -34,7 +34,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'd7e8f9a0-b1c2-4d3e-9f4a-6b7c8d9e0f1a',
+  universalIdentifier: '61aef8de-09ea-4862-9644-5fb0221f50d4',
   name: 'parties-resolve',
   description: 'Name the parties of a document version from its opening, with roles and aliases, using the configured model',
   timeoutSeconds: 120,

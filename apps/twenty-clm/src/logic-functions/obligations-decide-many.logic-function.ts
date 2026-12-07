@@ -38,7 +38,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'f5a6b7c8-d9e0-4f1a-8b2c-4d5e6f7a8b9c',
+  universalIdentifier: 'e66c838b-3b5b-44fe-a704-fcf60b2c8cdb',
   name: 'obligations-decide-many',
   description: 'Accept or dismiss several proposed obligations of a contract in one step',
   timeoutSeconds: 60,

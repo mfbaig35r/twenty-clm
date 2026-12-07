@@ -5,7 +5,7 @@ import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 const { field, gte, isDefined, not, or } = ruleExpression;
 
 export default defineValidationRule({
-  universalIdentifier: '0d3e6c8d-c745-4ec0-86b9-43f40f078fcc',
+  universalIdentifier: '9a13f980-c82e-4da0-b3b3-b80290419940',
   objectUniversalIdentifier: CLM_OBJECT.contract,
   name: 'Contract end date is not before its effective date',
   expression: or(

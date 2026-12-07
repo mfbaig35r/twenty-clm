@@ -35,7 +35,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'f9a0b1c2-d3e4-4f5a-8b6c-8d9e0f1a2b3c',
+  universalIdentifier: 'a26000f6-4670-4839-90fd-0acd1fd005de',
   name: 'contracts-digest',
   description: 'Write a cited digest of a document version and propose the contract fields it supports, cross-checked against the clause facts',
   timeoutSeconds: 180,

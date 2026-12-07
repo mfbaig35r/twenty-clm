@@ -13,7 +13,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { type Candidates, type CandidateRecord, type Cluster } from 'src/consolidation/find-candidates.util';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 
-export const COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = 'a1b2c3d4-0022-4e5f-8a9b-0c1d2e3f4a5b';
+export const COUNTERPARTY_CONSOLIDATION_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = '43727601-515c-4e10-945a-67a71bbc25d1';
 
 type MergeResult = { contractsRepointed: number; peopleMoved: number | 'not permitted'; trashed: boolean; note: string | null };
 type Pending = { key: string; kind: 'company' | 'person' | 'company-is-person' | 'placeholder'; winnerId: string | null; loserIds: string[]; summary: string };

@@ -41,7 +41,7 @@ await sleep(1500);
 const ws = (await meta('{ currentWorkspace { id } }')).currentWorkspace.id;
 // The URL carries the application *registration* id (not the installed application id) and the resolver's universal identifier.
 const reg = (await meta('{ findManyApplications { universalIdentifier applicationRegistrationId } }')).findManyApplications.find((a) => a.universalIdentifier === '58489a33-178c-4ca0-b8dc-2b3634545414').applicationRegistrationId;
-const url = `${BASE}/webhooks/server/${reg}/a3b4c5d6-e7f8-4a9b-9c0d-1e2f3a4b5c6d?workspaceId=${ws}`;
+const url = `${BASE}/webhooks/server/${reg}/369f82b5-030d-405b-966f-6ecab4bc120b?workspaceId=${ws}`;
 const body = JSON.stringify({ from: 'Priya Shah <priya@housecallpro.com>', subject: 'Fwd: NDA for the field-ops data pilot', text: 'Hi legal, we need a mutual NDA with Housecall Pro before Friday. Standard terms are fine.\n\nThanks, Priya' });
 const sig = createHmac('sha256', secret).update(body).digest('hex');
 const bad = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-clm-signature': 'deadbeef' }, body });

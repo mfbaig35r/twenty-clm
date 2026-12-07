@@ -101,7 +101,7 @@ Point the inbound email provider (Postmark, SendGrid Inbound Parse, Mailgun, or 
 your mail system) at
 
 ```
-POST https://twenty.example.com/webhooks/server/<application registration id>/a3b4c5d6-e7f8-4a9b-9c0d-1e2f3a4b5c6d?workspaceId=<workspace id>
+POST https://twenty.example.com/webhooks/server/<application registration id>/369f82b5-030d-405b-966f-6ecab4bc120b?workspaceId=<workspace id>
 ```
 
 with a JSON body of `{ "from", "subject", "text" }` (or `html`) and an `X-CLM-Signature` header holding the

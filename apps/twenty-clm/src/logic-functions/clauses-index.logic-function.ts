@@ -45,7 +45,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f',
+  universalIdentifier: 'b9e9573e-a754-4e66-97b5-fb12f58e4e02',
   name: 'clauses-index',
   description: 'Cut a document version into clauses and the facts they state',
   timeoutSeconds: 300,

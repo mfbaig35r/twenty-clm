@@ -42,7 +42,7 @@ const handler = async (event: unknown) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'f3a4b5c6-d7e8-4f9a-9b0c-2d3e4f5a6b7c',
+  universalIdentifier: '259bc729-147b-42f3-baba-44fd9dd2fa6b',
   name: 'clauses-get',
   description: 'get_clause: one contract clause in full, with the facts read from it (parties, dates, amounts, durations, defined terms, governing law), by the clauseId a clauses-find result gave.',
   timeoutSeconds: 15,

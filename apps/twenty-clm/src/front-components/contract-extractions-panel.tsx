@@ -219,7 +219,7 @@ const ContractExtractionsPanel = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f70',
+  universalIdentifier: '52947d7a-11ad-4323-bd10-ffb8732e6b00',
   name: 'contract-extractions-panel',
   description: 'Review values proposed from a document and accept or reject each one',
   component: ContractExtractionsPanel,

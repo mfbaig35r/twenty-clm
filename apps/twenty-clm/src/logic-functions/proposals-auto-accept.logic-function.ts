@@ -79,7 +79,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d',
+  universalIdentifier: '9917fe0d-b7f2-4b70-bd27-cca624a42c6a',
   name: 'proposals-auto-accept',
   description: 'Apply the auto-accept rule to open proposals: verified, confident, into empty fields only',
   timeoutSeconds: 300,

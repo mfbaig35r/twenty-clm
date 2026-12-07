@@ -123,7 +123,7 @@ const ContractHistoryPanel = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'c1d2e3f4-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+  universalIdentifier: '906784f1-ce1a-4a40-93c7-ecbe241126a7',
   name: 'contract-history-panel',
   description: "This contract's audit events, newest first",
   component: ContractHistoryPanel,

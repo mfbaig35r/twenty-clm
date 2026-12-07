@@ -36,7 +36,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'd3e4f5a6-b7c8-4d9e-8f0a-2b3c4d5e6f7a',
+  universalIdentifier: 'd5a3b14d-df16-4876-9a74-e718ede36867',
   name: 'obligations-propose',
   description: 'Read the obligations in a document version with the configured model and propose them on the contract, each citing its clause',
   timeoutSeconds: 180,

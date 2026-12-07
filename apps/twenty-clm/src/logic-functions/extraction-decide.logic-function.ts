@@ -56,7 +56,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e',
+  universalIdentifier: '9ef5fb28-f9fd-45fb-be7a-68c2f0238877',
   name: 'extraction-decide',
   description: 'Accept or reject an extraction proposal; accepting writes the contract field',
   timeoutSeconds: 30,

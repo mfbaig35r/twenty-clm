@@ -206,7 +206,7 @@ const ContractClausesPanel = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'd2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f6a',
+  universalIdentifier: 'c5de5d8c-a7a9-4f5c-bb6e-5a950ea0dde3',
   name: 'contract-clauses-panel',
   description: "The latest version's clauses, typed and summarised, with the facts read from each",
   component: ContractClausesPanel,

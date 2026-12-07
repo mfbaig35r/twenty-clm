@@ -38,7 +38,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'e4f5a6b7-c8d9-4e0f-9a1b-3c4d5e6f7a8b',
+  universalIdentifier: '749ab2dc-85a2-46bf-a426-f2e0604101d3',
   name: 'obligation-decide',
   description: 'Accept a proposed obligation as live, or dismiss it',
   timeoutSeconds: 30,

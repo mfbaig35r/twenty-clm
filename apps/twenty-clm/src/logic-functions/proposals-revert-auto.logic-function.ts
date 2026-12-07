@@ -66,7 +66,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'b1c2d3e4-f5a6-4b7c-9d8e-0f1a2b3c4d5e',
+  universalIdentifier: '5457cba1-5557-426b-872c-f5bcc8ce7e74',
   name: 'proposals-revert-auto',
   description: 'Undo auto-accepted counterparties that fail the sanity guards: placeholders and people written as companies',
   timeoutSeconds: 300,

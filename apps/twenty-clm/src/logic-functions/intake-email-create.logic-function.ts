@@ -53,7 +53,7 @@ const handler = async (event: unknown) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'f2a3b4c5-d6e7-4f8a-8b9c-0d1e2f3a4b5c',
+  universalIdentifier: 'efe4fe7e-9abe-497d-bdb6-d555b26f0431',
   name: 'intake-email-create',
   description: 'Create a contract request from a verified inbound email',
   timeoutSeconds: 30,

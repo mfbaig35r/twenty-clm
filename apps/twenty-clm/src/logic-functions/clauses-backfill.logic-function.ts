@@ -46,7 +46,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'd1e2f3a4-b5c6-4d7e-9f8a-0b1c2d3e4f5a',
+  universalIdentifier: 'e4573187-cd97-4db4-a5f4-38960002b817',
   name: 'clauses-backfill',
   description: 'Index clauses for versions that have none yet, a few at a time',
   timeoutSeconds: 600,

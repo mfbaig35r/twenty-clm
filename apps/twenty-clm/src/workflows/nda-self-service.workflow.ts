@@ -2,8 +2,8 @@ import { defineWorkflow } from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
-const NDA_SELF_SERVICE_FUNCTION = 'b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d0e';
-const IDS = { workflow: 'c9d0e1f2-a3b4-4c5d-9e6f-7a8b9c0d1e2f', trigger: 'd0e1f2a3-b4c5-4d6e-8f7a-8b9c0d1e2f3a', run: 'e1f2a3b4-c5d6-4e7f-9a8b-9c0d1e2f3a4b' };
+const NDA_SELF_SERVICE_FUNCTION = '04a80541-4fe2-4882-9bf3-de5fee24f6ad';
+const IDS = { workflow: 'ef35860f-01cb-413b-a180-e78642325afd', trigger: 'd39e342d-846b-4c77-8d73-cb5a297bb4cc', run: 'caa458b2-3320-4f99-987b-9e698f5c5bff' };
 
 /**
  * Shipped workflow: every new contract is offered to the NDA self-service function, which acts only on

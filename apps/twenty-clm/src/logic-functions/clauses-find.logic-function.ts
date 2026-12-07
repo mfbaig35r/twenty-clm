@@ -53,7 +53,7 @@ const handler = async (event: unknown) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'e2f3a4b5-c6d7-4e8f-8a9b-1c2d3e4f5a6b',
+  universalIdentifier: '21772c85-1ddc-4dc3-aa8e-8c4511d01ad0',
   name: 'clauses-find',
   description: 'find_clauses: search the contract repository at clause level. Returns clauses with contract, version, path, type and an excerpt; use clauses-get for the full text. Filter by contractId or clauseType (DEFINITIONS, TERM, TERMINATION, PAYMENT, PRICING, CONFIDENTIALITY, INTELLECTUAL_PROPERTY, INDEMNITY, LIABILITY, WARRANTIES, GOVERNING_LAW, DISPUTES, NOTICES, ASSIGNMENT, FORCE_MAJEURE, INSURANCE, DATA_PROTECTION, NON_COMPETE, SIGNATURES, SCHEDULE, OTHER).',
   timeoutSeconds: 30,

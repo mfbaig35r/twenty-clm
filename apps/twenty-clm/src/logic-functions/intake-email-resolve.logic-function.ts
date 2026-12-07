@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 
-export const INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER = 'f2a3b4c5-d6e7-4f8a-8b9c-0d1e2f3a4b5c';
+export const INTAKE_EMAIL_CREATE_UNIVERSAL_IDENTIFIER = 'efe4fe7e-9abe-497d-bdb6-d555b26f0431';
 
 type InboundEmail = { from?: string; subject?: string; text?: string; html?: string; metadata?: { twentyWorkspaceId?: string } };
 
@@ -35,7 +35,7 @@ const handler = async (event: RoutePayload) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'a3b4c5d6-e7f8-4a9b-9c0d-1e2f3a4b5c6d',
+  universalIdentifier: '369f82b5-030d-405b-966f-6ecab4bc120b',
   name: 'intake-email-resolve',
   description: 'Public inbound-email endpoint: verifies the signature and routes the email to the workspace',
   timeoutSeconds: 10,

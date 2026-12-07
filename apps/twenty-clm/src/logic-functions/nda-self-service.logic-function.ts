@@ -60,7 +60,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d0e',
+  universalIdentifier: '04a80541-4fe2-4882-9bf3-de5fee24f6ad',
   name: 'nda-self-service',
   description: 'Take a new NDA request under the cap from request to generated draft to approval, without an attorney',
   timeoutSeconds: 120,

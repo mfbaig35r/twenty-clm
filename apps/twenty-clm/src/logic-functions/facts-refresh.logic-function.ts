@@ -44,7 +44,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f',
+  universalIdentifier: 'c6167257-d248-453b-90df-895d57e6ffbb',
   name: 'facts-refresh',
   description: 'Re-read the rule-based facts of cut versions after a rule change, and re-check their open proposals; no model',
   timeoutSeconds: 600,

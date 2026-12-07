@@ -55,7 +55,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'e8f9a0b1-c2d3-4e4f-8a5b-7c8d9e0f1a2b',
+  universalIdentifier: '4a510f39-2ee3-4d64-b8b7-c5d445574587',
   name: 'clauses-label-backfill',
   description: 'Model-label subjects, summaries, types, parties and the digest with field proposals for already-cut versions, a few per call with a cursor',
   timeoutSeconds: 600,

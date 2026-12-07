@@ -79,7 +79,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'e8a1c2d3-4b5f-4c6d-8e7f-9a0b1c2d3e4f',
+  universalIdentifier: 'b23ba953-4ec5-4259-bda4-0f510085ec1c',
   name: 'version-export-external',
   description: 'Create the counterparty copy of a version: internal comments stripped, redline kept',
   timeoutSeconds: 60,

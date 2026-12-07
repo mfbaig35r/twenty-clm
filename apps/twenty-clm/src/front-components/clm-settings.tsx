@@ -15,7 +15,7 @@ import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identi
 import { FormField } from 'src/front-components/ui/form-field';
 import { SelectField } from 'src/front-components/ui/select-field';
 
-const INTAKE_RESOLVER_UNIVERSAL_IDENTIFIER = 'a3b4c5d6-e7f8-4a9b-9c0d-1e2f3a4b5c6d';
+const INTAKE_RESOLVER_UNIVERSAL_IDENTIFIER = '369f82b5-030d-405b-966f-6ecab4bc120b';
 
 type Kind = 'text' | 'secret' | 'number' | 'select';
 type Setting = { key: string; label: string; help: string; kind: Kind; options?: { value: string; label: string }[]; placeholder?: string };
@@ -205,7 +205,7 @@ const ClmSettings = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7a8b',
+  universalIdentifier: 'e8cdcbcd-0c38-4549-8c80-0e7a35b5e1b3',
   name: 'clm-settings',
   description: 'Twenty CLM setup: storage, editor, renewals, intake, audit log, AI and access',
   component: ClmSettings,

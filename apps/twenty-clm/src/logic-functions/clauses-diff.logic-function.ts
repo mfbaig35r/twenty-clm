@@ -55,7 +55,7 @@ const handler = async (event: unknown) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'b5c6d7e8-f9a0-4b1c-9d2e-4f5a6b7c8d9e',
+  universalIdentifier: '9a70962b-3ebe-4294-80d4-3b00640fd131',
   name: 'clauses-diff',
   description: 'diff_clauses: what changed between two versions of the same contract, clause by clause: added, removed, changed (with the edited words), renumbered. Use the documentVersionIds from the contract; both must be cut into clauses.',
   timeoutSeconds: 60,

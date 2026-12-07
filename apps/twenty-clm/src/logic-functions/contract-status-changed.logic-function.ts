@@ -30,7 +30,7 @@ const handler = async (event: unknown, context?: RunContext) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: 'b3c4d5e6-7f80-4a1b-9c2d-3e4f5a6b7c8d',
+  universalIdentifier: 'e6d93cfc-3083-4b4a-a111-e8b06d38a6d2',
   name: 'contract-status-changed',
   description: 'Record a Document Event whenever a contract changes status',
   timeoutSeconds: 30,
