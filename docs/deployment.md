@@ -21,9 +21,10 @@ Follow Twenty's self-hosting guide for the server, worker, Postgres and Redis. T
 
 - The server must be reachable by the OnlyOffice container at the URL you put in `EDITOR_CALLBACK_BASE_URL`,
   because OnlyOffice posts saved documents back to the app's callback route.
-- `allowedOutboundHosts` in `application-config.ts` lists the hosts logic functions may call. It ships with
-  AWS, R2, `host.docker.internal` and `api.anthropic.com`. Add your storage or OnlyOffice host before publishing
-  if it is somewhere else.
+- The manifest ships no environment values: storage endpoints empty (AWS), credentials empty and required,
+  OnlyOffice and the callback base empty. Everything is set under Settings > Apps > Twenty CLM > Setup, or with
+  `node infra/set-app-variables.mjs KEY=value` against your server. Nothing in `application-config.ts` needs
+  editing per deployment.
 
 ## Storage
 

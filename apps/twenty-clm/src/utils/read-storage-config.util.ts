@@ -16,5 +16,5 @@ export const readStorageConfig = (env: Record<string, string | undefined> = proc
   bucketVersions: required(env, 'S3_BUCKET_VERSIONS'),
   bucketSigned: required(env, 'S3_BUCKET_SIGNED'),
   accessKeyId: required(env, 'S3_ACCESS_KEY_ID'),
-  secretAccessKey: env.S3_SECRET_ACCESS_KEY?.trim() || 'minioadmin',
+  secretAccessKey: required(env, 'S3_SECRET_ACCESS_KEY'),
 });

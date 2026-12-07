@@ -7,30 +7,32 @@ import {
 } from 'src/constants/universal-identifiers';
 
 /**
- * Storage settings. Defaults point at the local MinIO from infra/minio-init.mjs.
- * A workspace operator overrides them under Settings > Apps > Twenty CLM > Variables.
- * Two endpoints because logic functions run inside Twenty's container (internal)
- * while browsers follow presigned URLs (public). Both hosts must be in allowedOutboundHosts.
+ * Storage, editor and model settings are the operator's, set under Settings > Apps > Twenty CLM > Setup.
+ * The manifest ships no environment-specific values: endpoints empty (AWS), credentials empty and required.
+ * Two storage endpoints because logic functions run inside Twenty's container (internal) while browsers
+ * follow presigned URLs (public). `node infra/set-app-variables.mjs --dev` fills the local MinIO and
+ * OnlyOffice values for development.
+ * No `allowedOutboundHosts`: the hosts the functions call (storage, OnlyOffice, the model endpoint) are
+ * configuration, which the SDK guidance says to leave undeclared; only administrators can set them.
  */
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
-  allowedOutboundHosts: ['host.docker.internal', '*.amazonaws.com', '*.r2.cloudflarestorage.com', 'api.anthropic.com', 'api.openai.com', '*.openai.azure.com'],
   applicationVariables: {
     S3_ENDPOINT_INTERNAL: {
       universalIdentifier: 'c162c5c8-f7c6-47f0-9270-ac4c6cf83309',
       label: 'S3 endpoint (server side)',
-      description: 'Endpoint logic functions use to read and write files. Leave empty for AWS.',
+      description: 'Endpoint logic functions use to read and write files. Empty means AWS S3. Development: http://host.docker.internal:9000 for the local MinIO.',
       type: 'TEXT',
-      value: 'http://host.docker.internal:9000',
+      value: '',
     },
     S3_ENDPOINT_PUBLIC: {
       universalIdentifier: '0bff23ed-765d-4fb0-a6dc-6adc4e998ed3',
       label: 'S3 endpoint (presigned URLs)',
-      description: 'Endpoint browsers reach when following presigned upload and download links. Leave empty for AWS.',
+      description: 'Endpoint browsers reach when following presigned upload and download links. Empty means AWS S3. Development: http://localhost:9000.',
       type: 'TEXT',
-      value: 'http://localhost:9000',
+      value: '',
     },
     S3_REGION: {
       universalIdentifier: '80d38eae-bc12-45a4-b1d8-02db18f12d2b',
@@ -44,6 +46,7 @@ export default defineApplication({
       description: 'Bucket with versioning on. Every document version is a new object here; nothing is overwritten.',
       type: 'TEXT',
       value: 'clm-versions',
+      isRequired: true,
     },
     S3_BUCKET_SIGNED: {
       universalIdentifier: '1a82c72d-b6e7-4ac8-991d-b02eca0cebc6',
@@ -51,20 +54,21 @@ export default defineApplication({
       description: 'Object-locked (WORM) bucket for executed contracts.',
       type: 'TEXT',
       value: 'clm-signed',
+      isRequired: true,
     },
     ONLYOFFICE_PUBLIC_URL: {
       universalIdentifier: '51f78bcc-9d3e-4d1a-8257-6cab62feff35',
       label: 'OnlyOffice URL (browser)',
       description: 'Where browsers load the OnlyOffice editor from.',
       type: 'TEXT',
-      value: 'http://localhost:8080',
+      value: '',
     },
     ONLYOFFICE_INTERNAL_URL: {
       universalIdentifier: 'f10ed000-0129-41c6-b149-e024661741aa',
       label: 'OnlyOffice URL (server side)',
       description: 'Where Twenty fetches saved documents from OnlyOffice. Same as the browser URL when not on Docker.',
       type: 'TEXT',
-      value: 'http://host.docker.internal:8080',
+      value: '',
     },
     ONLYOFFICE_JWT_SECRET: {
       universalIdentifier: '9b1594de-3b10-4127-a72c-d9a268b7ae0d',
@@ -85,7 +89,7 @@ export default defineApplication({
       label: 'Twenty URL as seen by OnlyOffice',
       description: 'OnlyOffice posts saves here. On Docker Desktop that is http://host.docker.internal:2020; in production it is your Twenty URL.',
       type: 'TEXT',
-      value: 'http://host.docker.internal:2020',
+      value: '',
     },
     AI_PROVIDER: {
       universalIdentifier: '6f1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b',
@@ -168,7 +172,8 @@ export default defineApplication({
       universalIdentifier: 'e772b376-207b-4fea-b83a-bf053e754b3d',
       label: 'S3 access key id',
       type: 'TEXT',
-      value: 'minioadmin',
+      value: '',
+      isRequired: true,
     },
     S3_SECRET_ACCESS_KEY: {
       universalIdentifier: 'c4c25423-73eb-4037-a226-d23f165adb0b',
@@ -176,6 +181,7 @@ export default defineApplication({
       description: 'Dev default is the local MinIO root password. Set a real secret before any customer data.',
       type: 'TEXT',
       isSecret: true,
+      isRequired: true,
     },
   },
 });
