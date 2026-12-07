@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-06)
 
 First version offered outside the project. Built as a Twenty CRM app (twenty-sdk 2.66.0) with MinIO or S3 for
 documents and OnlyOffice as an optional editor.
