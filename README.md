@@ -40,7 +40,8 @@ the calling member may update the target record; see `docs/security-matrix.md`.
 
 ## Screens
 
-The Plug Power repository from SEC EDGAR, loaded with `infra/seed-edgar.mjs`.
+The Plug Power repository from SEC EDGAR, loaded with `infra/seed-edgar.mjs`. A 67-second silent tour of the same
+workspace: [docs/media/walkthrough.mp4](docs/media/walkthrough.mp4) (1 MB, `node infra/walkthrough-video.mjs` records it).
 
 | | |
 | --- | --- |
