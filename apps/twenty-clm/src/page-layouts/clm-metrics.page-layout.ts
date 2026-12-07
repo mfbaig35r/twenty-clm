@@ -1,4 +1,4 @@
-import { AggregateOperations, ObjectRecordGroupByDateGranularity, PageLayoutTabLayoutMode, definePageLayout } from 'twenty-sdk/define';
+import { AggregateOperations, ObjectRecordGroupByDateGranularity, PageLayoutTabLayoutMode, PageLayoutWidgetVerticalListHeightBehavior, definePageLayout } from 'twenty-sdk/define';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 
@@ -232,6 +232,22 @@ export default definePageLayout({
       position: { layoutMode: PageLayoutTabLayoutMode.GRID, row: 16, column: 0, rowSpan: 5, columnSpan: 12 },
       configuration: { configurationType: 'RECORD_TABLE', viewUniversalIdentifier: '2b77557d-68da-441f-9038-a78c026e31d9', recordLimit: 8, isUIEditable: false },
     },
+      ],
+    },
+    {
+      universalIdentifier: 'a1b2c3d4-0011-4e5f-8a9b-0c1d2e3f4a5b',
+      title: 'Model activity',
+      position: 1,
+      icon: 'IconCpu',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: 'a1b2c3d4-0012-4e5f-8a9b-0c1d2e3f4a5b',
+          title: ' ',
+          type: 'FRONT_COMPONENT',
+          heightBehavior: PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
+          configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'a1b2c3d4-0010-4e5f-8a9b-0c1d2e3f4a5b' },
+        },
       ],
     },
   ],

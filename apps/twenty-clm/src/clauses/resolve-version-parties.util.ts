@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { openingText, resolvePartiesWithModel } from 'src/clauses/resolve-parties-with-model.util';
+import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 
 export type ResolvePartiesResult =
@@ -23,7 +24,8 @@ export const resolveVersionParties = async (documentVersionId: string, chosen = 
   const clauses = (documentClauses?.edges ?? []).map((e) => ({ id: e.node.id, ordinal: e.node.ordinal ?? 0, clausePath: e.node.clausePath ?? '', clauseType: e.node.clauseType ?? 'OTHER', text: e.node.text ?? '' }));
   if (clauses.length === 0) return { status: 'done', documentVersionId, parties: [], replaced: 0, model: chosen.model };
   const opening = openingText(clauses);
-  const parties = (await resolvePartiesWithModel(opening, chosen.complete)).filter((p) => p.isCounterparty);
+  const logged = withModelLog(chosen, { purpose: 'parties', contractId: documentVersion.contractId, documentVersionId });
+  const parties = (await resolvePartiesWithModel(opening, logged.complete)).filter((p) => p.isCounterparty);
   if (parties.length === 0) return { status: 'done', documentVersionId, parties: [], replaced: 0, model: chosen.model };
 
   // The clause the opening came from carries the entities; offsets point at the name when it appears there.

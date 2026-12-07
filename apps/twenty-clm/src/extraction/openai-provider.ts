@@ -9,7 +9,7 @@ export type Complete = (system: string, user: string) => Promise<string>;
  * https://<resource>.openai.azure.com/openai/deployments/<deployment>; Azure is recognised by its host and gets
  * the api-key header and api-version query it expects. The only place the key is used.
  */
-export const openaiComplete = (baseUrl: string, apiKey: string, model: string, fetchImpl: typeof fetch = fetch): Complete => async (system, user) => {
+export const openaiComplete = (baseUrl: string, apiKey: string, model: string, fetchImpl: typeof fetch = fetch, onUsage?: (usage: { inputTokens: number | null; outputTokens: number | null }) => void): Complete => async (system, user) => {
   const root = baseUrl.replace(/\/$/, '');
   const azure = /\.openai\.azure\.com$/i.test(new URL(root).hostname);
   const url = azure ? `${root}/chat/completions?api-version=2024-10-21` : `${root}/chat/completions`;
@@ -19,7 +19,8 @@ export const openaiComplete = (baseUrl: string, apiKey: string, model: string, f
   if (!azure) body.model = model; // Azure routes by deployment in the URL
   const response = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!response.ok) throw new Error(`OpenAI API ${response.status}: ${(await response.text()).slice(0, 200)}`);
-  const json = (await response.json()) as { choices?: { message?: { content?: string | { type: string; text?: string }[] } }[] };
+  const json = (await response.json()) as { choices?: { message?: { content?: string | { type: string; text?: string }[] } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+  onUsage?.({ inputTokens: json.usage?.prompt_tokens ?? null, outputTokens: json.usage?.completion_tokens ?? null });
   const content = json.choices?.[0]?.message?.content;
   return typeof content === 'string' ? content : (content ?? []).map((c) => c.text ?? '').join('\n');
 };

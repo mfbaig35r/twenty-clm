@@ -43,6 +43,7 @@ export default defineObject({
         { value: 'EXTRACTION_PROPOSED', label: 'Extraction proposed', position: 14, color: 'violet' },
         { value: 'EXTRACTION_DECIDED', label: 'Extraction decided', position: 15, color: 'violet' },
         { value: 'REQUEST_RECEIVED', label: 'Request received', position: 16, color: 'orange' },
+        { value: 'MODEL_CALL', label: 'Model call', position: 17, color: 'purple' },
       ],
     },
     { universalIdentifier: '3c94c875-51b8-4dae-8b43-dbf06e72837f', type: FieldType.DATE_TIME, name: 'occurredAt', label: 'Occurred at', icon: 'IconClock', defaultValue: null, isNullable: true },

@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type DigestClause, type DigestParty, digestWithModel } from 'src/clauses/digest-version-with-model.util';
+import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { counterpartyByElimination, parseOurEntities, pickCitedClause, sameValue, verifyAgainstFacts, type Verification } from 'src/clauses/verify-proposal.util';
 import { applyProposal } from 'src/extraction/apply-proposal.util';
@@ -45,7 +46,8 @@ export const digestVersion = async (documentVersionId: string, env: Record<strin
   }
   const clauses: DigestClause[] = clauseRows.map((c) => ({ clausePath: c.clausePath ?? '', heading: c.heading || null, subject: c.subject || null, summary: c.summary || null, text: c.text ?? '', clauseType: c.clauseType ?? 'OTHER', facts: (factsByClause.get(c.id) ?? []).map((f) => `${f.entityType.toLowerCase()} ${f.normalizedValue || f.value}`) }));
   const ours = parseOurEntities(env.OUR_ENTITIES);
-  const digest = await digestWithModel(parties, ours.length ? [env.OUR_ENTITIES ?? ''] : [], clauses, chosen.complete);
+  const logged = withModelLog(chosen, { purpose: 'digest', contractId: contract.id, documentVersionId });
+  const digest = await digestWithModel(parties, ours.length ? [env.OUR_ENTITIES ?? ''] : [], clauses, logged.complete);
   if (!digest) return { status: 'done', documentVersionId, intent: 'OTHER', digestSentences: 0, droppedSentences: 0, proposed: [], unchanged: 0, model: chosen.model };
 
   await client.mutation({ updateDocumentVersion: { __args: { id: documentVersionId, data: { documentIntent: digest.intent } }, id: true } });

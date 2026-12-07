@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type ObligationClause, type ObligationParty, proposeObligationsWithModel, wordOverlap } from 'src/clauses/propose-obligations-with-model.util';
+import { withModelLog } from 'src/clauses/model-call-log.util';
 import { selectComplete } from 'src/clauses/type-version-clauses.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
@@ -31,7 +32,8 @@ export const proposeVersionObligations = async (documentVersionId: string, chose
   if (rows.length === 0) return { status: 'no-clauses' };
   const parties: ObligationParty[] = (documentEntities?.edges ?? []).map((e) => ({ name: e.node.normalizedValue || e.node.value || '', role: e.node.entityRole ?? '' }));
   const clauses: ObligationClause[] = rows.map((c) => ({ clausePath: c.clausePath ?? '', heading: c.heading || null, subject: c.subject || null, summary: c.summary || null, text: c.text ?? '', clauseType: c.clauseType ?? 'OTHER' }));
-  const proposed = (await proposeObligationsWithModel(parties, clauses, chosen.complete)).slice(0, MAX_PER_VERSION);
+  const logged = withModelLog(chosen, { purpose: 'obligations', contractId: documentVersion.contractId, documentVersionId });
+  const proposed = (await proposeObligationsWithModel(parties, clauses, logged.complete)).slice(0, MAX_PER_VERSION);
   const byPath = new Map<string, typeof rows>();
   for (const c of rows) byPath.set(c.clausePath ?? '', [...(byPath.get(c.clausePath ?? '') ?? []), c]);
   const have = new Set((existing?.edges ?? []).map((e) => `${e.node.documentClauseId ?? ''}|${(e.node.name ?? '').toLowerCase()}`));

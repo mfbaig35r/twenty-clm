@@ -19,7 +19,8 @@ export type DocumentEventType =
   | 'LOG_EXPORTED'
   | 'EXTRACTION_PROPOSED'
   | 'EXTRACTION_DECIDED'
-  | 'REQUEST_RECEIVED';
+  | 'REQUEST_RECEIVED'
+  | 'MODEL_CALL';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;

@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { anthropicComplete, type Complete, labelClausesWithModel, MIN_CONFIDENCE } from 'src/clauses/type-clauses-with-model.util';
+import { type ChosenModel, usageBox, withModelLog } from 'src/clauses/model-call-log.util';
+import { anthropicComplete, labelClausesWithModel, MIN_CONFIDENCE } from 'src/clauses/type-clauses-with-model.util';
 import { openaiComplete } from 'src/extraction/openai-provider';
 
 export type TypeVersionResult =
@@ -13,17 +14,18 @@ const MAX_PER_VERSION = 240;
 const MIN_TEXT = 40;
 
 /** The model to use, or null when the workspace has not turned one on. Mirrors the extraction switch. */
-export const selectComplete = (env: Record<string, string | undefined> = process.env): { complete: Complete; model: string } | null => {
+export const selectComplete = (env: Record<string, string | undefined> = process.env): ChosenModel | null => {
   const choice = (env.AI_PROVIDER ?? 'off').trim().toLowerCase();
   const key = env.AI_API_KEY?.trim();
   if (!key) return null;
+  const usage = usageBox();
   if (choice === 'anthropic') {
     const model = env.AI_MODEL?.trim() || 'claude-sonnet-5';
-    return { complete: anthropicComplete(key, model), model };
+    return { complete: anthropicComplete(key, model, usage.set), model, provider: 'anthropic', lastUsage: usage.get };
   }
   if (choice === 'openai') {
     const model = env.AI_MODEL?.trim() || 'gpt-4.1-mini';
-    return { complete: openaiComplete(env.AI_BASE_URL?.trim() || 'https://api.openai.com/v1', key, model), model };
+    return { complete: openaiComplete(env.AI_BASE_URL?.trim() || 'https://api.openai.com/v1', key, model, fetch, usage.set), model, provider: 'openai', lastUsage: usage.get };
   }
   return null;
 };
@@ -49,15 +51,16 @@ export const inheritedSubject = (row: Row, subjects: Map<string, string>, rows: 
 export const typeVersionClausesWithModel = async (documentVersionId: string, chosen = selectComplete()): Promise<TypeVersionResult> => {
   if (!chosen) return { status: 'off' };
   const client = new CoreApiClient({ runAs: 'application' });
-  const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true } }).catch(() => ({ documentVersion: null }));
+  const { documentVersion } = await client.query({ documentVersion: { __args: { filter: { id: { eq: documentVersionId } } }, id: true, contractId: true } }).catch(() => ({ documentVersion: null }));
   if (!documentVersion) return { status: 'not-found' };
+  const logged = withModelLog(chosen, { purpose: 'labels', contractId: documentVersion.contractId ?? null, documentVersionId });
   const { documentClauses } = await client.query({
     documentClauses: { __args: { filter: { documentVersionId: { eq: documentVersionId } }, orderBy: [{ ordinal: 'AscNullsLast' }], first: 1000 }, edges: { node: { id: true, clausePath: true, heading: true, text: true, level: true, ordinal: true, clauseType: true, typeSource: true, subject: true } } },
   });
   const rows: Row[] = (documentClauses?.edges ?? []).map((e) => ({ id: e.node.id, clausePath: e.node.clausePath ?? '', heading: e.node.heading || null, text: e.node.text ?? '', level: e.node.level ?? 1, ordinal: e.node.ordinal ?? 0, clauseType: e.node.clauseType ?? 'OTHER', typeSource: e.node.typeSource ?? 'RULES', subject: e.node.subject || null }));
   const sent = chooseForModel(rows);
   if (sent.length === 0) return { status: 'done', documentVersionId, sent: 0, subjects: 0, inherited: 0, typed: 0, model: chosen.model };
-  const labels = await labelClausesWithModel(sent, chosen.complete);
+  const labels = await labelClausesWithModel(sent, logged.complete);
   const byId = new Map(rows.map((r) => [r.id, r]));
   const subjects = new Map<string, string>();
   let typed = 0, subjectsWritten = 0;

@@ -6,12 +6,19 @@ const fake = (reply: string) => {
   const calls: { url: string; init: RequestInit }[] = [];
   const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
     calls.push({ url: String(url), init: init ?? {} });
-    return new Response(JSON.stringify({ choices: [{ message: { content: reply } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({ choices: [{ message: { content: reply } }], usage: { prompt_tokens: 120, completion_tokens: 30 } }), { status: 200, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
   return { calls, fetchImpl };
 };
 
 describe('openaiComplete', () => {
+  it('reports the tokens the endpoint counted', async () => {
+    const { fetchImpl } = fake('ok');
+    const seen: unknown[] = [];
+    await openaiComplete('https://api.openai.com/v1', 'k', 'm', fetchImpl, (u) => seen.push(u))('s', 'u');
+    expect(seen).toEqual([{ inputTokens: 120, outputTokens: 30 }]);
+  });
+
   it('speaks Chat Completions to OpenAI with a bearer key and the model in the body', async () => {
     const { calls, fetchImpl } = fake('[{"id":"a"}]');
     const out = await openaiComplete('https://api.openai.com/v1/', 'sk-test', 'gpt-4.1-mini', fetchImpl)('sys', 'user');

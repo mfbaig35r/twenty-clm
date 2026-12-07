@@ -1,3 +1,4 @@
+// usage: node infra/click-nav.mjs <nav item text> <out.png>   (TAB="Model activity" also clicks a page tab before the shot)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const [, , navText, out] = process.argv;
@@ -20,6 +21,8 @@ if (!(await target.count())) {
 }
 await target.first().click();
 await page.waitForTimeout(3500);
+const tabText = process.env.TAB;
+if (tabText) { await page.getByText(tabText, { exact: true }).locator('visible=true').last().click(); await page.waitForTimeout(3500); }
 await page.screenshot({ path: out });
 console.log(JSON.stringify({ url: page.url(), out, errors: errors.slice(0, 5), hasFrontComponentError: /FrontComponent error/i.test(await page.locator('body').innerText()) }, null, 1));
 await browser.close();

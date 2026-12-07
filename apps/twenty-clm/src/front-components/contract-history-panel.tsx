@@ -31,6 +31,10 @@ const TYPE: Record<string, { label: string; color: TagColor }> = {
   OBLIGATION_UPDATED: { label: 'Obligation', color: 'green' },
   EXPORT_CREATED: { label: 'Counterparty copy', color: 'gray' },
   LOG_EXPORTED: { label: 'Log export', color: 'gray' },
+  EXTRACTION_PROPOSED: { label: 'Proposed', color: 'purple' },
+  EXTRACTION_DECIDED: { label: 'Field written', color: 'purple' },
+  REQUEST_RECEIVED: { label: 'Request', color: 'orange' },
+  MODEL_CALL: { label: 'Model call', color: 'purple' },
 };
 
 /** Facts worth a glance, from the event's JSON detail. Hashes, ids and the actor id stay in the record page. */
