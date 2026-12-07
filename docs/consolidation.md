@@ -42,15 +42,20 @@ person can pick another.
 `winnerId` and `loserIds` (at most 20).
 
 1. Twenty's roles decide. The caller must be allowed to update the winner and every loser; the route checks
-   that with an empty update in the caller's own context before it does anything.
+   that with an empty update in the caller's own context before it does anything. A function's caller context is
+   the caller's rights intersected with the app role, so the app role carries update and soft delete on Company
+   and Person for this route's sake. No function uses them on its own initiative, and the role still cannot
+   destroy anything: a trashed record can be restored.
 2. Contracts are repointed as the app in one write: `counterpartyId` or `counterpartyContactId` to the winner,
    both cleared and the contact set for a company that is a person, the counterparty cleared for a placeholder.
-3. People attached to a losing company move to the winner, under the caller's rights, since the app never edits
-   people.
-4. The losers go to Twenty's trash, again under the caller's rights, so they can be restored. If the caller's
-   role cannot delete them the merge still repoints and says so in its response.
+3. People attached to a losing company move to the winner, in the caller's context.
+4. The losers go to Twenty's trash, in the caller's context, so a member whose role cannot delete companies gets
+   a merge that repoints and says in its response that the losers were left in place.
 5. One `COUNTERPARTY_MERGED` event per affected contract records who merged what, the values before and after,
    and whether the losers were trashed.
+
+Tested on the dev workspace with the exact duplicate `SILICON VALLEY BANK`: two contracts repointed, the loser
+trashed, two events signed by the member who confirmed.
 
 The Counterparties page (Contracts folder) shows the four lists, lets the person choose the survivor, states in
 one sentence what the merge will do, and asks for a confirmation click. Every action is one cluster at a time.
