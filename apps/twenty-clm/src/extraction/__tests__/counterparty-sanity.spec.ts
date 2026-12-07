@@ -17,3 +17,9 @@ describe('counterparty sanity', () => {
     expect(counterpartyAutoAcceptable('[Dealer]', '')).toEqual({ ok: false, reason: 'placeholder' });
   });
 });
+
+it('treats bare roles such as Agency, Investor and Lender as placeholders', () => {
+  for (const n of ['Agency', 'Investor', 'the Lender', 'Borrower', 'Bank']) expect(isPlaceholderName(n)).toBe(true);
+  expect(isPlaceholderName('Silicon Valley Bank')).toBe(false);
+  expect(isPlaceholderName('Federal Financing Bank')).toBe(false);
+});

@@ -11,7 +11,7 @@ export const isPlaceholderName = (name: string): boolean => {
   if (n.length < 3) return true;
   if (/^[\s_\-.\[\]()*]+$/.test(n)) return true;
   if (/^\[[^\]]*\]$/.test(n)) return true;
-  if (/_{3,}|\*{3,}|\[\*+\]|\btbd\b|\bto be determined\b|\binsert\b|\bname of\b|^name$|^party$|^counterparty$|^purchaser$|^seller$|^buyer$|^(the )?(optionee|grantee|holder|participant|employee|executive|lessee|lessor|customer|supplier|company|contractor|recipient)$/i.test(n)) return true;
+  if (/_{3,}|\*{3,}|\[\*+\]|\btbd\b|\bto be determined\b|\binsert\b|\bname of\b|^name$|^party$|^counterparty$|^purchaser$|^seller$|^buyer$|^(the )?(optionee|grantee|holder|participant|employee|executive|lessee|lessor|customer|supplier|company|contractor|recipient|agency|investor|lender|borrower|licensee|licensor|landlord|tenant|trustee|guarantor|issuer|vendor|distributor|consultant|sublessee|sublessor|assignee|assignor|bank|agent|client|owner|operator|manufacturer|developer)$/i.test(n)) return true;
   return false;
 };
 

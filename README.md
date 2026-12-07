@@ -106,3 +106,9 @@ answer citing contract, version, clause path and offsets. Extraction reads the c
 and status: `docs/clause-layer.md`. Re-cut a repository after a segmenter change with
 `node infra/backfill-clauses.mjs --force`.
 
+Two more pages sit in the Contracts folder. Metrics has a Model activity tab: every call the app made to the
+configured model this week (latency, tokens, failures, by purpose), from the audit log, beside the fields the app
+filled on its own with the clause and confidence behind each. Counterparties lists Companies and People that read
+as the same party, with the contracts and document names behind each record, and merges them one confirmed click
+at a time; nothing merges on its own (`docs/consolidation.md`).
+

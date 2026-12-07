@@ -172,26 +172,40 @@ rent and late charges through insurance, lien covenants, quarterly and annual fi
 end-of-term notice. The Review tab's extraction eval found no obligation-specific faults yet; the eval method
 should be repeated on a sample once the repository run completes.
 
-## Status (2026-12-06)
+## Status (2026-12-06, end of day)
 
-v0 is built and applied to the dev workspace: objects, segmenter (deterministic, 18 unit specs including real EDGAR
-paper), indexing on version creation plus `POST /s/clauses/index` and `POST /s/clauses/backfill`, the three tools,
-the Clauses tab, extraction reading focus clauses and citing the clause on each proposal. The Plug Power repository
-(255 versions) is being re-cut; `infra/backfill-clauses.mjs --force` does that in rounds of five.
+Everything above is built, applied to the dev workspace and run over the Plug Power repository: 256 versions cut
+and labelled, 255 digested, 256 values auto-filled, 633 proposals open for review, 4,559 proposed obligations
+across 243 contracts. Evals are in `eval-clause-labels-2026-12-06.md` and `eval-auto-accept-2026-12-06.md`.
 
-Known limits of v0:
+Hardening pass, same day:
+
+- The heading rules were audited against the subjects the model wrote. The SEC redaction legend is now page
+  furniture rather than a confidentiality clause; the Warrant as a security, term loans, brokers' fees, exercise
+  prices, undisclosed liabilities, compliance with law and jurisdiction no longer match the clause they only
+  share a word with. `POST /s/facts/refresh` re-runs the rules on rule-typed clauses (one write per new type) and
+  re-typed 1,905 clauses across the repository; a type the model set is left alone.
+- Label batches that outrun the outbound timeout split in two and retry before giving up.
+- Every model call leaves a `MODEL_CALL` event on the contract's audit chain: purpose, provider, model, latency,
+  prompt and reply size, and the tokens the provider counted. Metrics has a Model activity tab reading them
+  (calls, failures, median and 95th percentile latency, tokens, by purpose) beside the list of fields the app
+  filled on its own, each with its clause and confidence.
+- Twenty returns at most 200 rows per query whatever `first` asks for. Thirty-five versions have more than 200
+  clauses, so the typing, parties, digest, obligations and facts-refresh passes had seen only their first 200.
+  Every per-version and per-contract list now walks the cursor (`src/utils/page-all.util.ts`), and those
+  versions were run again.
+- Counterparty consolidation shipped as its own page; see `consolidation.md`.
+
+Known limits:
 
 - Search is a conjunction of `ilike` patterns, not a ranking. The filter API in this Twenty version rejects the
-  `search` operand on `searchVector` (allowed: eq, neq, is), and the generated client does not expose the global
-  `search` query, so ranked full-text search over clauses is available in the command menu but not yet to the tools.
+  `search` operand on `searchVector`, and the generated client does not expose the global `search` query.
   Upstream ask #6.
-- Clause types come from heading rules, then a short list of body phrases. Unheaded clauses in older paper mostly
-  land in Other until the model pass runs, and that pass has not yet been exercised against a live key.
-- Facts other than parties are rules only. Party names are tidied (`PLUG POWER INC.` becomes `Plug Power Inc.`) but not
-  consolidated across contracts; the same company can appear under two spellings until v2.
+- The app's own budget is 500 requests a minute. Repository-wide scripts pace themselves and retry; a model pass
+  started by hand while one runs will see 500s from the rate limiter.
+- One version, `Limited Liability Agreement`, times out at the model and has no digest.
 - Scanned exhibits segment into blocks (`fallback: true`) with coverage reported.
 
-## Not in v0 (updated)
+## Not yet
 
-Embeddings and semantic search (sidecar, v1). Entity consolidation (v2). Model-assisted clause typing beyond
-the rules.
+Embeddings and semantic search (sidecar). Thisness behind consolidation. Clause-library deviation checks.

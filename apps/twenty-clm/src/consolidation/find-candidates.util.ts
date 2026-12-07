@@ -40,10 +40,10 @@ const placeholderReason = (name: string, domain: string | null): string | null =
 export const findCandidates = async (): Promise<Candidates> => {
   const client = new CoreApiClient({ runAs: 'application' });
   const [{ companies }, { people }, { contracts }, { documentVersions }, { documentEntities }] = await Promise.all([
-    client.query({ companies: { __args: { first: PAGE, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, name: true, createdAt: true, domainName: { primaryLinkUrl: true } } } } }),
-    client.query({ people: { __args: { first: 2000, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, createdAt: true, name: { firstName: true, lastName: true }, companyId: true } } } }),
-    client.query({ contracts: { __args: { first: PAGE }, edges: { node: { id: true, name: true, counterpartyId: true, counterpartyContactId: true } } } }),
-    client.query({ documentVersions: { __args: { first: PAGE }, edges: { node: { id: true, contractId: true } } } }),
+    pageAll((after) => client.query({ companies: { __args: { first: PAGE, after, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, name: true, createdAt: true, domainName: { primaryLinkUrl: true } } }, pageInfo: PAGE_INFO } }).then((r) => r.companies)).then((edges) => ({ companies: { edges } })),
+    pageAll((after) => client.query({ people: { __args: { first: PAGE, after, orderBy: [{ createdAt: 'AscNullsLast' }] }, edges: { node: { id: true, createdAt: true, name: { firstName: true, lastName: true }, companyId: true } }, pageInfo: PAGE_INFO } }).then((r) => r.people)).then((edges) => ({ people: { edges } })),
+    pageAll((after) => client.query({ contracts: { __args: { first: PAGE, after }, edges: { node: { id: true, name: true, counterpartyId: true, counterpartyContactId: true } }, pageInfo: PAGE_INFO } }).then((r) => r.contracts)).then((edges) => ({ contracts: { edges } })),
+    pageAll((after) => client.query({ documentVersions: { __args: { first: PAGE, after }, edges: { node: { id: true, contractId: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentVersions)).then((edges) => ({ documentVersions: { edges } })),
     pageAll((after) => client.query({ documentEntities: { __args: { filter: { entityType: { eq: 'PARTY' } }, first: PAGE, after }, edges: { node: { documentVersionId: true, normalizedValue: true, value: true, aliases: true } }, pageInfo: PAGE_INFO } }).then((r) => r.documentEntities)).then((edges) => ({ documentEntities: { edges } })),
   ]);
   const contractRows = (contracts?.edges ?? []).map((e) => e.node);
@@ -82,7 +82,9 @@ export const findCandidates = async (): Promise<Candidates> => {
   // Only clusters that touch a contract matter to a CLM; Twenty's own duplicate detection covers the rest.
   const touches = (records: { contracts: ContractRef[] }[]) => records.some((r) => r.contracts.length > 0);
   const strip = ({ key: _key, ...rest }: (typeof companyRecords)[number]): CandidateRecord => rest;
-  const companyClusters: Cluster[] = clusterByKey(companyRecords).filter(touches).map((g) => ({ kind: 'company', key: g[0].key, suggestedWinnerId: suggestWinner(g), records: g.map(strip) }));
+  // A placeholder is listed for removal, never offered as a merge partner.
+  const realCompanies = companyRecords.filter((c) => !placeholderReason(c.name, c.domain));
+  const companyClusters: Cluster[] = clusterByKey(realCompanies).filter(touches).map((g) => ({ kind: 'company', key: g[0].key, suggestedWinnerId: suggestWinner(g), records: g.map(strip) }));
   const peopleClusters: Cluster[] = clusterByKey(personRecords).filter(touches).map((g) => ({ kind: 'person', key: g[0].key, suggestedWinnerId: suggestWinner(g), records: g.map(({ key: _key, companyId: _c, ...rest }) => rest) }));
 
   const personByKey = new Map<string, (typeof personRecords)[number]>();

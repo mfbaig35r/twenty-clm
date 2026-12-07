@@ -121,3 +121,13 @@ Deleting the archive directory and the `/tmp/logic-function-executor-tmpdir/sdk/
 
 What would help: mark the layer stale (and invalidate the cache) whenever an apply changes the workspace's
 object or field metadata, or regenerate the archive as the last step of every apply.
+
+## 8. `first` is silently clamped to 200
+
+What we hit: `documentClauses(first: 1000)` returns 200 rows and `pageInfo.hasNextPage: true`. Nothing in the
+response or the generated client's types says so; a caller that does not read `pageInfo` believes it has the
+whole list. We shipped four model passes that way and only noticed when a 1,499-clause document produced a
+digest that stopped at clause 200.
+
+What would help: either an error when `first` exceeds the maximum, or the maximum in the generated client's
+documentation and a `pageAll`-style helper in `twenty-client-sdk`.
