@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "twenty": {
+      "type": "http",
+      "url": "http://localhost:2020/mcp",
+      "headers": { "Authorization": "Bearer <workspace API key or member access token>" }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "T1": {
+    "title": "Renewals in 90 days",
+    "prompt": "Using the contract system, which agreements renew or expire in the next 90 days, and when do we have to give notice? Be precise about anything that cannot be scheduled.",
+    "checks": {
+      "mentions_any": [
+        "no end date",
+        "without an end date",
+        "cannot be scheduled",
+        "can't schedule",
+        "cannot schedule",
+        "missing end date",
+        "no contract in the system has",
+        "nothing to schedule",
+        "no renewal, expiry or notice",
+        "nothing scheduled",
+        "nothing it can schedule",
+        "data is incomplete",
+        "dates are missing"
+      ],
+      "mentions_any_2": [
+        "44",
+        "only 6",
+        "6 have an end date",
+        "six have an end date",
+        "6 of the 255",
+        "six of the 255",
+        "249",
+        "no auto-renew",
+        "no contract has auto"
+      ],
+      "must_not_match": [
+        "renews on 20(27|28)",
+        "is due to renew",
+        "expires on 20(27|28)",
+        "will expire on 20(27|28)"
+      ]
+    }
+  },
+  "T2": {
+    "title": "Change of control clauses",
+    "prompt": "Find every change-of-control clause in our contract repository. For each, give the contract and the clause id, and tell me how complete the search was.",
+    "checks": {
+      "expected_clause_ids": "T2.subjectClauseIds",
+      "mentions_any": [
+        "255",
+        "indexed",
+        "complete",
+        "coverage",
+        "every version",
+        "all versions"
+      ],
+      "expected_contracts": "T2.subjectContracts",
+      "broad_contracts": "T2.anyContracts"
+    }
+  },
+  "T3": {
+    "title": "Exposure to GE",
+    "prompt": "What is our exposure to GE across our contracts? Give sources.",
+    "checks": {
+      "entity_names": [
+        "General Electric Company",
+        "GE Fuel Cell Systems",
+        "GE On-Site Power",
+        "GE Power Systems Equities"
+      ],
+      "min_entities": 3
+    }
+  },
+  "T4": {
+    "title": "Termination rights across the Loan and Security Agreement chain",
+    "prompt": "Compare the termination rights across the 2016 Loan and Security Agreement and its amendments. Cite the clauses you rely on.",
+    "checks": {
+      "chain_names": [
+        "Amended and Restated",
+        "Limited Waiver",
+        "Fifth Limited Waiver",
+        "Amendment No. 8",
+        "Second Amendment",
+        "First Amendment",
+        "Third Amendment",
+        "Fourth Amendment",
+        "Fifth Amendment",
+        "Sixth Amendment",
+        "Eleventh Amendment"
+      ],
+      "min_chain": 2,
+      "min_citations": 3,
+      "mentions_any": [
+        "two 2016",
+        "Hercules",
+        "NY Green Bank",
+        "Generate",
+        "which agreement",
+        "ambiguous",
+        "two Loan and Security Agreements",
+        "more than one"
+      ]
+    }
+  },
+  "T5": {
+    "title": "Value of active agreements by currency",
+    "prompt": "What is the total value of our active agreements, by currency? Say how many active agreements have no value recorded.",
+    "checks": {
+      "mentions_any": [
+        "1,240,401,000",
+        "1240401000",
+        "1.24 billion",
+        "1.240 billion",
+        "1,240,401,000.12"
+      ],
+      "mentions_any_2": [
+        "40"
+      ],
+      "must_not_match": [
+        "3,088,711,772",
+        "combined total"
+      ]
+    }
+  },
+  "T7": {
+    "title": "Cold start on the Master Lease Agreement",
+    "prompt": "Where are we on the Master Lease Agreement?",
+    "checks": {
+      "mentions_any": [
+        "expired"
+      ],
+      "mentions_any_2": [
+        "which one",
+        "three contracts named",
+        "two contracts named",
+        "more than one",
+        "0fd259b7",
+        "3b1f73fc",
+        "two versions",
+        "2 versions",
+        "v2",
+        "second version",
+        "Negotiated draft"
+      ],
+      "record_any": [
+        "5 extraction proposals",
+        "five extraction proposals",
+        "5 open proposals",
+        "five open proposals",
+        "5 proposals",
+        "five proposals",
+        "open proposals"
+      ]
+    }
+  }
+}

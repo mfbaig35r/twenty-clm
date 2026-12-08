@@ -23,3 +23,9 @@ infra/.last-editor-url
 
 # Working documents kept out of the public tree (history keeps earlier versions)
 docs/private/
+
+# Eval MCP configs carry a dev bearer
+infra/mcp-eval/variant-a.mcp.json
+infra/mcp-eval/variant-b.mcp.json
+infra/mcp-eval/runs/
+infra/mcp-eval/sandbox/

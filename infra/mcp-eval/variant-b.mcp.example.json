@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "twenty-clm": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/twenty-clm/apps/clm-mcp/dist/index.js"],
+      "env": {
+        "TWENTY_URL": "http://localhost:2020",
+        "TWENTY_EMAIL": "<member email>",
+        "TWENTY_PASSWORD": "<member password>"
+      }
+    }
+  }
+}

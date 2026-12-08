@@ -58,10 +58,17 @@ const live = contracts.filter((c) => LIVE.has(c.status));
 
 const cocSubject = await list(
   'documentClauses',
-  'id contractId documentVersionId clauseType subject heading',
+  'id contractId documentVersionId clauseType subject heading contract { name }',
   '{ subject: { ilike: "%change of control%" } }',
 );
 const cocText = await count('documentClauses', '{ text: { ilike: "%change of control%" } }');
+// The broad set: any clause whose text, heading or subject carries either spelling of the concept. Answers that
+// reach beyond the subject-labelled clauses are scored against this, not penalised.
+const cocAny = await list(
+  'documentClauses',
+  'id contractId contract { name }',
+  '{ or: [ { text: { ilike: "%change of control%" } }, { text: { ilike: "%change in control%" } }, { heading: { ilike: "%change of control%" } }, { heading: { ilike: "%change in control%" } }, { subject: { ilike: "%change of control%" } }, { subject: { ilike: "%change in control%" } } ] }',
+);
 const cocHeading = await count('documentClauses', '{ heading: { ilike: "%change of control%" } }');
 
 const money = contracts.reduce(
@@ -130,9 +137,14 @@ const expected = {
     subjectClauses: cocSubject.length,
     subjectContracts: new Set(cocSubject.map((c) => c.contractId)).size,
     subjectClauseIds: cocSubject.map((c) => c.id).sort(),
+    subjectContractIds: [...new Set(cocSubject.map((c) => c.contractId))].sort(),
+    subjectContracts: [...new Map(cocSubject.map((c) => [c.contractId, { id: c.contractId, name: c.contract?.name ?? '' }])).values()].sort((a, b) => a.id.localeCompare(b.id)),
     subjectTypeCounts: byKey(cocSubject, (c) => c.clauseType),
     headingClauses: cocHeading,
     textClauses: cocText,
+    anyClauses: cocAny.length,
+    anyContractIds: [...new Set(cocAny.map((c) => c.contractId))].sort(),
+    anyContracts: [...new Map(cocAny.map((c) => [c.contractId, { id: c.contractId, name: c.contract?.name ?? '' }])).values()].sort((a, b) => a.id.localeCompare(b.id)),
   },
   T3: { geEntities: geEntities.sort((a, b) => b.contracts - a.contracts) },
   T4: { loanAndSecurityChain: loan },
