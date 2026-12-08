@@ -110,7 +110,7 @@ describe('server', () => {
         match: 'phrase',
         latestOnly: true,
         limit: 1,
-        excerptChars: 300,
+        detail: 'compact',
       },
     });
     expect(payload.items).toEqual([

@@ -180,6 +180,11 @@ const handler = async (event: unknown) => {
       message: `${d.name} (${d.id}): ${d.reason}`,
     });
   warnings.push({
+    code: 'dates_from_fields_only',
+    message:
+      'Deadlines derive from the recorded end date, notice period and auto-renew flag. A term or renewal clause may state dates the fields lack: search clauses of type TERM or TERMINATION for "renew" to read them',
+  });
+  warnings.push({
     code: 'date_semantics',
     message: `Deadlines compared on the UTC calendar date ${asOf ?? today()}; notice = end date minus notice period; auto-renewing contracts have no expiry deadline`,
   });
@@ -199,7 +204,7 @@ export default defineLogicFunction({
   universalIdentifier: '2f38fab7-ebb2-4322-8ecb-dbaef57faadc',
   name: 'renewals-upcoming',
   description:
-    'get_renewals: notice and expiry deadlines within a window over live contracts, computed from end date, notice period and auto-renew on the server, with missed notices, unscheduled contracts and whether the daily sweep already created an obligation.',
+    'get_renewals: notice and expiry deadlines within a window over live contracts, computed from end date, notice period and auto-renew on the server, with missed notices, unscheduled contracts and whether the daily sweep already created an obligation. Fields only: term clauses may hold dates the fields lack.',
   timeoutSeconds: 60,
   handler,
   httpRouteTriggerSettings: {

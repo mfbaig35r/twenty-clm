@@ -55,15 +55,29 @@ const inputSchema = {
     .string()
     .optional()
     .describe('next_cursor from the previous page of the same query'),
-  excerpt_chars: z.number().int().min(120).max(1000).default(300),
+  excerpt_chars: z
+    .number()
+    .int()
+    .min(40)
+    .max(1000)
+    .optional()
+    .describe(
+      'Excerpt length; defaults to 100 in compact mode and 200 in full',
+    ),
+  detail: z
+    .enum(['compact', 'full'])
+    .default('compact')
+    .describe(
+      'compact (default): id, contract, version number, path, heading, type, subject, where it matched and a short excerpt; full: adds version name and intent, the origins of type and subject, and character offsets',
+    ),
 };
 
 export const searchClauses: ToolSpec<typeof inputSchema> = {
   name: 'search_clauses',
   title: 'Search clauses',
   description: [
-    'Returns clause hits (clause id, contract, version and its intent, path, heading, type with whether rules or the model typed it, subject, where the match was found, an excerpt around the match, offsets) with an exact total, a cursor, and a coverage block that says how many versions the search covered and whether a claim of absence is supported.',
-    'Use it to find clause language or concepts across contracts; do not use it for whole clause text (get_clause_evidence) or for contract metadata (search_contracts). Matching is by pattern, not meaning: reworded clauses are missed, and when coverage.claim_of_absence_supported is false an empty result means "not found where indexed", never "absent". Change of control, exclusivity, most-favoured-nation and similar concepts are subjects, not clause_types.',
+    'Returns compact clause hits (clause id, contract, version number, path, heading, type, subject, where the match was found, a short excerpt) with an exact total, a cursor, and a coverage block that says how many versions the search covered and whether a claim of absence is supported; detail=full adds version intent, the origins of type and subject, and offsets.',
+    'Use it to find clause language or concepts across contracts and to page to completeness cheaply; do not use it for whole clause text (get_clause_evidence) or for contract metadata (search_contracts). Matching is by pattern, not meaning: reworded clauses are missed, and when coverage.claim_of_absence_supported is false an empty result means "not found where indexed", never "absent". Change of control, exclusivity, most-favoured-nation and similar concepts are subjects, not clause_types.',
   ].join(' '),
   inputSchema,
   annotations: READ_ONLY,
@@ -83,6 +97,7 @@ export const searchClauses: ToolSpec<typeof inputSchema> = {
         limit: args.limit,
         after,
         excerptChars: args.excerpt_chars,
+        detail: args.detail,
       }),
     )) as {
       hits: unknown[];

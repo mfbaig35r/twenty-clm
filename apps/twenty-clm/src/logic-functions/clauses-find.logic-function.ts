@@ -34,13 +34,16 @@ type Input = {
   limit?: number;
   after?: string;
   excerptChars?: number;
+  /** `compact` (default): what a citation and a next call need; `full`: every field, for reading in place. */
+  detail?: 'compact' | 'full';
 };
 
 const MAX_LIMIT = 50;
 const DEFAULT_LIMIT = 20;
 const MIN_EXCERPT = 120;
 const MAX_EXCERPT = 1000;
-const DEFAULT_EXCERPT = 300;
+const DEFAULT_EXCERPT = 200;
+const COMPACT_EXCERPT = 100;
 const MAX_WORDS = 8;
 
 const words = (q?: string) =>
@@ -113,12 +116,14 @@ const handler = async (event: unknown) => {
   const input = routeBody<Input>(event);
   const warnings: Warning[] = [];
   const limit = clampLimit(input.limit, DEFAULT_LIMIT, MAX_LIMIT);
+  const detail = input.detail === 'full' ? 'full' : 'compact';
   const excerptChars = clampLimit(
     input.excerptChars,
-    DEFAULT_EXCERPT,
+    detail === 'full' ? DEFAULT_EXCERPT : COMPACT_EXCERPT,
     MAX_EXCERPT,
   );
-  const chars = Math.max(MIN_EXCERPT, excerptChars);
+  const chars =
+    detail === 'full' ? Math.max(MIN_EXCERPT, excerptChars) : excerptChars;
   const requestedTypes = [
     ...(input.clauseTypes ?? []),
     ...(input.clauseType ? [input.clauseType] : []),
@@ -221,22 +226,15 @@ const handler = async (event: unknown) => {
     const inSubject =
       !!needle &&
       (node.subject ?? '').toLowerCase().includes(needle.toLowerCase());
-    return {
+    const compact = {
       clauseId: node.id,
       contractId: node.contract?.id ?? null,
       contract: node.contract?.name ?? null,
-      version: node.documentVersion?.name ?? null,
-      versionId: node.documentVersionId ?? null,
       versionNumber: node.documentVersion?.versionNumber ?? null,
-      documentIntent: node.documentVersion?.documentIntent ?? null,
       clausePath: node.clausePath,
-      heading: node.heading,
+      heading: node.heading || null,
       clauseType: node.clauseType,
-      typeSource: node.typeSource ?? null,
       subject: node.subject || null,
-      subjectSource: node.subjectSource ?? null,
-      charStart: node.charStart,
-      charEnd: node.charEnd,
       matchedIn: needle
         ? ([
             inSubject && 'subject',
@@ -245,6 +243,17 @@ const handler = async (event: unknown) => {
           ].filter(Boolean) as string[])
         : [],
       excerpt,
+    };
+    if (detail === 'compact') return compact;
+    return {
+      ...compact,
+      version: node.documentVersion?.name ?? null,
+      versionId: node.documentVersionId ?? null,
+      documentIntent: node.documentVersion?.documentIntent ?? null,
+      typeSource: node.typeSource ?? null,
+      subjectSource: node.subjectSource ?? null,
+      charStart: node.charStart,
+      charEnd: node.charEnd,
     };
   });
 
@@ -256,7 +265,7 @@ const handler = async (event: unknown) => {
         : 'Every word must occur somewhere in the clause text; this is a conjunction, not a ranking',
   });
 
-  const { items: _items, ...envelope } = listEnvelope(
+  const { items, ...envelope } = listEnvelope(
     hits,
     documentClauses?.totalCount ?? null,
     documentClauses?.pageInfo?.hasNextPage
@@ -267,8 +276,9 @@ const handler = async (event: unknown) => {
   return {
     query: input.query ?? '',
     match,
-    count: hits.length,
-    hits,
+    detail,
+    count: items.length,
+    hits: items,
     ...envelope,
     coverage: coverageBlock(scopeLabel, scopeVersions, false),
   };

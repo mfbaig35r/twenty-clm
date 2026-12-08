@@ -10,6 +10,15 @@ function validateEnvironmentOrThrow(): { apiUrl: string; apiKey: string } {
         'Or set them in vitest env config.',
     );
   }
+  // setup() uninstalls the app, which drops every CLM record in the workspace. That is fine on the disposable
+  // test instance and catastrophic on the dev workspace with the seeded repository (it happened on 8 December).
+  const disposable = /:2021(\/|$)/.test(apiUrl) || /test/i.test(apiUrl);
+  if (!disposable && process.env.TWENTY_INTEGRATION_ALLOW_REINSTALL !== 'yes') {
+    throw new Error(
+      `Refusing to run integration tests against ${apiUrl}: they uninstall and reinstall the app, which deletes every CLM record. ` +
+        'Point TWENTY_API_URL at the test instance (:2021), or set TWENTY_INTEGRATION_ALLOW_REINSTALL=yes if you really mean it.',
+    );
+  }
 
   return { apiUrl, apiKey };
 }

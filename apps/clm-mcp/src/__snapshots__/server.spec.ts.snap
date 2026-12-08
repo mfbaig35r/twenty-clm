@@ -228,7 +228,7 @@ exports[`server > lists six read-only tools whose contract is frozen in the snap
       "openWorldHint": false,
       "readOnlyHint": true,
     },
-    "description": "Returns clause hits (clause id, contract, version and its intent, path, heading, type with whether rules or the model typed it, subject, where the match was found, an excerpt around the match, offsets) with an exact total, a cursor, and a coverage block that says how many versions the search covered and whether a claim of absence is supported. Use it to find clause language or concepts across contracts; do not use it for whole clause text (get_clause_evidence) or for contract metadata (search_contracts). Matching is by pattern, not meaning: reworded clauses are missed, and when coverage.claim_of_absence_supported is false an empty result means "not found where indexed", never "absent". Change of control, exclusivity, most-favoured-nation and similar concepts are subjects, not clause_types.",
+    "description": "Returns compact clause hits (clause id, contract, version number, path, heading, type, subject, where the match was found, a short excerpt) with an exact total, a cursor, and a coverage block that says how many versions the search covered and whether a claim of absence is supported; detail=full adds version intent, the origins of type and subject, and offsets. Use it to find clause language or concepts across contracts and to page to completeness cheaply; do not use it for whole clause text (get_clause_evidence) or for contract metadata (search_contracts). Matching is by pattern, not meaning: reworded clauses are missed, and when coverage.claim_of_absence_supported is false an empty result means "not found where indexed", never "absent". Change of control, exclusivity, most-favoured-nation and similar concepts are subjects, not clause_types.",
     "input": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "properties": {
@@ -273,10 +273,19 @@ exports[`server > lists six read-only tools whose contract is frozen in the snap
           "description": "next_cursor from the previous page of the same query",
           "type": "string",
         },
+        "detail": {
+          "default": "compact",
+          "description": "compact (default): id, contract, version number, path, heading, type, subject, where it matched and a short excerpt; full: adds version name and intent, the origins of type and subject, and character offsets",
+          "enum": [
+            "compact",
+            "full",
+          ],
+          "type": "string",
+        },
         "excerpt_chars": {
-          "default": 300,
+          "description": "Excerpt length; defaults to 100 in compact mode and 200 in full",
           "maximum": 1000,
-          "minimum": 120,
+          "minimum": 40,
           "type": "integer",
         },
         "latest_only": {
@@ -374,7 +383,7 @@ exports[`server > lists six read-only tools whose contract is frozen in the snap
       "openWorldHint": false,
       "readOnlyHint": true,
     },
-    "description": "Returns the notice and expiry deadlines falling within a window, computed on the server from each live contract’s end date, notice period and auto-renew flag, in date order, each with days_until, whether the notice was already missed, and whether the daily sweep has an obligation for it; warnings name the live contracts that have no end date and so cannot be scheduled, and any contract whose dates are defective. Use it for "what renews or expires soon"; do not infer deadlines from search_contracts rows yourself. An empty list with an unscheduled_contracts warning means the dates are missing, not that nothing is due.",
+    "description": "Returns the notice and expiry deadlines falling within a window, computed on the server from each live contract’s end date, notice period and auto-renew flag, in date order, each with days_until, whether the notice was already missed, and whether the daily sweep has an obligation for it; warnings name the live contracts that have no end date and so cannot be scheduled, and any contract whose dates are defective. Use it for "what renews or expires soon"; do not infer deadlines from search_contracts rows yourself. It reads recorded fields only: an empty list with an unscheduled_contracts warning means the dates are missing, not that nothing is due, and a term or renewal clause may state dates the fields lack (search_clauses, clause_types TERM and TERMINATION, query "renew").",
     "input": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "properties": {

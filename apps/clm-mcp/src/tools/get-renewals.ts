@@ -39,7 +39,7 @@ export const getRenewals: ToolSpec<typeof inputSchema> = {
   title: 'Get renewals',
   description: [
     'Returns the notice and expiry deadlines falling within a window, computed on the server from each live contract’s end date, notice period and auto-renew flag, in date order, each with days_until, whether the notice was already missed, and whether the daily sweep has an obligation for it; warnings name the live contracts that have no end date and so cannot be scheduled, and any contract whose dates are defective.',
-    'Use it for "what renews or expires soon"; do not infer deadlines from search_contracts rows yourself. An empty list with an unscheduled_contracts warning means the dates are missing, not that nothing is due.',
+    'Use it for "what renews or expires soon"; do not infer deadlines from search_contracts rows yourself. It reads recorded fields only: an empty list with an unscheduled_contracts warning means the dates are missing, not that nothing is due, and a term or renewal clause may state dates the fields lack (search_clauses, clause_types TERM and TERMINATION, query "renew").',
   ].join(' '),
   inputSchema,
   annotations: READ_ONLY,
