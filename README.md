@@ -77,6 +77,13 @@ Open http://localhost:2020, sign in as the seeded user (`tim@apple.dev`), and lo
 clause layer label, digest and propose on upload, set AI_PROVIDER and AI_API_KEY under Settings > Apps > Twenty CLM >
 Setup (`anthropic`, or `openai` with any Chat Completions endpoint via AI_BASE_URL); without a key the rules run alone.
 
+## Back up the dev database first
+
+The local Twenty keeps its Postgres in the `twenty-app-dev-data` volume and nothing backs it up. `infra/backup-dev-db.sh`
+dumps it to `infra/backups/` (ignored by git, newest 14 kept) and `--restore FILE` loads one back. Run it before
+`twenty app apply`, a reseed, or the integration tests: those tests uninstall the app, which deletes every CLM
+record, and they now refuse any workspace but the test instance for that reason.
+
 ## Tests and checks
 
 ```sh

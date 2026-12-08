@@ -29,3 +29,6 @@ infra/mcp-eval/variant-a.mcp.json
 infra/mcp-eval/variant-b.mcp.json
 infra/mcp-eval/runs/
 infra/mcp-eval/sandbox/
+
+# Dev database dumps
+infra/backups/
