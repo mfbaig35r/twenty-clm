@@ -2,92 +2,283 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { CLAUSE_TYPES, type ClauseType } from 'src/clauses/clause-types';
-import { routeBody } from 'src/utils/route-body.util';
+import {
+  coverageBlock,
+  type VersionIndexRow,
+} from 'src/clauses/clause-coverage.util';
+import { excerptAround } from 'src/clauses/excerpt-around.util';
+import {
+  badRequest,
+  clampLimit,
+  listEnvelope,
+  type Warning,
+} from 'src/portfolio/list-envelope.util';
 import { escapeLike } from 'src/utils/escape-like.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { routeBody } from 'src/utils/route-body.util';
 
 type Input = {
   query?: string;
-  contractId?: string;
+  /** `phrase` matches the words in order (default); `all_words` matches each word anywhere in the clause. */
+  match?: 'phrase' | 'all_words';
+  /** One type, kept for the workspace assistant's tool; `clauseTypes` is the list form. */
   clauseType?: string;
+  clauseTypes?: string[];
+  /** Matched case-insensitively against the clause's subject, the few words naming what it regulates. */
+  subject?: string;
+  contractId?: string;
+  versionId?: string;
+  /** Default true: only the latest version of each contract. False searches every stored version. */
+  latestOnly?: boolean;
+  matterId?: string;
   limit?: number;
+  after?: string;
+  excerptChars?: number;
 };
+
+const MAX_LIMIT = 50;
+const DEFAULT_LIMIT = 20;
+const MIN_EXCERPT = 120;
+const MAX_EXCERPT = 1000;
+const DEFAULT_EXCERPT = 300;
+const MAX_WORDS = 8;
 
 const words = (q?: string) =>
   (q ?? '')
     .split(/\s+/)
     .map((w) => w.trim())
     .filter((w) => w.length > 1)
-    .slice(0, 8);
+    .slice(0, MAX_WORDS);
+
+type VersionRow = VersionIndexRow & {
+  id: string;
+  contractId: string | null;
+  versionNumber: number | null;
+};
+
+/** The versions a search covers, and which of them are the latest of their contract. */
+const versionsInScope = async (
+  client: CoreApiClient,
+  input: Pick<Input, 'contractId' | 'versionId' | 'matterId'>,
+): Promise<VersionRow[]> => {
+  const and: Record<string, unknown>[] = [];
+  if (input.versionId) and.push({ id: { eq: input.versionId } });
+  if (input.contractId) and.push({ contractId: { eq: input.contractId } });
+  if (input.matterId) and.push({ matterId: { eq: input.matterId } });
+  const edges = await pageAll((after) =>
+    client
+      .query({
+        documentVersions: {
+          __args: { filter: and.length ? { and } : {}, first: PAGE, after },
+          pageInfo: PAGE_INFO,
+          edges: {
+            node: {
+              id: true,
+              contractId: true,
+              versionNumber: true,
+              clauseCount: true,
+              clauseCoverage: true,
+            },
+          },
+        },
+      })
+      .then((r) => r.documentVersions),
+  );
+  return edges.map(({ node }) => ({
+    id: node.id,
+    contractId: node.contractId ?? null,
+    versionNumber: node.versionNumber ?? null,
+    clauseCount: node.clauseCount ?? null,
+    clauseCoverage: node.clauseCoverage ?? null,
+  }));
+};
+
+const latestOf = (versions: readonly VersionRow[]): VersionRow[] => {
+  const byContract = new Map<string, VersionRow>();
+  for (const v of versions) {
+    const key = v.contractId ?? v.id;
+    const current = byContract.get(key);
+    if (!current || (v.versionNumber ?? 0) > (current.versionNumber ?? 0))
+      byContract.set(key, v);
+  }
+  return [...byContract.values()];
+};
 
 /**
- * find_clauses: full-text search over clauses, optionally within one contract or one clause type.
- * Runs as the calling member within the app's role, so it sees what they may see. Every hit carries the
- * contract, the version, the clause path and the offsets, so the answer can cite it.
+ * find_clauses: clause-level search over the repository with the coverage it ran against. Runs as the calling
+ * member within the app's role, so it sees what they may see. Every hit carries the contract, the version, the
+ * clause path and the offsets, so the answer can cite it; the full text is one get_clause call away.
  */
 const handler = async (event: unknown) => {
   const input = routeBody<Input>(event);
-  const limit = Math.min(Math.max(1, input.limit ?? 10), 50);
-  const clauseType =
-    input.clauseType &&
-    (CLAUSE_TYPES as readonly string[]).includes(input.clauseType)
-      ? (input.clauseType as ClauseType)
-      : undefined;
+  const warnings: Warning[] = [];
+  const limit = clampLimit(input.limit, DEFAULT_LIMIT, MAX_LIMIT);
+  const excerptChars = clampLimit(
+    input.excerptChars,
+    DEFAULT_EXCERPT,
+    MAX_EXCERPT,
+  );
+  const chars = Math.max(MIN_EXCERPT, excerptChars);
+  const requestedTypes = [
+    ...(input.clauseTypes ?? []),
+    ...(input.clauseType ? [input.clauseType] : []),
+  ];
+  const unknownTypes = requestedTypes.filter(
+    (t) => !(CLAUSE_TYPES as readonly string[]).includes(t),
+  );
+  if (unknownTypes.length)
+    return badRequest('Unknown clause types', {
+      unknown: unknownTypes,
+      allowed: CLAUSE_TYPES,
+    });
+  const types = [...new Set(requestedTypes)] as ClauseType[];
+  const latestOnly = input.latestOnly !== false;
+  const match = input.match === 'all_words' ? 'all_words' : 'phrase';
+  const phrase = (input.query ?? '').replace(/\s+/g, ' ').trim();
+  const terms = words(input.query);
+
   const client = new CoreApiClient();
+  const allVersions = await versionsInScope(client, input);
+  const scopeVersions =
+    latestOnly && !input.versionId ? latestOf(allVersions) : allVersions;
+  const scopeLabel = input.versionId
+    ? 'one version'
+    : input.contractId
+      ? `${latestOnly ? 'latest version' : `${scopeVersions.length} versions`} of one contract`
+      : `${latestOnly ? 'latest version' : 'every version'} of ${latestOf(allVersions).length} contracts${input.matterId ? ' in the matter' : ''}`;
+
+  const and: Record<string, unknown>[] = [];
+  if (phrase && match === 'phrase') {
+    const like = `%${escapeLike(phrase)}%`;
+    and.push({
+      or: [
+        { text: { ilike: like } },
+        { heading: { ilike: like } },
+        { subject: { ilike: like } },
+      ],
+    });
+  } else {
+    for (const w of terms) and.push({ text: { ilike: `%${escapeLike(w)}%` } });
+  }
+  if (input.subject?.trim())
+    and.push({ subject: { ilike: `%${escapeLike(input.subject.trim())}%` } });
+  if (types.length) and.push({ clauseType: { in: types } });
+  if (input.versionId) and.push({ documentVersionId: { eq: input.versionId } });
+  else if (latestOnly)
+    and.push({ documentVersionId: { in: scopeVersions.map((v) => v.id) } });
+  else if (input.contractId) and.push({ contractId: { eq: input.contractId } });
+  else if (input.matterId) and.push({ matterId: { eq: input.matterId } });
+
+  if (and.length === 0 || (!phrase && !input.subject && !types.length))
+    warnings.push({
+      code: 'broad_query',
+      message:
+        'No query, subject or type given; results are the first clauses in document order',
+    });
+
   const { documentClauses } = await client.query({
     documentClauses: {
       __args: {
-        // Every word must appear in the clause text. The workspace's ranked search also covers clauses (their text is a
-        // searchable field); the filter API only exposes pattern matching, so this is a conjunction, not a ranking.
-        filter: {
-          and: [
-            ...words(input.query).map((w) => ({
-              text: { ilike: `%${escapeLike(w)}%` },
-            })),
-            ...(input.contractId
-              ? [{ contractId: { eq: input.contractId } }]
-              : []),
-            ...(clauseType ? [{ clauseType: { eq: clauseType } }] : []),
-          ],
-        },
+        filter: and.length ? { and } : {},
         orderBy: [{ contractId: 'AscNullsLast' }, { ordinal: 'AscNullsLast' }],
         first: limit,
+        ...(input.after ? { after: input.after } : {}),
       },
+      totalCount: true,
+      pageInfo: PAGE_INFO,
       edges: {
         node: {
           id: true,
           clausePath: true,
           heading: true,
           clauseType: true,
+          typeSource: true,
+          subject: true,
+          subjectSource: true,
           text: true,
           charStart: true,
           charEnd: true,
           documentVersionId: true,
           contract: { id: true, name: true },
-          documentVersion: { name: true, versionNumber: true },
+          documentVersion: {
+            name: true,
+            versionNumber: true,
+            documentIntent: true,
+          },
         },
       },
     },
   });
-  const hits = (documentClauses?.edges ?? []).map(({ node }) => ({
-    clauseId: node.id,
-    contractId: node.contract?.id ?? null,
-    contract: node.contract?.name ?? null,
-    version: node.documentVersion?.name ?? null,
-    clausePath: node.clausePath,
-    heading: node.heading,
-    clauseType: node.clauseType,
-    charStart: node.charStart,
-    charEnd: node.charEnd,
-    excerpt: (node.text ?? '').slice(0, 600),
-  }));
-  return { query: input.query ?? '', count: hits.length, hits };
+
+  const needle = phrase || terms[0];
+  const hits = (documentClauses?.edges ?? []).map(({ node }) => {
+    const text = node.text ?? '';
+    const { excerpt, matchedAt } = excerptAround(text, needle, chars);
+    const inText = matchedAt !== null;
+    const inHeading =
+      !!needle &&
+      (node.heading ?? '').toLowerCase().includes(needle.toLowerCase());
+    const inSubject =
+      !!needle &&
+      (node.subject ?? '').toLowerCase().includes(needle.toLowerCase());
+    return {
+      clauseId: node.id,
+      contractId: node.contract?.id ?? null,
+      contract: node.contract?.name ?? null,
+      version: node.documentVersion?.name ?? null,
+      versionId: node.documentVersionId ?? null,
+      versionNumber: node.documentVersion?.versionNumber ?? null,
+      documentIntent: node.documentVersion?.documentIntent ?? null,
+      clausePath: node.clausePath,
+      heading: node.heading,
+      clauseType: node.clauseType,
+      typeSource: node.typeSource ?? null,
+      subject: node.subject || null,
+      subjectSource: node.subjectSource ?? null,
+      charStart: node.charStart,
+      charEnd: node.charEnd,
+      matchedIn: needle
+        ? ([
+            inSubject && 'subject',
+            inHeading && 'heading',
+            inText && 'text',
+          ].filter(Boolean) as string[])
+        : [],
+      excerpt,
+    };
+  });
+
+  warnings.push({
+    code: 'pattern_match',
+    message:
+      match === 'phrase'
+        ? 'Matches the phrase as written in clause text, heading or subject by pattern, not by meaning; synonyms and reworded clauses are not found'
+        : 'Every word must occur somewhere in the clause text; this is a conjunction, not a ranking',
+  });
+
+  const { items: _items, ...envelope } = listEnvelope(
+    hits,
+    documentClauses?.totalCount ?? null,
+    documentClauses?.pageInfo?.hasNextPage
+      ? documentClauses.pageInfo.endCursor
+      : null,
+    warnings,
+  );
+  return {
+    query: input.query ?? '',
+    match,
+    count: hits.length,
+    hits,
+    ...envelope,
+    coverage: coverageBlock(scopeLabel, scopeVersions, false),
+  };
 };
 
 export default defineLogicFunction({
   universalIdentifier: '21772c85-1ddc-4dc3-aa8e-8c4511d01ad0',
   name: 'clauses-find',
   description:
-    'find_clauses: search the contract repository at clause level. Returns clauses with contract, version, path, type and an excerpt; use clauses-get for the full text. Filter by contractId or clauseType (DEFINITIONS, TERM, TERMINATION, PAYMENT, PRICING, CONFIDENTIALITY, INTELLECTUAL_PROPERTY, INDEMNITY, LIABILITY, WARRANTIES, GOVERNING_LAW, DISPUTES, NOTICES, ASSIGNMENT, FORCE_MAJEURE, INSURANCE, DATA_PROTECTION, NON_COMPETE, SIGNATURES, SCHEDULE, OTHER).',
+    'find_clauses: search the contract repository at clause level and learn what the search covered. Returns clauses with contract, version, path, type (and whether rules or the model typed it), subject and an excerpt around the match, plus a coverage block saying how many versions were indexed; use clauses-get for the full text. Change of control, exclusivity, most-favoured-nation and the like are subjects, not types: pass them as subject or as the phrase.',
   timeoutSeconds: 30,
   handler,
   httpRouteTriggerSettings: {
@@ -101,11 +292,31 @@ export default defineLogicFunction({
       properties: {
         query: {
           type: 'string',
-          description: 'Words to search for in clause text',
+          description: 'Phrase to find in clause text, heading or subject',
+        },
+        match: {
+          type: 'string',
+          description: 'phrase (default) or all_words',
+        },
+        subject: {
+          type: 'string',
+          description:
+            'What the clause regulates, in a few words, e.g. change of control',
         },
         contractId: { type: 'string', description: 'Limit to one contract' },
-        clauseType: { type: 'string', description: 'Limit to one clause type' },
-        limit: { type: 'number', description: 'Max results, up to 50' },
+        clauseType: {
+          type: 'string',
+          description: `Limit to one clause type: ${CLAUSE_TYPES.join(', ')}`,
+        },
+        latestOnly: {
+          type: 'boolean',
+          description: 'Default true: only the latest version of each contract',
+        },
+        limit: {
+          type: 'number',
+          description: 'Max results, up to 50 (default 20)',
+        },
+        after: { type: 'string', description: 'Cursor from a previous result' },
       },
     },
   },

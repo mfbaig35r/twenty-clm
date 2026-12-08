@@ -154,3 +154,18 @@ the same path. A second apply with no changes re-uploaded the build and everythi
 What would help: order deletes before creates when a built path is shared, or key built files by entity rather
 than by source path.
 
+
+## 11. Publish an app's tool-triggered logic functions on the workspace MCP endpoint
+
+The platform already serves an MCP server at `/mcp` with the caller's role applied, and an app already declares
+agent tools with `toolTriggerSettings` on a logic function. Today those tools reach only the workspace's own
+assistant: `tools/list` on `/mcp` returns the platform's record, metadata, workflow and view tools, and
+`list_logic_function_tools` returns the workflow actions, but not the app's tools. An app that wants a headless
+surface for Claude, ChatGPT or another client therefore has to run a second process that re-exposes its routes.
+
+Letting an app opt a tool-triggered function into `/mcp`, with the function's own `inputSchema` and description
+and the caller's role applied as it is for record tools, would remove that process for every app, and would let
+a workspace's agent clients see the domain tools (`find_clauses`, `get_clause`) next to the platform's generic
+ones. A flag on `toolTriggerSettings`, or a list on the application config, would both work.
+
+Related: ask 6. A domain search tool is only as good as the search the filter API can express.

@@ -26,6 +26,24 @@ jobs:
       - run: yarn format:check
       - run: yarn test:unit
 
+  mcp:
+    name: MCP adapter (typecheck, lint, unit tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/clm-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn format:check
+      - run: yarn test
+
   integration:
     # Installs the app on a throwaway Twenty (twenty local start --test) and drives the routes. Needs Docker, so
     # it runs on demand rather than on every push.

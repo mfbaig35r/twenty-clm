@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- MCP adapter (`apps/clm-mcp`): a read-only MCP server with six tools over the app's routes (portfolio snapshot,
+  contract search and detail, clause search and evidence, renewals), answering as the signed-in member. Every
+  list carries an exact total, a signed cursor bound to the caller and the query, and a `complete` flag; every
+  clause answer carries a coverage block so an empty result is never read as absence; errors are results with
+  stable codes. Member sign-in through Twenty's login mutations with token refresh; API keys documented as
+  carrying the app's role on routes.
+- New routes: `/s/portfolio/snapshot`, `/s/contracts/search`, `/s/contracts/get` (lifecycle, phase and health
+  with reasons, optional sections), `/s/renewals/upcoming` (deadlines computed on the server, unscheduled and
+  defective contracts named).
+- Clause routes extended: phrase matching across text, heading and subject, a subject filter, latest-version
+  scope by default, cursors and totals, coverage; `clauses/get` takes up to ten ids and returns the version hash,
+  intent and index state, facts with their origin, and optional neighbours. The workspace assistant's tool
+  schemas keep their old fields.
+- Eval scaffolding: `infra/mcp-eval-freeze.mjs` (expected sets from the live corpus, `--check` fails on drift),
+  `infra/mcp-eval-seed-dates.mjs` (test instance only), `infra/mcp-smoke.mjs` (walks the research tasks through
+  the adapter over stdio and prints bytes and latency per call).
+- Upstream ask 11: publish an app's tool-triggered functions on the workspace MCP endpoint.
+
 ## 0.1.0 (2026-12-06)
 
 First version offered outside the project. Built as a Twenty CRM app (twenty-sdk 2.66.0) with MinIO or S3 for

@@ -1,0 +1,449 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`server > lists six read-only tools whose contract is frozen in the snapshot 1`] = `
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns counts over the whole repository the caller may see: contracts by status and type, how many are live and how many of those have no end date, notice and expiry deadlines due within 30, 60 and 90 days, value totals per currency (never mixed), the state of the clause index (versions indexed, unindexed, block-segmented) and open review items, plus five sample contracts with ids and names. Call this first, before any search, to orient; do not use it to find a particular contract or clause (search_contracts, search_clauses) and do not add its counts up with search totals. All numbers are computed on the server over every row, never from a first page.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "as_of": {
+          "description": "ISO calendar date to count renewal windows from; defaults to today in UTC",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "matter_id": {
+          "description": "Limit every count to one matter; omit for the whole workspace the caller may see",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "portfolio_snapshot",
+    "title": "Portfolio snapshot",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns compact contract rows (id, name, type, status, counterparty, dates, notice period, auto-renew, value with currency, governing law, latest version with its index state) with an exact total, a cursor and warnings; never digests or clauses. Use it to find or list agreements by typed filters; do not use it for clause language (search_clauses) or for one contract you already have the id of (get_contract). Follow next_cursor until complete is true before claiming a list is exhaustive.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "contract_types": {
+          "items": {
+            "enum": [
+              "NDA",
+              "MSA",
+              "SOW",
+              "SAAS",
+              "VENDOR",
+              "EMPLOYMENT",
+              "LICENSE",
+              "LEASE",
+              "OTHER",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "counterparty_id": {
+          "description": "Company id of the counterparty",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "currency": {
+          "description": "ISO code; required with value_min or value_max",
+          "maxLength": 3,
+          "minLength": 3,
+          "type": "string",
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page of the same query",
+          "type": "string",
+        },
+        "direction": {
+          "default": "asc",
+          "enum": [
+            "asc",
+            "desc",
+          ],
+          "type": "string",
+        },
+        "effective_from": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "effective_to": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "end_from": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "end_to": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "governing_law": {
+          "description": "Pattern match on the governing law text",
+          "maxLength": 100,
+          "type": "string",
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "matter_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "order_by": {
+          "default": "name",
+          "enum": [
+            "name",
+            "end_date",
+            "effective_date",
+            "value",
+            "updated",
+          ],
+          "type": "string",
+        },
+        "query": {
+          "description": "Words matched by pattern in the contract name, summary and counterparty name; not a relevance ranking",
+          "maxLength": 200,
+          "type": "string",
+        },
+        "statuses": {
+          "description": "Live contracts are SIGNED, ACTIVE, EXPIRING and RENEWED",
+          "items": {
+            "enum": [
+              "REQUESTED",
+              "DRAFT",
+              "IN_NEGOTIATION",
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "OUT_FOR_SIGNATURE",
+              "SIGNED",
+              "ACTIVE",
+              "EXPIRING",
+              "RENEWED",
+              "TERMINATED",
+              "EXPIRED",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "value_max": {
+          "description": "Major units; requires currency",
+          "type": "number",
+        },
+        "value_min": {
+          "description": "Major units; requires currency",
+          "type": "number",
+        },
+      },
+      "type": "object",
+    },
+    "name": "search_contracts",
+    "title": "Search contracts",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns one contract with its state split three ways (lifecycle open or closed, phase = status, health ok / attention_required / blocked with the reasons), counts of open proposals, obligations and approvals, the latest version with its hash and index state, and the sections you ask for. Use it after search_contracts or when the id is known; do not use it to read clause text (search_clauses then get_clause_evidence). Values under proposals are not the contract’s facts until accepted; the digest is the model’s reading and cites clause paths.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "as_of": {
+          "description": "Date for overdue and deadline arithmetic; defaults to today in UTC",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "contract_id": {
+          "description": "From search_contracts or portfolio_snapshot",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "detail": {
+          "default": "summary",
+          "description": "summary: metadata, state and counts (about 1k tokens); full: every section below",
+          "enum": [
+            "summary",
+            "full",
+          ],
+          "type": "string",
+        },
+        "include": {
+          "description": "Sections to add to a summary: digest (model-generated, cited), proposals (open, not yet facts), obligations (accepted and proposed kept apart), approvals, versions (with hashes), deadlines, actions (what could be done here and why it cannot)",
+          "items": {
+            "enum": [
+              "digest",
+              "proposals",
+              "obligations",
+              "approvals",
+              "versions",
+              "deadlines",
+              "actions",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "contract_id",
+      ],
+      "type": "object",
+    },
+    "name": "get_contract",
+    "title": "Get contract",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns clause hits (clause id, contract, version and its intent, path, heading, type with whether rules or the model typed it, subject, where the match was found, an excerpt around the match, offsets) with an exact total, a cursor, and a coverage block that says how many versions the search covered and whether a claim of absence is supported. Use it to find clause language or concepts across contracts; do not use it for whole clause text (get_clause_evidence) or for contract metadata (search_contracts). Matching is by pattern, not meaning: reworded clauses are missed, and when coverage.claim_of_absence_supported is false an empty result means "not found where indexed", never "absent". Change of control, exclusivity, most-favoured-nation and similar concepts are subjects, not clause_types.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "clause_types": {
+          "description": "Structural types only; change of control, exclusivity and the like are subjects, not types",
+          "items": {
+            "enum": [
+              "DEFINITIONS",
+              "PARTIES",
+              "RECITALS",
+              "TERM",
+              "TERMINATION",
+              "PAYMENT",
+              "PRICING",
+              "CONFIDENTIALITY",
+              "INTELLECTUAL_PROPERTY",
+              "INDEMNITY",
+              "LIABILITY",
+              "WARRANTIES",
+              "GOVERNING_LAW",
+              "DISPUTES",
+              "NOTICES",
+              "ASSIGNMENT",
+              "FORCE_MAJEURE",
+              "INSURANCE",
+              "DATA_PROTECTION",
+              "NON_COMPETE",
+              "SIGNATURES",
+              "SCHEDULE",
+              "OTHER",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "contract_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page of the same query",
+          "type": "string",
+        },
+        "excerpt_chars": {
+          "default": 300,
+          "maximum": 1000,
+          "minimum": 120,
+          "type": "integer",
+        },
+        "latest_only": {
+          "default": true,
+          "description": "true: the latest version of each contract (default); false: every stored version, amendments included",
+          "type": "boolean",
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "match": {
+          "default": "phrase",
+          "description": "phrase: the words in order (default); all_words: each word anywhere in the clause text",
+          "enum": [
+            "phrase",
+            "all_words",
+          ],
+          "type": "string",
+        },
+        "matter_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "query": {
+          "description": "Phrase to find in clause text, heading or subject, e.g. "change of control", "most favored nation"",
+          "maxLength": 200,
+          "type": "string",
+        },
+        "subject": {
+          "description": "What the clause regulates, in a few words, as labelled per clause; the most precise filter for concepts that are not clause types",
+          "maxLength": 100,
+          "type": "string",
+        },
+        "version_id": {
+          "description": "One document version; overrides latest_only",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "search_clauses",
+    "title": "Search clauses",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns the full text of up to ten clauses with everything a citation needs: exact offsets, the clause hash, the document version with its hash, intent and index state, the contract, the clause type and subject with their origins, the model’s one-line summary kept apart from the text, and the facts anchored to the clause; ids that did not resolve for this caller are listed under not_found. Use it to quote or verify clause language found with search_clauses; this is the only tool that returns whole clause text and the largest response on this surface, so request only the clauses you will cite. Do not use it to search.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "clause_ids": {
+          "description": "Clause ids from search_clauses; up to 10 per call",
+          "items": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string",
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array",
+        },
+        "include_facts": {
+          "default": true,
+          "description": "The facts read from each clause (parties, dates, amounts, durations, defined terms, governing law) with their origin, rules or model, and offsets",
+          "type": "boolean",
+        },
+        "include_neighbours": {
+          "default": false,
+          "description": "The heading and opening of the previous and next clause, for context",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "clause_ids",
+      ],
+      "type": "object",
+    },
+    "name": "get_clause_evidence",
+    "title": "Get clause evidence",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns the notice and expiry deadlines falling within a window, computed on the server from each live contract’s end date, notice period and auto-renew flag, in date order, each with days_until, whether the notice was already missed, and whether the daily sweep has an obligation for it; warnings name the live contracts that have no end date and so cannot be scheduled, and any contract whose dates are defective. Use it for "what renews or expires soon"; do not infer deadlines from search_contracts rows yourself. An empty list with an unscheduled_contracts warning means the dates are missing, not that nothing is due.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "as_of": {
+          "description": "Calendar date to count from; defaults to today in UTC",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "cursor": {
+          "type": "string",
+        },
+        "kinds": {
+          "default": [
+            "notice",
+            "expiry",
+          ],
+          "description": "notice: the last day to serve notice (end date minus notice period); expiry: the end date of a contract that does not auto-renew",
+          "items": {
+            "enum": [
+              "notice",
+              "expiry",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "matter_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "statuses": {
+          "description": "Defaults to the live statuses: SIGNED, ACTIVE, EXPIRING, RENEWED",
+          "items": {
+            "enum": [
+              "REQUESTED",
+              "DRAFT",
+              "IN_NEGOTIATION",
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "OUT_FOR_SIGNATURE",
+              "SIGNED",
+              "ACTIVE",
+              "EXPIRING",
+              "RENEWED",
+              "TERMINATED",
+              "EXPIRED",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "window_days": {
+          "default": 90,
+          "maximum": 365,
+          "minimum": 1,
+          "type": "integer",
+        },
+      },
+      "type": "object",
+    },
+    "name": "get_renewals",
+    "title": "Get renewals",
+  },
+]
+`;

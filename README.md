@@ -108,6 +108,16 @@ Experimental, present in the repo but not part of what v1 promises: the OnlyOffi
 in its own tab because of the front-component sandbox, and fidelity is still being measured), the Word add-in (built,
 not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic search over clauses (design only).
 
+## Agents
+
+`apps/clm-mcp` is a read-only MCP server over the same routes the UI uses: six tools (portfolio snapshot, contract
+search and detail, clause search and evidence, renewals) answering as the signed-in member, with an exact total
+and a cursor on every list, a coverage block on every clause answer so an agent never reads "not found where
+indexed" as "absent", and stable error codes. Setup and the identity model are in `apps/clm-mcp/README.md`;
+`node infra/mcp-smoke.mjs` walks the research tasks through it against a live workspace. Twenty's own `/mcp`
+endpoint exposes generic record tools alongside; the adapter exists because the app's clause tools are not
+reachable there yet (`docs/upstream-asks.md`, ask 11).
+
 ## Known limits, honestly
 
 What four core-team-perspective reviews left open, with the reasoning: `docs/review-backlog-2026-12-07.md`.

@@ -1,0 +1,33 @@
+{
+  "name": "clm-mcp",
+  "version": "0.1.0",
+  "description": "MCP adapter for Twenty CLM: a read-only, evidence-first tool surface over the app's routes, forwarding the caller's own Twenty token",
+  "license": "MIT",
+  "type": "module",
+  "bin": "dist/index.js",
+  "engines": {
+    "node": "^24.5.0 || ^26.5.1"
+  },
+  "packageManager": "yarn@4.18.1",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.spec.json",
+    "lint": "oxlint -c .oxlintrc.json .",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "oxlint": "^0.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
