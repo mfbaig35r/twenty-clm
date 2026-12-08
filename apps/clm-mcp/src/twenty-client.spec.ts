@@ -24,9 +24,8 @@ describe('twenty client', () => {
     const fetchImpl = vi.fn(
       async (url: string | URL | Request, init?: RequestInit) => {
         expect(String(url)).toBe('http://twenty.test/s/clauses/find');
-        expect((init?.headers as Record<string, string>).authorization).toBe(
-          'Bearer tok',
-        );
+        const headers = (init?.headers ?? {}) as Record<string, string>;
+        expect(headers.authorization).toBe('Bearer tok');
         expect(JSON.parse(String(init?.body))).toEqual({ query: 'x' });
         return respond(200, { hits: [] });
       },

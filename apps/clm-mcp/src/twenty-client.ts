@@ -78,7 +78,7 @@ export const createTwentyClient = (
     let attempt: { status: number; json: unknown };
     try {
       attempt = await once(path, body);
-    } catch (error) {
+    } catch {
       await sleep(retryDelay);
       attempt = await once(path, body);
     }

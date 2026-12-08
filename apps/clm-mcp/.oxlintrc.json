@@ -1,10 +1,23 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript"],
-  "categories": { "correctness": "error" },
-  "ignorePatterns": ["node_modules", "dist"],
+  "plugins": [
+    "typescript"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist"
+  ],
   "rules": {
     "no-unused-vars": "off",
-    "typescript/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }]
+    "typescript/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ]
   }
 }
