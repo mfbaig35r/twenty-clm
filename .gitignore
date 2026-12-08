@@ -20,3 +20,6 @@ apps/word-addin/dist/
 infra/.twenty-role-keys.json
 infra/fidelity-report.json
 infra/.last-editor-url
+
+# Working documents kept out of the public tree (history keeps earlier versions)
+docs/private/
