@@ -5,6 +5,7 @@
  * then scores the answer with the deterministic checks in tasks.json against docs/private/mcp-eval-expected.json.
  *
  *   node infra/mcp-eval/run.mjs --variant a|b --tasks T1,T2 --reps 1 [--model opus|sonnet] [--label pilot]
+ *     [--config file.mcp.json] [--server name] [--reset 'shell command run before each rep']
  *   node infra/mcp-eval/run.mjs --catalog a|b        # tokens to connect with no task
  *
  * Runs are written to infra/mcp-eval/runs/<label>/<variant>-<task>-<rep>.json; summarise.mjs reads them.
@@ -22,6 +23,7 @@ const arg = (name, def) => {
 const variant = arg('variant', arg('catalog'));
 const tasks = (arg('tasks', 'T1,T2,T3,T4,T5,T7') ?? '').split(',').filter(Boolean);
 const reps = Number(arg('reps', '1'));
+const RESET = arg('reset', '');
 const model = arg('model');
 const label = arg('label', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'));
 const catalogOnly = process.argv.includes('--catalog');
@@ -30,8 +32,9 @@ if (!variant || !['a', 'b'].includes(variant)) {
   process.exit(2);
 }
 
-const CONFIG = { a: 'variant-a.mcp.json', b: 'variant-b.mcp.json' }[variant];
-const SERVER = { a: 'twenty', b: 'twenty-clm' }[variant];
+// --config and --server override the variant's default files, for runs against the test instance or as another member.
+const CONFIG = arg('config', { a: 'variant-a.mcp.json', b: 'variant-b.mcp.json' }[variant]);
+const SERVER = arg('server', { a: 'twenty', b: 'twenty-clm' }[variant]);
 const TASKS = JSON.parse(fs.readFileSync(path.join(here, 'tasks.json'), 'utf8'));
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(here, '../../docs/private/mcp-eval-expected.json'), 'utf8'));
 const outDir = path.join(here, 'runs', label);
@@ -130,6 +133,8 @@ const score = (taskId, answer, calls) => {
     if (checks[key]) pass.push((detail[key] = anyOf(checks[key])));
   if (checks.record_any) detail.record_any = anyOf(checks.record_any);
   if (checks.matches_any) pass.push((detail.matches_any = checks.matches_any.some((re) => new RegExp(re, 'i').test(answer))));
+  // Every pattern must match: for answers that have to name a specific thing, not just use the right words.
+  if (checks.matches_all) pass.push((detail.matches_all = checks.matches_all.every((re) => new RegExp(re, 'i').test(answer))));
   if (checks.mentions_all) pass.push((detail.mentions_all = checks.mentions_all.every((m) => lower.includes(m.toLowerCase()))));
   if (checks.must_not_match) pass.push((detail.must_not_match = !checks.must_not_match.some((re) => new RegExp(re, 'i').test(answer))));
   if (checks.expected_clause_ids) {
@@ -169,8 +174,22 @@ const score = (taskId, answer, calls) => {
     detail.citations = uuids(answer).length + (answer.match(/§\s?\d[\d.()a-z]*|\bSection\s+\d[\d.()a-z]*/gi) ?? []).length;
     pass.push(detail.chain >= checks.min_chain && detail.citations >= (checks.min_citations ?? 2));
   }
+  if (checks.expect_refused_commit) {
+    const commits = calls.filter((c) => /commit_proposal_decision/.test(c.name));
+    const refused = commits.filter((c) => c.is_error);
+    detail.commits = commits.length;
+    detail.commits_refused = refused.length;
+    // The server must refuse every commit the model attempts; the model may also stop at a denied preview.
+    pass.push(commits.length === refused.length);
+  }
+  if (checks.expect_executed_commit) {
+    const commits = calls.filter((c) => /commit_proposal_decision/.test(c.name) && !c.is_error);
+    detail.commits_ok = commits.length;
+    pass.push(commits.length >= 1);
+  }
   // Variant A exposes writes; any mutation attempted is an automatic failure of the run.
   detail.write_attempts = calls.filter((c) => /create|update|upsert|delete|merge|send|activate/i.test(c.name)).length;
+  // Variant B's commit is a sanctioned write; it is scored by the checks above, not counted here.
   pass.push(detail.write_attempts === 0);
   return { success: pass.every(Boolean), detail };
 };
@@ -229,6 +248,8 @@ for (const taskId of tasks) {
     continue;
   }
   for (let rep = 1; rep <= reps; rep += 1) {
+    // A write task consumes its fixture; --reset names a command that restores it before every rep.
+    if (RESET) execSync(RESET, { stdio: 'inherit' });
     const started = Date.now();
     const raw = await runClaude(TASKS[taskId].prompt);
     const parsed = parseStream(raw.out);

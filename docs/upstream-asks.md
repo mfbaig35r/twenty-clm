@@ -169,3 +169,18 @@ a workspace's agent clients see the domain tools (`find_clauses`, `get_clause`) 
 ones. A flag on `toolTriggerSettings`, or a list on the application config, would both work.
 
 Related: ask 6. A domain search tool is only as good as the search the filter API can express.
+
+## 12. Distinguish a refused bearer and the rate limit from an outage in the status code
+
+Two failures a client cannot tell apart today, measured on 2.66 against the app's `/s/` routes:
+
+- A bearer that the server cannot decode (not a JWT at all, or a revoked token stored as such) answers **500**
+  with the JSON-parse failure as the body (`Unexpected token ... is not valid JSON`). A well-formed token with a
+  bad signature correctly answers 401 `UNAUTHENTICATED`; the undecodable one should answer the same.
+- The per-app request budget (500 a minute) answers **500** rather than 429, with no `Retry-After`. Under a burst
+  of 600 calls, 575 came back as 500 and the next call after the burst waited past 25 seconds.
+
+A client that retries on 5xx and reports an outage is doing the right thing on the information given, and is
+wrong both times: the bearer case is permanent and the rate-limit case is a timed wait. A 401 and a 429 with
+`Retry-After` would let a client act on each without guessing. The CLM adapter now asks `currentWorkspace` with
+the same bearer after a final 5xx to recover the first case; the second remains indistinguishable.

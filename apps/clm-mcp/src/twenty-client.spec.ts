@@ -57,6 +57,46 @@ describe('twenty client', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('turns a 5xx into permission_denied when the workspace rejects the bearer itself', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      String(url).endsWith('/metadata')
+        ? respond(200, {
+            errors: [
+              {
+                message: 'Internal Server Error',
+                extensions: {
+                  code: 'INTERNAL_SERVER_ERROR',
+                  response: "Unexpected token '\\ufffd', is not valid JSON",
+                },
+              },
+            ],
+          })
+        : respond(500, { error: 'boom' }),
+    );
+    await expect(
+      client(fetchImpl as unknown as typeof fetch).call(
+        'portfolio/snapshot',
+        {},
+      ),
+    ).rejects.toMatchObject({ code: 'permission_denied', retryable: false });
+    // Two attempts at the route, then one probe.
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps a 5xx as upstream_unavailable when the bearer is accepted', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      String(url).endsWith('/metadata')
+        ? respond(200, { data: { currentWorkspace: { id: 'w' } } })
+        : respond(500, { error: 'boom' }),
+    );
+    await expect(
+      client(fetchImpl as unknown as typeof fetch).call(
+        'portfolio/snapshot',
+        {},
+      ),
+    ).rejects.toMatchObject({ code: 'upstream_unavailable', retryable: true });
+  });
+
   it('retries once on 429 and 5xx, then reports a retryable failure', async () => {
     const fetchImpl = vi.fn(async () => respond(500, { error: 'boom' }));
     await expect(
@@ -65,7 +105,8 @@ describe('twenty client', () => {
       code: 'upstream_unavailable',
       retryable: true,
     });
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    // Two attempts, then the bearer probe (which here also fails, so the failure stays an outage).
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
     const limited = vi.fn(async () => respond(429, {}));
     await expect(
       client(limited as unknown as typeof fetch).call('p', {}),

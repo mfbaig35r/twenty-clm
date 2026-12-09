@@ -22,8 +22,13 @@ const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 
 /**
  * The only way the adapter reaches Twenty: the caller's own bearer, the app's routes, a bounded timeout under
- * the host's tool budget, and one jittered retry for a transient failure. Every route here is a read, so a
- * retry can never duplicate a write.
+ * the host's tool budget, and one jittered retry for a transient failure. The reads are safe to repeat, and the
+ * one write (the commit) is idempotent on its token, so a retry can never duplicate a change.
+ *
+ * Twenty answers a bearer it cannot even decode with a 500 rather than a 401, so a 5xx is ambiguous between an
+ * outage, the rate limit and a bad token. After a final 5xx the client asks the workspace one cheap question
+ * with the same bearer; only an explicit "unauthenticated" or "cannot decode" answer turns the failure into
+ * permission_denied, anything else leaves it as upstream_unavailable.
  */
 export const createTwentyClient = (
   options: TwentyClientOptions,
@@ -74,6 +79,30 @@ export const createTwentyClient = (
     }
   };
 
+  /** Whether the workspace rejects the bearer itself. Never throws; null means the probe could not tell. */
+  const bearerRejected = async (): Promise<boolean | null> => {
+    try {
+      const token = await options.token();
+      const response = await fetchImpl(`${base}/metadata`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ query: '{ currentWorkspace { id } }' }),
+        signal: AbortSignal.timeout(Math.min(timeoutMs, 5_000)),
+      });
+      if (response.status === 401 || response.status === 403) return true;
+      const text = await response.text();
+      if (/UNAUTHENTICATED|is not valid JSON|Token invalid/i.test(text))
+        return true;
+      if (/"currentWorkspace"\s*:\s*\{/.test(text)) return false;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
   const call = async (path: string, body: unknown): Promise<unknown> => {
     let attempt: { status: number; json: unknown };
     try {
@@ -87,6 +116,14 @@ export const createTwentyClient = (
       attempt = await once(path, body);
     }
     if (attempt.status >= 200 && attempt.status < 300) return attempt.json;
+    if (attempt.status >= 500 && (await bearerRejected()) === true)
+      throw new AdapterError(
+        'permission_denied',
+        'The workspace refused the bearer token',
+        false,
+        'Check TWENTY_TOKEN (or the member sign-in) in the MCP server configuration; the token may be revoked or malformed',
+        { path },
+      );
     throw fromUpstream(attempt.status, attempt.json, path);
   };
 

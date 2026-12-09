@@ -17,6 +17,7 @@ import {
 } from 'src/utils/assert-caller-can-update.util';
 import { type RunContext } from 'src/types/run-context';
 import { jsonResponse } from 'src/utils/json-response.util';
+import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = { limit?: number; contractId?: string };
@@ -24,7 +25,8 @@ type Input = { limit?: number; contractId?: string };
 /**
  * POST /s/proposals/auto-accept: apply the auto-accept rule to proposals that are already open. Same rule as at
  * creation: setting on, field empty, value verified in the cited clause, confidence at or above the floor. Never
- * overwrites. Each acceptance is recorded in the audit log with the app as actor. Walks `limit` proposals per call.
+ * overwrites. Each acceptance is recorded in the audit log with the app as actor. Walks the open proposals page by
+ * page and considers up to `limit` of them per call (default 500); `remaining` says how many were left for the next call.
  */
 const handler = async (event: RoutePayload, context?: RunContext) => {
   // Workspace-wide: administrators only (a role with the Workspace Apps permission).
@@ -38,7 +40,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     if (response) return response;
     throw error;
   }
-  const { limit = 50, contractId } = routeBody<Input>(event);
+  const { limit = 500, contractId } = routeBody<Input>(event);
   if (
     (process.env.AUTO_ACCEPT_PROPOSALS ?? 'false').trim().toLowerCase() !==
     'true'
@@ -52,40 +54,48 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     );
   const floor = autoAcceptFloor();
   const client = new CoreApiClient({ runAs: 'application' });
-  const { extractionProposals } = await client.query({
-    extractionProposals: {
-      // Verified proposals, plus type and title proposals (which the rules cannot verify); the rule below decides.
-      __args: {
-        filter: {
-          status: { eq: 'PROPOSED' },
-          confidence: { gte: floor },
-          or: [
-            { verification: { eq: 'VERIFIED' } },
-            { contractField: { eq: 'contractType' } },
-            { contractField: { eq: 'name' } },
-          ],
-          ...(contractId ? { contractId: { eq: contractId } } : {}),
+  const bound = Math.min(Math.max(1, limit), 5000);
+  const edges = await pageAll(async (after) => {
+    const { extractionProposals } = await client.query({
+      extractionProposals: {
+        // Verified proposals, plus type and title proposals (which the rules cannot verify); the rule below decides.
+        __args: {
+          filter: {
+            status: { eq: 'PROPOSED' },
+            confidence: { gte: floor },
+            or: [
+              { verification: { eq: 'VERIFIED' } },
+              { contractField: { eq: 'contractType' } },
+              { contractField: { eq: 'name' } },
+            ],
+            ...(contractId ? { contractId: { eq: contractId } } : {}),
+          },
+          orderBy: [{ createdAt: 'AscNullsLast' }],
+          first: PAGE,
+          ...(after ? { after } : {}),
         },
-        orderBy: [{ createdAt: 'AscNullsLast' }],
-        first: Math.min(Math.max(1, limit), 200),
-      },
-      edges: {
-        node: {
-          id: true,
-          name: true,
-          contractField: true,
-          proposedValue: true,
-          confidence: true,
-          verification: true,
-          contractId: true,
-          documentVersionId: true,
-          documentClause: { clausePath: true },
-          documentVersion: { documentIntent: true },
+        edges: {
+          node: {
+            id: true,
+            name: true,
+            contractField: true,
+            proposedValue: true,
+            confidence: true,
+            verification: true,
+            contractId: true,
+            documentVersionId: true,
+            documentClause: { clausePath: true },
+            documentVersion: { documentIntent: true },
+          },
         },
+        pageInfo: PAGE_INFO,
       },
-    },
+    });
+    return extractionProposals;
   });
-  const rows = (extractionProposals?.edges ?? []).map((e) => e.node);
+  const matching = edges.map((e) => e.node);
+  const rows = matching.slice(0, bound);
+  const remaining = matching.length - rows.length;
   let accepted = 0,
     skippedFilled = 0,
     failed = 0,
@@ -214,6 +224,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   }
   return {
     considered: rows.length,
+    remaining,
     accepted,
     confirmed,
     skippedFilled,

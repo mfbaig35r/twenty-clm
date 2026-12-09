@@ -19,6 +19,14 @@
   `infra/mcp-eval-seed-dates.mjs` (test instance only), `infra/mcp-smoke.mjs` (walks the research tasks through
   the adapter over stdio and prints bytes and latency per call).
 - Upstream ask 11: publish an app's tool-triggered functions on the workspace MCP endpoint.
+- MCP adapter writes: `preview_proposal_decision` and `commit_proposal_decision` over `/s/proposals/preview-decision`
+  and `/s/proposals/commit-decision`. The preview writes nothing and mints a ten-minute token bound to the caller
+  and the record versions; the commit re-checks everything and returns the audit event; a replay returns the
+  same receipt. The adapter now tells a refused bearer apart from an outage after a 5xx.
+- `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
+- Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
+  (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Upstream ask 12: a refused bearer and the rate limit both answer 500.
 
 ## 0.1.0 (2026-12-06)
 

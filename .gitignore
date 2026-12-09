@@ -32,3 +32,4 @@ infra/mcp-eval/sandbox/
 
 # Dev database dumps
 infra/backups/
+infra/mcp-eval/variant-*-test*.mcp.json
