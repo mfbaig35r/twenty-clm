@@ -1,6 +1,6 @@
 # clm-mcp
 
-An MCP server for Twenty CLM. It gives an agent client (Claude, ChatGPT or any MCP host) nine tools over
+An MCP server for Twenty CLM. It gives an agent client (Claude, ChatGPT or any MCP host) ten tools over
 the contract repository, each answering as the signed-in member and each honest about what it covered.
 
 | Tool | Returns |
@@ -12,6 +12,7 @@ the contract repository, each answering as the signed-in member and each honest 
 | `search_clauses` | Clause hits with type, subject, excerpt and offsets, plus a coverage block saying how many versions the search covered |
 | `get_clause_evidence` | Up to ten clauses in full with hashes, version, facts and neighbours: the only tool that returns whole clause text |
 | `get_renewals` | Notice and expiry deadlines in a window, computed on the server, with the contracts that cannot be scheduled named |
+| `get_obligations` | Obligations in due-date order with proposed and accepted kept apart, counts of each, and the clause each was read from |
 
 The server holds no logic of its own. Every tool calls one of the app's routes under `/s/` with the caller's
 bearer token, reshapes the answer into one envelope (`items`, `returned`, `total`, `total_kind`, `next_cursor`,

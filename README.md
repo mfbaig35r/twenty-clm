@@ -117,9 +117,9 @@ not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic 
 
 ## Agents
 
-`apps/clm-mcp` is an MCP server over the same routes the UI uses: nine tools (portfolio snapshot, counterparty
+`apps/clm-mcp` is an MCP server over the same routes the UI uses: ten tools (portfolio snapshot, counterparty
 resolution that returns candidates and never picks, contract search and detail, clause search and evidence,
-renewals, and one write, deciding an extraction proposal, as a preview the user confirms and a commit that returns
+renewals, obligations with proposed and accepted kept apart, and one write, deciding an extraction proposal, as a preview the user confirms and a commit that returns
 the audit receipt) answering as the signed-in member, with an exact total and a cursor on every list, a coverage
 block on every clause answer so an agent never reads "not found where indexed" as "absent", and stable error
 codes. Setup and the identity model are in `apps/clm-mcp/README.md`;

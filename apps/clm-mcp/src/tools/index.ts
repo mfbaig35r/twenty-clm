@@ -4,6 +4,7 @@ import {
 } from './decide-proposal.ts';
 import { getClauseEvidence } from './get-clause-evidence.ts';
 import { getContract } from './get-contract.ts';
+import { getObligations } from './get-obligations.ts';
 import { getRenewals } from './get-renewals.ts';
 import { portfolioSnapshot } from './portfolio-snapshot.ts';
 import { resolveCounterparty } from './resolve-counterparty.ts';
@@ -20,6 +21,7 @@ export const TOOLS: readonly ToolSpec[] = [
   searchClauses,
   getClauseEvidence,
   getRenewals,
+  getObligations,
   previewProposalDecision,
   commitProposalDecision,
 ] as readonly ToolSpec[];

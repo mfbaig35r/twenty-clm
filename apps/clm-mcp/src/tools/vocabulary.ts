@@ -61,3 +61,19 @@ export const CONTRACT_INCLUDES = [
   'deadlines',
   'actions',
 ] as const;
+
+export const OBLIGATION_KINDS = [
+  'RENEWAL_NOTICE',
+  'EXPIRY',
+  'PAYMENT',
+  'DELIVERABLE',
+  'REPORTING',
+  'OTHER',
+] as const;
+
+export const OBLIGATION_STATUSES = [
+  'OPEN',
+  'DONE',
+  'OVERDUE',
+  'CANCELLED',
+] as const;

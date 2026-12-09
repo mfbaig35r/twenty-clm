@@ -47,6 +47,22 @@ export const DOCUMENT_INTENTS = [
   'OTHER',
 ] as const;
 
+/** The Obligation object's select vocabularies; mirrors `src/objects/obligation.ts`, checked by the same spec. */
+export const OBLIGATION_KINDS = [
+  'RENEWAL_NOTICE',
+  'EXPIRY',
+  'PAYMENT',
+  'DELIVERABLE',
+  'REPORTING',
+  'OTHER',
+] as const;
+export const OBLIGATION_STATUSES = [
+  'OPEN',
+  'DONE',
+  'OVERDUE',
+  'CANCELLED',
+] as const;
+
 /** Keeps only the values the vocabulary knows; unknown ones are reported back to the caller, never silently dropped. */
 export const pickKnown = <T extends string>(
   values: readonly string[] | undefined,

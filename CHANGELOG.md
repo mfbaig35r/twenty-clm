@@ -31,6 +31,9 @@
   matched (exact name, stripped key, document alias, near key, contains, domain label), its contracts, its possible
   duplicates and whether it is one of our own entities; resolution single, ambiguous or none, never a pick. Warns
   how many contracts record no counterparty at all.
+- `get_obligations` over `/s/obligations/list`: obligations in due-date order with proposed and accepted kept
+  apart (default accepted only), filters by contract, matter, kind, status, due window and overdue, a cursor, and a
+  counts block with the accepted, proposed and overdue-accepted totals for the scope; warns when nothing is accepted.
 - Clause search warns `matches_outside_types` with the count of hits a `clause_types` filter excluded, so a typed
   search cannot become a silent claim of absence (on the demo corpus, half the indemnification hits).
 

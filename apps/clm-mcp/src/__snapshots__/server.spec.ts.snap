@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`server > lists the nine tools, one of them a write, whose contract is frozen in the snapshot 1`] = `
+exports[`server > lists the ten tools, one of them a write, whose contract is frozen in the snapshot 1`] = `
 [
   {
     "annotations": {
@@ -485,6 +485,96 @@ exports[`server > lists the nine tools, one of them a write, whose contract is f
     },
     "name": "get_renewals",
     "title": "Get renewals",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns obligations in due-date order with proposed and accepted kept apart, each row marked with its standing, plus a counts block with the accepted, proposed and overdue-accepted totals for the scope. Rows carry the dates, parties, trigger, source, owner and source clause. Default standing is accepted (commitments only); a no_accepted_obligations warning means none accepted yet, never no obligations. Do not present a proposed obligation as a commitment or add rows across standings. Due dates are recorded fields; a clause may state one the field lacks (search_clauses).",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "as_of": {
+          "description": "Defaults to today in UTC",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "contract_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "cursor": {
+          "type": "string",
+        },
+        "due_from": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "due_to": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string",
+        },
+        "kinds": {
+          "items": {
+            "enum": [
+              "RENEWAL_NOTICE",
+              "EXPIRY",
+              "PAYMENT",
+              "DELIVERABLE",
+              "REPORTING",
+              "OTHER",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "matter_id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string",
+        },
+        "overdue_only": {
+          "default": false,
+          "description": "Accepted obligations OVERDUE, or OPEN and due before as_of",
+          "type": "boolean",
+        },
+        "standing": {
+          "default": "accepted",
+          "description": "accepted (default): commitments a person entered or confirmed; proposed: model readings awaiting review; both",
+          "enum": [
+            "accepted",
+            "proposed",
+            "both",
+          ],
+          "type": "string",
+        },
+        "statuses": {
+          "items": {
+            "enum": [
+              "OPEN",
+              "DONE",
+              "OVERDUE",
+              "CANCELLED",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "type": "object",
+    },
+    "name": "get_obligations",
+    "title": "Get obligations",
   },
   {
     "annotations": {

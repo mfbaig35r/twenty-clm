@@ -5,6 +5,8 @@ import {
   CONTRACT_STATUSES,
   CONTRACT_TYPES,
   DOCUMENT_INTENTS,
+  OBLIGATION_KINDS,
+  OBLIGATION_STATUSES,
   pickKnown,
 } from 'src/portfolio/contract-vocabulary';
 
@@ -23,6 +25,18 @@ describe('contract vocabulary', () => {
     new URL('../../objects/document-version.ts', import.meta.url),
     'utf8',
   );
+
+  const obligation = readFileSync(
+    new URL('../../objects/obligation.ts', import.meta.url),
+    'utf8',
+  );
+
+  it('matches the Obligation object definition', () => {
+    expect([...OBLIGATION_KINDS]).toEqual(optionValues(obligation, 'kind'));
+    expect([...OBLIGATION_STATUSES]).toEqual(
+      optionValues(obligation, 'status'),
+    );
+  });
 
   it('matches the Contract object definition', () => {
     expect([...CONTRACT_TYPES]).toEqual(optionValues(contract, 'contractType'));
