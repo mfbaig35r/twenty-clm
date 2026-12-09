@@ -130,16 +130,29 @@ const matchesOurs = (name: string, aliases: string[], ours: string[]) => {
   );
 };
 
-/** The counterparty is the signatory that is not us. Null when we are not configured, not present, or everyone is us. */
+/**
+ * Roles a party can hold without being the other side of the bargain: a shareholders' representative, an escrow
+ * or administrative agent, a trustee, a guarantor, a parent joining for one section. Such a party is the
+ * counterparty only when nobody else is.
+ */
+export const ANCILLARY_ROLE =
+  /\b(representative|agent|trustee|escrow|custodian|guarantor|witness|counsel|arranger|bookrunner|collateral|administrative|paying|transfer|depositary|notary|observer|affiliate|subsidiar\w*|parent|intervening|acknowledg\w*)\b/i;
+
+/**
+ * The counterparty is the signatory that is not us. When the document names several, the principal (the company
+ * being bought, the landlord, the lender) beats a party whose role is ancillary. Null when we are not configured,
+ * not present, or everyone is us.
+ */
 export const counterpartyByElimination = (
-  parties: { name: string; aliases: string[] }[],
+  parties: { name: string; aliases: string[]; role?: string }[],
   ours: string[],
 ): { name: string } | null => {
   if (ours.length === 0 || parties.length === 0) return null;
   const us = parties.filter((p) => matchesOurs(p.name, p.aliases, ours));
   const others = parties.filter((p) => !us.includes(p));
   if (us.length === 0 || others.length === 0) return null;
-  return { name: others[0].name };
+  const principal = others.find((p) => !ANCILLARY_ROLE.test(p.role ?? ''));
+  return { name: (principal ?? others[0]).name };
 };
 
 /** When several clauses share a path (exhibits restart numbering), the one that contains the quote is the one cited; else the first with facts. */

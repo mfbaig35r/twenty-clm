@@ -96,6 +96,44 @@ describe('counterpartyByElimination', () => {
   const ours = parseOurEntities(
     'Plug Power Inc. | Plug Power, LLC | Plug Power',
   );
+  it('prefers the principal over a representative, an agent or a parent that joins for one section', () => {
+    const docusign = parseOurEntities(
+      'DocuSign, Inc.|DocuSign International, Inc.|DocuSign',
+    );
+    expect(
+      counterpartyByElimination(
+        [
+          {
+            name: 'Fortis Advisors LLC',
+            aliases: [],
+            role: "shareholders' representative",
+          },
+          { name: 'DocuSign, Inc.', aliases: [], role: 'parent' },
+          {
+            name: 'DocuSign International, Inc.',
+            aliases: [],
+            role: 'purchaser',
+          },
+          { name: 'Seal Software Group Limited', aliases: [], role: 'company' },
+        ],
+        docusign,
+      ),
+    ).toEqual({ name: 'Seal Software Group Limited' });
+    expect(
+      counterpartyByElimination(
+        [
+          {
+            name: 'Silicon Valley Bank',
+            aliases: [],
+            role: 'administrative agent',
+          },
+          { name: 'DocuSign, Inc.', aliases: [], role: 'borrower' },
+        ],
+        docusign,
+      ),
+    ).toEqual({ name: 'Silicon Valley Bank' });
+  });
+
   it('picks the signatory that is not us, and refuses when it cannot tell', () => {
     expect(
       counterpartyByElimination(

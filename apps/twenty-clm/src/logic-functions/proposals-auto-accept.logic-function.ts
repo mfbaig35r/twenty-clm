@@ -54,7 +54,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const client = new CoreApiClient({ runAs: 'application' });
   const { extractionProposals } = await client.query({
     extractionProposals: {
-      // Verified proposals, plus type proposals (which the rules cannot verify); the rule below decides.
+      // Verified proposals, plus type and title proposals (which the rules cannot verify); the rule below decides.
       __args: {
         filter: {
           status: { eq: 'PROPOSED' },
@@ -62,6 +62,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           or: [
             { verification: { eq: 'VERIFIED' } },
             { contractField: { eq: 'contractType' } },
+            { contractField: { eq: 'name' } },
           ],
           ...(contractId ? { contractId: { eq: contractId } } : {}),
         },
