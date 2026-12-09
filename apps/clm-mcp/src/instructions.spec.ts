@@ -13,7 +13,7 @@ describe('instructions', () => {
   });
 
   it('stays within a budget a host will actually show', () => {
-    expect(text.length).toBeLessThan(4500);
+    expect(text.length).toBeLessThan(5200);
   });
 
   it('every tool description opens with what comes back and says when not to use it', () => {
@@ -22,7 +22,7 @@ describe('instructions', () => {
       expect(tool.description.toLowerCase()).toMatch(
         /do not use|never|do not /,
       );
-      expect(tool.annotations.readOnlyHint).toBe(true);
+      expect(tool.annotations.destructiveHint).toBe(false);
     }
   });
 

@@ -2,8 +2,10 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
-import { applyProposal } from 'src/extraction/apply-proposal.util';
-import { isExtractableField } from 'src/extraction/types';
+import {
+  decideProposal,
+  loadProposalForDecision,
+} from 'src/extraction/decide-proposal.util';
 import { type RunContext } from 'src/types/run-context';
 import {
   assertCallerCanUpdate,
@@ -11,9 +13,7 @@ import {
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
 import { describeActor } from 'src/utils/describe-actor.util';
-import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { routeBody } from 'src/utils/route-body.util';
-import { notFoundAs } from 'src/utils/not-found-as.util';
 
 type Input = { proposalId?: string; decision?: 'ACCEPT' | 'REJECT' };
 
@@ -30,22 +30,8 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     return bad('proposalId and decision (ACCEPT or REJECT) are required');
 
   const client = new CoreApiClient({ runAs: 'application' });
-  const { extractionProposal: proposal } = await client
-    .query({
-      extractionProposal: {
-        __args: { filter: { id: { eq: proposalId } } },
-        id: true,
-        name: true,
-        contractField: true,
-        proposedValue: true,
-        currentValue: true,
-        status: true,
-        contractId: true,
-        documentVersionId: true,
-      },
-    })
-    .catch((error) => notFoundAs(error, { extractionProposal: null }));
-  if (!proposal?.contractId) return bad('Proposal not found', 404);
+  const proposal = await loadProposalForDecision(client, proposalId);
+  if (!proposal) return bad('Proposal not found', 404);
   if (proposal.status !== 'PROPOSED')
     return bad(`Proposal already ${proposal.status?.toLowerCase()}`, 409);
   try {
@@ -59,56 +45,19 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-
-  let applied: Record<string, unknown> = {};
-  if (decision === 'ACCEPT') {
-    const field = proposal.contractField ?? '';
-    const value = proposal.proposedValue ?? '';
-    if (!isExtractableField(field))
-      return bad(`Unknown contract field ${field}`, 422);
-    const result = await applyProposal(
-      client,
-      proposal.contractId,
-      field,
-      value,
-    );
-    if ('error' in result) return bad(result.error, result.status);
-    applied = result.applied;
-  }
-
-  const now = new Date().toISOString();
-  await client.mutation({
-    updateExtractionProposal: {
-      __args: {
-        id: proposal.id,
-        data: {
-          status: decision === 'ACCEPT' ? 'ACCEPTED' : 'REJECTED',
-          decidedAt: now,
-        },
-      },
-      id: true,
-    },
-  });
-  await recordDocumentEvent({
-    eventType: 'EXTRACTION_DECIDED',
-    name: `${decision === 'ACCEPT' ? 'Accepted' : 'Rejected'} · ${proposal.name ?? 'proposal'}`,
-    ...(await describeActor(event, context)),
-    contractId: proposal.contractId,
-    documentVersionId: proposal.documentVersionId ?? null,
-    detail: {
-      proposalId: proposal.id,
-      decision,
-      field: proposal.contractField,
-      before: proposal.currentValue,
-      after:
-        decision === 'ACCEPT' ? proposal.proposedValue : proposal.currentValue,
-    },
-  });
+  const result = await decideProposal(
+    client,
+    proposal,
+    decision,
+    await describeActor(event, context),
+  );
+  if ('error' in result) return bad(result.error, result.status);
   return {
     proposalId: proposal.id,
     decision,
     field: proposal.contractField,
-    applied,
+    applied: result.applied,
+    event: result.event,
   };
 };
 

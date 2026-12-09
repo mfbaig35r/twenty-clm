@@ -10,6 +10,10 @@ export type ErrorCode =
   | 'rate_limited'
   | 'upstream_unavailable'
   | 'unsupported'
+  | 'conflict'
+  | 'stale_state'
+  | 'expired'
+  | 'confirmation_required'
   | 'internal';
 
 export class AdapterError extends Error {
@@ -66,6 +70,32 @@ export const fromUpstream = (
         true,
         'Wait before retrying; do not build an answer from partial pages without saying so',
         { path, retryAfterSeconds: 10 },
+      );
+    case status === 409: {
+      const code =
+        (b as { code?: string }).code === 'stale_state'
+          ? 'stale_state'
+          : 'conflict';
+      return new AdapterError(
+        code,
+        message,
+        false,
+        'Preview the decision again and show the user the new preview',
+        {
+          path,
+          ...((b as { current?: unknown }).current
+            ? { current: (b as { current?: unknown }).current }
+            : {}),
+        },
+      );
+    }
+    case status === 410:
+      return new AdapterError(
+        'expired',
+        message,
+        false,
+        'Preview the decision again',
+        { path },
       );
     case status >= 500:
       return new AdapterError(

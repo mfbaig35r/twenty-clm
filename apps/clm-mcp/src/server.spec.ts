@@ -3,7 +3,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it } from 'vitest';
 
 import { createCursorCodec } from './cursor.ts';
-import { AdapterError } from './errors.ts';
+import { AdapterError, fromUpstream } from './errors.ts';
 import type { CallLog } from './log.ts';
 import { createServer } from './server.ts';
 import type { TwentyClient } from './twenty-client.ts';
@@ -38,7 +38,7 @@ const structured = (r: Awaited<ReturnType<Client['callTool']>>) =>
   r.structuredContent as Record<string, unknown>;
 
 describe('server', () => {
-  it('lists six read-only tools whose contract is frozen in the snapshot', async () => {
+  it('lists the eight tools, one of them a write, whose contract is frozen in the snapshot', async () => {
     const { client } = await connect({});
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toEqual([
@@ -48,12 +48,16 @@ describe('server', () => {
       'search_clauses',
       'get_clause_evidence',
       'get_renewals',
+      'preview_proposal_decision',
+      'commit_proposal_decision',
     ]);
     for (const t of tools)
-      expect(t.annotations).toMatchObject({
-        readOnlyHint: true,
-        destructiveHint: false,
-      });
+      expect(t.annotations).toMatchObject({ destructiveHint: false });
+    expect(
+      tools
+        .filter((t) => t.annotations?.readOnlyHint === false)
+        .map((t) => t.name),
+    ).toEqual(['commit_proposal_decision']);
     const contract = tools.map((t) => ({
       name: t.name,
       title: t.title,
@@ -63,7 +67,7 @@ describe('server', () => {
     }));
     expect(contract).toMatchSnapshot();
     const bytes = Buffer.byteLength(JSON.stringify(tools));
-    expect(bytes).toBeLessThan(16_000);
+    expect(bytes).toBeLessThan(20_000);
   });
 
   it('search_clauses forwards typed arguments, returns the envelope with coverage and signs the cursor', async () => {
@@ -266,5 +270,92 @@ describe('server', () => {
     expect(cursor).toBeTruthy();
     await client.callTool({ name: 'get_renewals', arguments: { cursor } });
     expect(calls[1]?.body.offset).toBe(50);
+  });
+
+  it('previews a proposal decision as an outcome and commits only with the token, surfacing stale state as its own code', async () => {
+    const { client, calls } = await connect({
+      'proposals/preview-decision': (b) => ({
+        status: 'confirmation_required',
+        preview: {
+          proposalId: b.proposalId,
+          decision: b.decision,
+          field: 'governingLaw',
+          before: null,
+          after: 'California',
+          authorized: true,
+        },
+        confirmationToken: 'tok.tok.tok-long-enough-to-pass-the-minimum',
+        expiresAt: '2026-12-09T00:10:00.000Z',
+      }),
+      'proposals/commit-decision': (b) => {
+        if (
+          b.confirmationToken === 'tok.tok.tok-long-enough-to-pass-the-minimum'
+        )
+          return {
+            outcome: 'executed',
+            idempotent: false,
+            receipt: {
+              proposalId: 'p1',
+              field: 'governingLaw',
+              after: 'California',
+              event: { id: 'e1', sequence: 9, hash: 'h' },
+            },
+          };
+        throw new AdapterError(
+          'stale_state',
+          'The proposal or the contract changed since the preview',
+          false,
+          'Preview again',
+        );
+      },
+    });
+    const preview = await client.callTool({
+      name: 'preview_proposal_decision',
+      arguments: {
+        proposal_id: '00000000-0000-4000-8000-000000000001',
+        decision: 'ACCEPT',
+      },
+    });
+    expect(preview.isError).toBeFalsy();
+    expect(structured(preview)).toMatchObject({
+      status: 'confirmation_required',
+      preview: { field: 'governingLaw', after: 'California', authorized: true },
+    });
+    expect(calls[0]?.body).toEqual({
+      proposalId: '00000000-0000-4000-8000-000000000001',
+      decision: 'ACCEPT',
+    });
+    const token = structured(preview).confirmation_token as string;
+    const commit = await client.callTool({
+      name: 'commit_proposal_decision',
+      arguments: { confirmation_token: token },
+    });
+    expect(structured(commit)).toMatchObject({
+      outcome: 'executed',
+      receipt: { event: { id: 'e1', sequence: 9 } },
+    });
+    const stale = await client.callTool({
+      name: 'commit_proposal_decision',
+      arguments: { confirmation_token: 'another.token.that-is-long-enough' },
+    });
+    expect(stale.isError).toBe(true);
+    expect(structured(stale)).toMatchObject({
+      error: { code: 'stale_state', retryable: false },
+    });
+  });
+
+  it('maps a 409 with a stale_state code and a 410 to their own error codes', () => {
+    expect(
+      fromUpstream(
+        409,
+        { error: 'changed', code: 'stale_state', current: { x: 1 } },
+        'p',
+      ).code,
+    ).toBe('stale_state');
+    expect(
+      fromUpstream(409, { error: 'already accepted', code: 'conflict' }, 'p')
+        .code,
+    ).toBe('conflict');
+    expect(fromUpstream(410, { error: 'expired' }, 'p').code).toBe('expired');
   });
 });
