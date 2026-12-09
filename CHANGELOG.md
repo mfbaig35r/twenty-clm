@@ -27,6 +27,12 @@
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
 - Upstream ask 12: a refused bearer and the rate limit both answer 500.
+- `resolve_counterparty` over `/s/counterparties/resolve`: every Company or Person a name could mean, how each
+  matched (exact name, stripped key, document alias, near key, contains, domain label), its contracts, its possible
+  duplicates and whether it is one of our own entities; resolution single, ambiguous or none, never a pick. Warns
+  how many contracts record no counterparty at all.
+- Clause search warns `matches_outside_types` with the count of hits a `clause_types` filter excluded, so a typed
+  search cannot become a silent claim of absence (on the demo corpus, half the indemnification hits).
 
 ## 0.1.0 (2026-12-06)
 

@@ -117,10 +117,12 @@ not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic 
 
 ## Agents
 
-`apps/clm-mcp` is a read-only MCP server over the same routes the UI uses: six tools (portfolio snapshot, contract
-search and detail, clause search and evidence, renewals) answering as the signed-in member, with an exact total
-and a cursor on every list, a coverage block on every clause answer so an agent never reads "not found where
-indexed" as "absent", and stable error codes. Setup and the identity model are in `apps/clm-mcp/README.md`;
+`apps/clm-mcp` is an MCP server over the same routes the UI uses: nine tools (portfolio snapshot, counterparty
+resolution that returns candidates and never picks, contract search and detail, clause search and evidence,
+renewals, and one write, deciding an extraction proposal, as a preview the user confirms and a commit that returns
+the audit receipt) answering as the signed-in member, with an exact total and a cursor on every list, a coverage
+block on every clause answer so an agent never reads "not found where indexed" as "absent", and stable error
+codes. Setup and the identity model are in `apps/clm-mcp/README.md`;
 `node infra/mcp-smoke.mjs` walks the research tasks through it against a live workspace. Twenty's own `/mcp`
 endpoint exposes generic record tools alongside; the adapter exists because the app's clause tools are not
 reachable there yet (`docs/upstream-asks.md`, ask 11).

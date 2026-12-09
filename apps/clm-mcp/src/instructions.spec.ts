@@ -13,7 +13,8 @@ describe('instructions', () => {
   });
 
   it('stays within a budget a host will actually show', () => {
-    expect(text.length).toBeLessThan(5200);
+    // Raised from 5,200 with the ninth tool and the counterparty rule; still under a sixth of a 32k-token host window.
+    expect(text.length).toBeLessThan(5600);
   });
 
   it('every tool description opens with what comes back and says when not to use it', () => {

@@ -38,11 +38,12 @@ const structured = (r: Awaited<ReturnType<Client['callTool']>>) =>
   r.structuredContent as Record<string, unknown>;
 
 describe('server', () => {
-  it('lists the eight tools, one of them a write, whose contract is frozen in the snapshot', async () => {
+  it('lists the nine tools, one of them a write, whose contract is frozen in the snapshot', async () => {
     const { client } = await connect({});
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toEqual([
       'portfolio_snapshot',
+      'resolve_counterparty',
       'search_contracts',
       'get_contract',
       'search_clauses',

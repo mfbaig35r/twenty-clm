@@ -1,11 +1,12 @@
 # clm-mcp
 
-A read-only MCP server for Twenty CLM. It gives an agent client (Claude, ChatGPT or any MCP host) six tools over
+An MCP server for Twenty CLM. It gives an agent client (Claude, ChatGPT or any MCP host) nine tools over
 the contract repository, each answering as the signed-in member and each honest about what it covered.
 
 | Tool | Returns |
 | --- | --- |
 | `portfolio_snapshot` | Counts over everything the caller may see: by status and type, renewal windows, value per currency, clause-index state, open review items, five sample contracts |
+| `resolve_counterparty` | Every Company or Person a name could mean, how each matched, its contracts and possible duplicates; single, ambiguous or none, never a pick |
 | `search_contracts` | Compact contract rows with typed filters, an exact total and a cursor |
 | `get_contract` | One contract with lifecycle, phase and health (with reasons), counts, the latest version's hash and index state, and optional sections |
 | `search_clauses` | Clause hits with type, subject, excerpt and offsets, plus a coverage block saying how many versions the search covered |

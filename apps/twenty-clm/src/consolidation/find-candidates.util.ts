@@ -32,6 +32,22 @@ export type CompanyIsPerson = {
   person: CandidateRecord;
 };
 export type Placeholder = { record: CandidateRecord; reason: string };
+export type CompanyRecord = CandidateRecord & { key: string };
+export type PersonRecord = CandidateRecord & {
+  key: string;
+  companyId: string | null;
+};
+export type CounterpartyRecords = {
+  companyRecords: CompanyRecord[];
+  personRecords: PersonRecord[];
+  /** Every contract, with who it points at; the ones pointing at nobody are invisible to name resolution. */
+  contractRows: {
+    id: string;
+    name?: string | null;
+    counterpartyId?: string | null;
+    counterpartyContactId?: string | null;
+  }[];
+};
 
 export type Candidates = {
   companies: Cluster[];
@@ -50,7 +66,7 @@ const suggestWinner = (records: CandidateRecord[]): string =>
       a.createdAt.localeCompare(b.createdAt),
   )[0].id;
 
-const placeholderReason = (
+export const placeholderReason = (
   name: string,
   domain: string | null,
 ): string | null => {
@@ -63,13 +79,13 @@ const placeholderReason = (
 };
 
 /**
- * Candidate merges across the workspace's Companies and People, with the evidence a person needs to decide:
- * which contracts point at each record and what the documents called the party. Reads everything, writes nothing.
- * Reads run in the caller's context by default, so Twenty's object and row rules decide what a member can see.
+ * Every Company and Person with the contracts that point at them and what the documents called them. Reads in the
+ * caller's context by default, so Twenty's object and row rules decide what a member can see. Shared by the
+ * duplicate finder and by counterparty resolution; writes nothing.
  */
-export const findCandidates = async (
+export const loadCounterpartyRecords = async (
   client: CoreApiClient = new CoreApiClient(),
-): Promise<Candidates> => {
+): Promise<CounterpartyRecords> => {
   const [
     { companies },
     { people },
@@ -253,6 +269,19 @@ export const findCandidates = async (
     };
   });
 
+  return { companyRecords, personRecords, contractRows };
+};
+
+/**
+ * Candidate merges across the workspace's Companies and People, with the evidence a person needs to decide:
+ * which contracts point at each record and what the documents called the party. Reads everything, writes nothing.
+ * Reads run in the caller's context by default, so Twenty's object and row rules decide what a member can see.
+ */
+export const findCandidates = async (
+  client: CoreApiClient = new CoreApiClient(),
+): Promise<Candidates> => {
+  const { companyRecords, personRecords, contractRows } =
+    await loadCounterpartyRecords(client);
   // Only clusters that touch a contract matter to a CLM; Twenty's own duplicate detection covers the rest.
   const touches = (records: { contracts: ContractRef[] }[]) =>
     records.some((r) => r.contracts.length > 0);

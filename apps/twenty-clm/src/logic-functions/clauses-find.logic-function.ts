@@ -215,6 +215,26 @@ const handler = async (event: unknown) => {
     },
   });
 
+  // A typed search hides the phrase's hits under other types; say how many, so a type filter never becomes a
+  // silent claim of absence. One count query, same filter without the type clause.
+  if (types.length && (phrase || terms.length)) {
+    const without = and.filter((c) => !('clauseType' in c));
+    const { documentClauses: untyped } = await client.query({
+      documentClauses: {
+        __args: { filter: { and: without }, first: 1 },
+        totalCount: true,
+        edges: { node: { id: true } },
+      },
+    });
+    const extra =
+      (untyped?.totalCount ?? 0) - (documentClauses?.totalCount ?? 0);
+    if (extra > 0)
+      warnings.push({
+        code: 'matches_outside_types',
+        message: `${extra} more clauses match the query but are typed outside clause_types and were excluded; drop clause_types to see them`,
+      });
+  }
+
   const needle = phrase || terms[0];
   const hits = (documentClauses?.edges ?? []).map(({ node }) => {
     const text = node.text ?? '';

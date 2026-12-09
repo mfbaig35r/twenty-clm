@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`server > lists the eight tools, one of them a write, whose contract is frozen in the snapshot 1`] = `
+exports[`server > lists the nine tools, one of them a write, whose contract is frozen in the snapshot 1`] = `
 [
   {
     "annotations": {
@@ -29,6 +29,38 @@ exports[`server > lists the eight tools, one of them a write, whose contract is 
     },
     "name": "portfolio_snapshot",
     "title": "Portfolio snapshot",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Returns every Company and Person a name could refer to, with how each matched, its contracts, the names its documents used and the records it might be confused with, plus resolution: single, ambiguous or none. Match kinds, strongest first: exact_name, same_key (legal form and punctuation stripped), alias (a name the documents used), near_key, name_contains, domain; possibly_same_as lists the records the name keys say may be the same entity. Use it before search_contracts whenever a question names a counterparty: pass the chosen candidate id as counterparty_id. The tool never chooses. With resolution ambiguous, ask the user which record they mean or answer per candidate, naming each; never pick the first. single means one strong match with no possible duplicate, not that the name was unique in the world. The warnings count contracts that record no counterparty at all; those are invisible here and may still be found by name.",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "limit": {
+          "default": 10,
+          "maximum": 25,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "query": {
+          "description": "The name as the user said it: a company, an abbreviation such as GE, or a person",
+          "maxLength": 200,
+          "minLength": 2,
+          "type": "string",
+        },
+      },
+      "required": [
+        "query",
+      ],
+      "type": "object",
+    },
+    "name": "resolve_counterparty",
+    "title": "Resolve counterparty",
   },
   {
     "annotations": {

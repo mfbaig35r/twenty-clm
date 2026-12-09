@@ -15,7 +15,7 @@ export const buildInstructions = (tools: readonly ToolSpec[]): string => {
     catalog,
     '',
     'Working rules:',
-    '  1. Orient first: portfolio_snapshot, then search. Resolve a name to an id before asking for detail.',
+    '  1. Orient first: portfolio_snapshot, then search. Resolve a name to an id before asking for detail; a counterparty through resolve_counterparty, and when it says ambiguous, ask or answer per candidate, never pick.',
     '  2. Every list says whether it is complete (complete, total, next_cursor). Page until complete before calling a list exhaustive; never add up counts across pages yourself when a total is given.',
     '  3. Clause answers carry coverage. When coverage.claim_of_absence_supported is false, an empty result means "not found where indexed", never "the clause does not exist".',
     '  4. Matching is by pattern, not meaning. Reworded clauses are missed; say so when it matters. Concepts such as change of control are subjects, not clause types.',
