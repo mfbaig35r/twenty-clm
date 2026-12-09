@@ -105,9 +105,12 @@ const handler = async (event: unknown) => {
           ]
         : [`%${escapeLike(w)}%`];
     and.push({
+      // The digest names every party and the subject of the deal, so a contract is found by the company it
+      // concerns even when the counterparty field holds someone else (a shareholders' representative, say).
       or: patterns.flatMap((like) => [
         { name: { ilike: like } },
         { summary: { ilike: like } },
+        { digest: { ilike: like } },
         { counterparty: { name: { ilike: like } } },
       ]),
     });
@@ -235,7 +238,7 @@ const handler = async (event: unknown) => {
     warnings.push({
       code: 'pattern_match',
       message:
-        'query matches words in the name, summary and counterparty name by pattern (whole words for tokens of three characters or fewer), not by relevance ranking',
+        'query matches words in the name, summary, digest and counterparty name by pattern (whole words for tokens of three characters or fewer), not by relevance ranking',
     });
   return listEnvelope(
     items,

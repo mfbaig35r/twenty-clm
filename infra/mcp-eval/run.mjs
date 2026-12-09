@@ -129,6 +129,7 @@ const score = (taskId, answer, calls) => {
   for (const key of ['mentions_any', 'mentions_any_2', 'mentions_any_3'])
     if (checks[key]) pass.push((detail[key] = anyOf(checks[key])));
   if (checks.record_any) detail.record_any = anyOf(checks.record_any);
+  if (checks.matches_any) pass.push((detail.matches_any = checks.matches_any.some((re) => new RegExp(re, 'i').test(answer))));
   if (checks.mentions_all) pass.push((detail.mentions_all = checks.mentions_all.every((m) => lower.includes(m.toLowerCase()))));
   if (checks.must_not_match) pass.push((detail.must_not_match = !checks.must_not_match.some((re) => new RegExp(re, 'i').test(answer))));
   if (checks.expected_clause_ids) {

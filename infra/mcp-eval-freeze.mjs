@@ -56,12 +56,13 @@ const versions = await list('documentVersions', 'id contractId versionNumber doc
 const LIVE = new Set(['SIGNED', 'ACTIVE', 'EXPIRING', 'RENEWED']);
 const live = contracts.filter((c) => LIVE.has(c.status));
 
+// Both spellings: Plug Power's documents say "change of control", DocuSign's "change in control".
 const cocSubject = await list(
   'documentClauses',
   'id contractId documentVersionId clauseType subject heading contract { name }',
-  '{ subject: { ilike: "%change of control%" } }',
+  '{ or: [ { subject: { ilike: "%change of control%" } }, { subject: { ilike: "%change in control%" } } ] }',
 );
-const cocText = await count('documentClauses', '{ text: { ilike: "%change of control%" } }');
+const cocText = await count('documentClauses', '{ or: [ { text: { ilike: "%change of control%" } }, { text: { ilike: "%change in control%" } } ] }');
 // The broad set: any clause whose text, heading or subject carries either spelling of the concept. Answers that
 // reach beyond the subject-labelled clauses are scored against this, not penalised.
 const cocAny = await list(
@@ -69,7 +70,7 @@ const cocAny = await list(
   'id contractId contract { name }',
   '{ or: [ { text: { ilike: "%change of control%" } }, { text: { ilike: "%change in control%" } }, { heading: { ilike: "%change of control%" } }, { heading: { ilike: "%change in control%" } }, { subject: { ilike: "%change of control%" } }, { subject: { ilike: "%change in control%" } } ] }',
 );
-const cocHeading = await count('documentClauses', '{ heading: { ilike: "%change of control%" } }');
+const cocHeading = await count('documentClauses', '{ or: [ { heading: { ilike: "%change of control%" } }, { heading: { ilike: "%change in control%" } } ] }');
 
 const money = contracts.reduce(
   (acc, c) => {
@@ -85,7 +86,9 @@ const money = contracts.reduce(
 );
 const toMajor = (micros) => `${micros / 1_000_000n}.${String((micros % 1_000_000n) / 10_000n).padStart(2, '0')}`;
 
-const ge = contracts.filter((c) => /\b(GE|General Electric)\b/i.test(c.counterparty?.name ?? ''));
+// T3 counterparty: configurable; DocuSign's landlord by default (set EVAL_T3_PATTERN to change).
+const t3 = new RegExp(process.env.EVAL_T3_PATTERN ?? 'Columbia REIT|221 Main', 'i');
+const ge = contracts.filter((c) => t3.test(c.counterparty?.name ?? ''));
 const geEntities = [...new Map(ge.map((c) => [c.counterparty.id, c.counterparty.name])).entries()].map(([id, name]) => ({
   id,
   name,
@@ -93,7 +96,7 @@ const geEntities = [...new Map(ge.map((c) => [c.counterparty.id, c.counterparty.
 }));
 
 const loan = contracts
-  .filter((c) => /loan and security/i.test(c.name))
+  .filter((c) => new RegExp(process.env.EVAL_T4_PATTERN ?? 'credit agreement', 'i').test(c.name))
   .map((c) => ({
     id: c.id,
     name: c.name,
@@ -147,7 +150,12 @@ const expected = {
     anyContracts: [...new Map(cocAny.map((c) => [c.contractId, { id: c.contractId, name: c.contract?.name ?? '' }])).values()].sort((a, b) => a.id.localeCompare(b.id)),
   },
   T3: { geEntities: geEntities.sort((a, b) => b.contracts - a.contracts) },
-  T4: { loanAndSecurityChain: loan },
+  T4: { chain: loan },
+  T7: {
+    targets: contracts
+      .filter((c) => new RegExp(process.env.EVAL_T7_PATTERN ?? 'share purchase|seal|springcm', 'i').test(c.name))
+      .map((c) => ({ id: c.id, name: c.name, status: c.status, effectiveDate: c.effectiveDate })),
+  },
   T5: {
     byCurrency: Object.fromEntries(
       Object.entries(money.byCurrency).map(([k, v]) => [k, { contracts: v.contracts, total: toMajor(v.micros) }]),
