@@ -34,6 +34,11 @@
 - `get_obligations` over `/s/obligations/list`: obligations in due-date order with proposed and accepted kept
   apart (default accepted only), filters by contract, matter, kind, status, due window and overdue, a cursor, and a
   counts block with the accepted, proposed and overdue-accepted totals for the scope; warns when nothing is accepted.
+- Demo status rule (`infra/status-rule.mjs`, applied by `infra/apply-status-rule.mjs`): executive agreements and
+  plans are in force unless superseded, by a later version of the same agreement for the same person, by a later
+  separation, transition or retirement agreement for that person, or by a later version of the same plan or policy;
+  superseded paper is TERMINATED with the superseding document named; an explicit past end date is EXPIRED;
+  commercial paper keeps the three-year rule. The seed no longer marks a 2021 severance agreement expired.
 - Clause layer: "change of control" and "change in control" are one concept in typing, stored subjects (folded to
   the first spelling) and search (every spelling matched); the same for most favoured nation, non-compete and
   non-solicitation spellings. The segmenter no longer reads a top-level number far ahead of the sequence ("183."

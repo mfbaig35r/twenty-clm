@@ -7,6 +7,7 @@
 // Without --source it loads the bundled sample: 22 public Plug Power exhibits in infra/samples/edgar (1999 to 2026).
 // Needs pandoc on PATH. Idempotent: an exhibit already loaded (by accession in the summary) is skipped.
 import fs from 'node:fs';
+import { isExecutivePaper } from './status-rule.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -164,7 +165,9 @@ for (const c of chosen) {
   }
   const year = Number(c.row.filing_date.slice(0, 4));
   const contract = present ?? ((await rest('POST', '/rest/contracts', {
-    name: c.title, contractType: c.contractType, status: year >= thisYear - 3 ? 'ACTIVE' : 'EXPIRED', effectiveDate: c.row.filing_date,
+    // Provisional: executive paper is in force unless superseded, which infra/apply-status-rule.mjs decides once every
+    // document is in and its parties are read; commercial paper older than three years is treated as expired.
+    name: c.title, contractType: c.contractType, status: isExecutivePaper({ name: c.title, contractType: c.contractType }) || year >= thisYear - 3 ? 'ACTIVE' : 'EXPIRED', effectiveDate: c.row.filing_date,
     // A person, not a company, sits on the other side of employment paper: no Company record for those.
     ...(c.counterparty && c.contractType !== 'EMPLOYMENT' ? { counterpartyId: await companyId(c.counterparty) } : {}),
     summary: `Migrated from EDGAR: ${c.row.form} ${c.row.accession}, ${c.row.exhibit_type}, filed ${c.row.filing_date}. Source: ${c.row.url}`,
@@ -178,3 +181,4 @@ for (const c of chosen) {
   console.log(`loaded ${c.row.filing_date} ${c.contractType.padEnd(10)} ${c.title.slice(0, 60)}${c.counterparty ? ` · ${c.counterparty}` : ''}`);
 }
 console.log(`\n${loaded} contracts loaded, ${skipped} already present, ${proposals} extraction proposals, ${companies.size} companies known`);
+console.log('Statuses: run `node infra/apply-status-rule.mjs --apply` once the clause and party passes have finished, so supersession can be read from the documents.');

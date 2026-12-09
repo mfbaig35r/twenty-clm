@@ -70,6 +70,7 @@ node infra/set-app-variables.mjs --dev
 # 4. Roles, demo data
 node infra/setup-workspace-roles.mjs
 node infra/seed-edgar.mjs                       # 22 real Plug Power contracts from SEC EDGAR (infra/samples/edgar)
+node infra/apply-status-rule.mjs --apply        # once the passes finish: executive paper active unless superseded
 node infra/seed-demo.mjs                        # or a synthetic pipeline with requests, approvals and renewals
 ```
 
