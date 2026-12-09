@@ -98,4 +98,13 @@ describe('classifyClause', () => {
       ),
     ).toBe('DISPUTES');
   });
+
+  it('types both spellings of change of control as assignment', () => {
+    expect(
+      classifyClause('Change in Control', 'If a Change in Control occurs...'),
+    ).toBe('ASSIGNMENT');
+    expect(classifyClause('Vesting; Change of Control', '...')).toBe(
+      'ASSIGNMENT',
+    );
+  });
 });

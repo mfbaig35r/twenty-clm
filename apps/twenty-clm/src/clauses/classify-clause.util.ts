@@ -43,7 +43,10 @@ const RULES: [RegExp, ClauseType][] = [
     'DISPUTES',
   ],
   [/\bnotices?\b/i, 'NOTICES'],
-  [/\bassign|\bsubcontract|\bsuccessors\b|change of control/i, 'ASSIGNMENT'],
+  [
+    /\bassign|\bsubcontract|\bsuccessors\b|change (of|in) control/i,
+    'ASSIGNMENT',
+  ],
   [/force majeure|\bact of god\b/i, 'FORCE_MAJEURE'],
   [/\binsurance\b/i, 'INSURANCE'],
   [

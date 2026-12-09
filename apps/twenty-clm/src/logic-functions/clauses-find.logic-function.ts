@@ -15,6 +15,7 @@ import {
 } from 'src/portfolio/list-envelope.util';
 import { escapeLike } from 'src/utils/escape-like.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { phraseVariants } from 'src/clauses/clause-subject.util';
 import { routeBody } from 'src/utils/route-body.util';
 
 type Input = {
@@ -154,19 +155,24 @@ const handler = async (event: unknown) => {
 
   const and: Record<string, unknown>[] = [];
   if (phrase && match === 'phrase') {
-    const like = `%${escapeLike(phrase)}%`;
+    // One concept, several spellings: "change in control" must find "change of control" clauses and back.
+    const likes = phraseVariants(phrase).map((v) => `%${escapeLike(v)}%`);
     and.push({
-      or: [
+      or: likes.flatMap((like) => [
         { text: { ilike: like } },
         { heading: { ilike: like } },
         { subject: { ilike: like } },
-      ],
+      ]),
     });
   } else {
     for (const w of terms) and.push({ text: { ilike: `%${escapeLike(w)}%` } });
   }
   if (input.subject?.trim())
-    and.push({ subject: { ilike: `%${escapeLike(input.subject.trim())}%` } });
+    and.push({
+      or: phraseVariants(input.subject.trim()).map((v) => ({
+        subject: { ilike: `%${escapeLike(v)}%` },
+      })),
+    });
   if (types.length) and.push({ clauseType: { in: types } });
   if (input.versionId) and.push({ documentVersionId: { eq: input.versionId } });
   else if (latestOnly)

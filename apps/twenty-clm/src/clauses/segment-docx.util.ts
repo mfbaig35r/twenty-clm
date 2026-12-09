@@ -155,6 +155,8 @@ const PAGE_FURNITURE =
 const SCHEDULE_HEADING = /^(schedule|exhibit|annex|appendix|attachment)\b/i;
 const WITNESS = /^IN WITNESS WHEREOF\b/i;
 const HEADING_MAX = 90;
+/** How far ahead of the expected next number a top-level clause may jump before it is read as a page number. */
+const SEQUENCE_SLACK = 20;
 
 type Kind = 'number' | 'letter' | 'style' | 'caps' | 'witness';
 type Marker = {
@@ -169,6 +171,7 @@ const marker = (
   p: Paragraph,
   openLevel: number,
   openKind: Kind | null,
+  nextTop: number,
 ): Marker | null => {
   if (WITNESS.test(p.text))
     return { level: 1, number: null, rest: p.text, kind: 'witness' };
@@ -189,6 +192,13 @@ const marker = (
     const roman = /^[IVXLC]+$/.test(number) && !prefix && !punctuation;
     if (startsLikeBody || bareInteger || roman) return null;
     if (level === 1 && !prefix && Number(digits[0]) > 200) return null; // a year or an amount, not a number
+    // A top-level number far ahead of the sequence ("183." after clause 9) is a page number with its period, not
+    // a clause; one with nothing after it is a clause only when it is the next number or thereabouts.
+    if (level === 1 && !prefix && nextTop > 1) {
+      const n = Number(digits[0]);
+      if (n > nextTop + SEQUENCE_SLACK) return null;
+      if (!rest && Math.abs(n - nextTop) > 2) return null;
+    }
     return {
       level,
       number: prefix ? `${prefix} ${number}` : number,
@@ -354,7 +364,7 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
       continue;
     }
     const top = stack[stack.length - 1];
-    const m = marker(p, top?.level ?? 0, top?.kind ?? null);
+    const m = marker(p, top?.level ?? 0, top?.kind ?? null, nextTop);
     if (m) open(m, offset);
     else if (clauses.length === 0) {
       clauses.push({
@@ -397,8 +407,12 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
     }
     flush();
   } else {
-    clauses.forEach((c, i) => {
+    // A number with no heading and no body (a page number that slipped past the furniture rule, a stray "12.")
+    // is not a clause; dropping it loses no words, and the paths of the real clauses are unchanged.
+    let ordinal = 0;
+    for (const c of clauses) {
       const text = c.parts.filter(Boolean).join('\n');
+      if (!c.heading && !text) continue;
       const full = c.heading
         ? text
           ? `${c.heading}\n${text}`
@@ -406,7 +420,7 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
         : text;
       final.push(
         make(
-          i,
+          ordinal++,
           c.level,
           c.pathParts.join('.'),
           c.number,
@@ -415,7 +429,7 @@ export const segmentDocx = (bytes: Uint8Array | Buffer): Segmentation => {
           c.charStart,
         ),
       );
-    });
+    }
   }
   // Coverage counts the words of every paragraph that landed in a clause against every word in the text.
   // Number tokens are kept in the text and dropped from clause bodies by design, so count assigned paragraphs, not clause bodies.

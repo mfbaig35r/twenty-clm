@@ -34,6 +34,11 @@
 - `get_obligations` over `/s/obligations/list`: obligations in due-date order with proposed and accepted kept
   apart (default accepted only), filters by contract, matter, kind, status, due window and overdue, a cursor, and a
   counts block with the accepted, proposed and overdue-accepted totals for the scope; warns when nothing is accepted.
+- Clause layer: "change of control" and "change in control" are one concept in typing, stored subjects (folded to
+  the first spelling) and search (every spelling matched); the same for most favoured nation, non-compete and
+  non-solicitation spellings. The segmenter no longer reads a top-level number far ahead of the sequence ("183."
+  after clause 9) as a clause, and drops a numbered line with neither heading nor body instead of emitting an
+  empty clause. Existing versions keep their clauses until re-indexed.
 - Clause search warns `matches_outside_types` with the count of hits a `clause_types` filter excluded, so a typed
   search cannot become a silent claim of absence (on the demo corpus, half the indemnification hits).
 

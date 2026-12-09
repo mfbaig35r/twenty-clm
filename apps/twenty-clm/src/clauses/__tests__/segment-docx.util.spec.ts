@@ -167,3 +167,42 @@ describe('segmentDocx on a typewriter filing', () => {
     );
   });
 });
+
+describe('segmentDocx, numbers that are not clauses', () => {
+  const doc = buildDocx([
+    { text: 'SERVICES AGREEMENT', bold: true },
+    { text: '1. Definitions. Words have the meanings given below.' },
+    { text: '2. Term. This Agreement runs for one year.' },
+    { text: '183.' },
+    { text: 'Investment Property' },
+    { text: '3. Fees. The Customer pays the fees in Schedule 1.' },
+    { text: '4.' },
+    { text: 'Notices. Notices go to the addresses in Schedule 2.' },
+    { text: '12.' },
+    {
+      text: '5. Governing Law. This Agreement is governed by the laws of England.',
+    },
+  ]);
+  const result = segmentDocx(doc);
+  const paths = result.clauses.map((c) => c.clausePath);
+
+  it('reads a top-level number far ahead of the sequence as a page number, not a clause', () => {
+    expect(paths).not.toContain('183');
+    // The paragraphs that followed the page number stay in the clause that was open.
+    expect(result.clauses.find((c) => c.clausePath === '2')!.text).toContain(
+      'Investment Property',
+    );
+  });
+
+  it('keeps a bare next number whose heading is on the following line', () => {
+    const notices = result.clauses.find((c) => c.clausePath === '4')!;
+    expect(notices).toBeDefined();
+    expect(notices.text).toContain('Notices');
+  });
+
+  it('drops a stray number with nothing after it instead of emitting an empty clause', () => {
+    expect(paths).not.toContain('12');
+    expect(result.clauses.every((c) => c.heading || c.text.trim())).toBe(true);
+    expect(paths).toEqual(['0', '1', '2', '3', '4', '5']);
+  });
+});
