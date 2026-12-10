@@ -26,7 +26,8 @@ export type DocumentEventType =
   | 'EXTRACTION_DECIDED'
   | 'REQUEST_RECEIVED'
   | 'MODEL_CALL'
-  | 'COUNTERPARTY_MERGED';
+  | 'COUNTERPARTY_MERGED'
+  | 'CLAUSES_RECUT';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;
@@ -116,7 +117,8 @@ const appendDocumentEvent = async (
       __args: {
         data: {
           name: input.name,
-          eventType: input.eventType,
+          // The generated client lags one apply behind the object definition when an option is added (upstream ask 7).
+          eventType: input.eventType as never,
           occurredAt: chained.occurredAt,
           actor: chained.actor,
           detail: chained.detail,

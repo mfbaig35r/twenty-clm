@@ -34,6 +34,11 @@
 - `get_obligations` over `/s/obligations/list`: obligations in due-date order with proposed and accepted kept
   apart (default accepted only), filters by contract, matter, kind, status, due window and overdue, a cursor, and a
   counts block with the accepted, proposed and overdue-accepted totals for the scope; warns when nothing is accepted.
+- `POST /s/clauses/recut` (administrators): re-cut indexed versions with the current segmenter, carrying the
+  model's clause types and subjects where the text or span is the same, and moving every entity, proposal and
+  obligation link onto the new clauses by text, path, span or position. Dry run by default; resumable (a started
+  event names the old rows, a finished event marks the version done, leftovers of a failed run are removed first);
+  writes paced under the app's request budget. Event type `CLAUSES_RECUT` added to the audit chain.
 - Demo status rule (`infra/status-rule.mjs`, applied by `infra/apply-status-rule.mjs`): executive agreements and
   plans are in force unless superseded, by a later version of the same agreement for the same person, by a later
   separation, transition or retirement agreement for that person, or by a later version of the same plan or policy;

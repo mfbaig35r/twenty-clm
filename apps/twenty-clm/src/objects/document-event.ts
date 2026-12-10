@@ -158,6 +158,12 @@ export default defineObject({
           position: 18,
           color: 'turquoise',
         },
+        {
+          value: 'CLAUSES_RECUT',
+          label: 'Clauses re-cut',
+          position: 19,
+          color: 'gray',
+        },
       ],
     },
     {
