@@ -56,6 +56,10 @@ with the reasoning, so the list is a decision rather than an omission.
   warns when the signed bucket has no default retention of at least seven years; the Legal library no longer
   lists document versions, clauses or facts, which are reached from the contract; Extraction proposals stays,
   since it is a review queue a person works through, not derived data (removed and put back the same evening).
+  The test for a sidebar entry, written down after getting it wrong once: remove it when the object is only ever
+  read in its parent's context; keep it when anyone works the list as a queue or searches it as a whole. A
+  repository-wide clause browser would pass the second test and does not exist yet; the clause search tool is
+  the agent's answer to it, the UI has none.
 - Front end, still open: optimistic updates (every action refetches; a UI change across twelve components that
   wants a screenshot pass, not a late-night edit), the blank widget title workaround on standalone pages
   (`title: ' '`, a platform limitation worth an upstream ask), and a runtime check of the presigned download link
