@@ -12,12 +12,16 @@ with the reasoning, so the list is a decision rather than an omission.
   (`<workspaceId>\n<raw body>`; a body-only signature is accepted only when the id came from inside the body).
 - Done 9 December: both completion functions abort at their own limit (120 s, `COMPLETION_TIMEOUT_MS`) and the
   failure names the limit on the model-call event.
-- `scripts/client-schema.mjs` reads the SDK package's `dist` path for the generated schema; the exported
-  directory constant from `twenty-client-sdk/generate` is the public way, and CI could generate the client from
-  the test instance it already starts instead of the snapshot.
+- Done 9 December: `scripts/client-schema.mjs` locates the generated schema through `GENERATED_CORE_DIR` from
+  `twenty-client-sdk/generate`. The fast CI job keeps restoring the client from the committed snapshot, because
+  it runs without a Twenty; the snapshot has to be refreshed (`yarn client:snapshot`) after any apply that adds
+  an object, field or select option, or CI typechecks against yesterday's schema (it did, twice, today). The
+  dispatch-only integration job generates its client from the instance it starts.
 - Done 9 December: `approval-request` acts on every selected record and answers with a line per record.
-- File naming the guidance prefers: a `.front-component.tsx` suffix, `all-<plural>.ts` view files, a `roles/`
-  folder.
+- Done 9 December: front components carry the `.front-component.tsx` suffix and the "all" views are named by
+  plural (`all-contracts.ts`); the platform updates both in place, nothing destroyed. No `roles/` folder: the app
+  ships no roles, since a marketplace app cannot ship member-assignable ones; `infra/setup-workspace-roles.mjs`
+  creates them per workspace.
 
 ## Larger
 

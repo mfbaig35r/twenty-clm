@@ -84,8 +84,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
             documentEvents: {
               __args: {
                 filter: {
-                  // The generated client lags one apply behind a new select option (upstream ask 7).
-                  eventType: { eq: 'CLAUSES_RECUT' as never },
+                  eventType: { eq: 'CLAUSES_RECUT' },
                   documentVersionId: { in: chunk },
                 },
                 first: PAGE,

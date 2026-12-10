@@ -69,7 +69,7 @@ const lastRecutEvent = async (
     documentEvents: {
       __args: {
         filter: {
-          eventType: { eq: 'CLAUSES_RECUT' as never },
+          eventType: { eq: 'CLAUSES_RECUT' },
           documentVersionId: { eq: documentVersionId },
         },
         orderBy: [{ sequence: 'DescNullsLast' }],

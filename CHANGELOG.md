@@ -26,6 +26,9 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Housekeeping: front components are `*.front-component.tsx` and list views `all-<plural>.ts` as the Twenty
+  guidance prefers; the schema-snapshot script finds the generated client through the SDK's own constant; the
+  snapshot is refreshed, so the enum casts it had forced are gone.
 - Authorization: routes that change a contract, obligation, approval, template, company or person now write it
   with the caller's own client, so the role decides at the write and a refusal changes nothing; the empty-update
   probe stays only where a route acts on a record without writing it. The security matrix looks up the installed

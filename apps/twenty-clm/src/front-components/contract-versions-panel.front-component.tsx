@@ -24,7 +24,7 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { CLM_OBJECT } from 'src/constants/clm-universal-identifiers';
 import { CONTRACT_VERSIONS_PANEL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { ClauseChanges } from 'src/front-components/clause-changes';
+import { ClauseChanges } from 'src/front-components/clause-changes.front-component';
 import { PanelHeader } from 'src/front-components/ui/panel-header';
 import { PanelRoot } from 'src/front-components/ui/panel-root';
 import { PanelState } from 'src/front-components/ui/panel-state';

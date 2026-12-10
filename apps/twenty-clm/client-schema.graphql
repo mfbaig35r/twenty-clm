@@ -2689,10 +2689,10 @@ type Attachment {
   """Attachments Document clause"""
   targetDocumentClauseId: ID
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntity: DocumentEntity
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: ID
 
   """Attachments Document event"""
@@ -3380,10 +3380,10 @@ input AttachmentCreateInput {
   """Attachments Document clause"""
   targetDocumentClauseId: ID
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: ID
 
   """Attachments Document event"""
@@ -3598,7 +3598,7 @@ input AttachmentFilterInput {
   """Filter on fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityFilterInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: UUIDFilter
 
   """Filter on fields of the related documentEvent"""
@@ -4366,7 +4366,7 @@ input AttachmentOrderByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -4699,7 +4699,7 @@ input AttachmentOrderByWithGroupByAggregateInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -4864,7 +4864,7 @@ input AttachmentOrderByWithGroupByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByWithGroupByInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -5037,10 +5037,10 @@ input AttachmentUpdateInput {
   """Attachments Document clause"""
   targetDocumentClauseId: ID
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """Attachments Document entity"""
+  """Attachments Document fact"""
   targetDocumentEntityId: ID
 
   """Attachments Document event"""
@@ -22712,6 +22712,12 @@ enum DocumentEventEventTypeEnum {
   """Approval requested"""
   APPROVAL_REQUESTED
 
+  """Clauses re-cut"""
+  CLAUSES_RECUT
+
+  """Counterparty linked"""
+  COUNTERPARTY_LINKED
+
   """Counterparty merged"""
   COUNTERPARTY_MERGED
 
@@ -33881,10 +33887,10 @@ type InboxThreadTarget {
   """InboxThreadTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntity: DocumentEntity
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: ID
 
   """InboxThreadTargets Document event"""
@@ -34331,10 +34337,10 @@ input InboxThreadTargetCreateInput {
   """InboxThreadTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: ID
 
   """InboxThreadTargets Document event"""
@@ -34461,7 +34467,7 @@ input InboxThreadTargetFilterInput {
   """Filter on fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityFilterInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: UUIDFilter
 
   """Filter on fields of the related documentEvent"""
@@ -34965,7 +34971,7 @@ input InboxThreadTargetOrderByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -35151,7 +35157,7 @@ input InboxThreadTargetOrderByWithGroupByAggregateInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -35271,7 +35277,7 @@ input InboxThreadTargetOrderByWithGroupByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByWithGroupByInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -35396,10 +35402,10 @@ input InboxThreadTargetUpdateInput {
   """InboxThreadTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """InboxThreadTargets Document entity"""
+  """InboxThreadTargets Document fact"""
   targetDocumentEntityId: ID
 
   """InboxThreadTargets Document event"""
@@ -48536,10 +48542,10 @@ type NoteTarget {
   """NoteTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntity: DocumentEntity
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: ID
 
   """NoteTargets Document event"""
@@ -49058,10 +49064,10 @@ input NoteTargetCreateInput {
   """NoteTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: ID
 
   """NoteTargets Document event"""
@@ -49200,7 +49206,7 @@ input NoteTargetFilterInput {
   """Filter on fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityFilterInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: UUIDFilter
 
   """Filter on fields of the related documentEvent"""
@@ -49782,7 +49788,7 @@ input NoteTargetOrderByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -50031,7 +50037,7 @@ input NoteTargetOrderByWithGroupByAggregateInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -50160,7 +50166,7 @@ input NoteTargetOrderByWithGroupByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByWithGroupByInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -50297,10 +50303,10 @@ input NoteTargetUpdateInput {
   """NoteTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """NoteTargets Document entity"""
+  """NoteTargets Document fact"""
   targetDocumentEntityId: ID
 
   """NoteTargets Document event"""
@@ -59237,10 +59243,10 @@ type TaskTarget {
   """TaskTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntity: DocumentEntity
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: ID
 
   """TaskTargets Document event"""
@@ -59759,10 +59765,10 @@ input TaskTargetCreateInput {
   """TaskTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: ID
 
   """TaskTargets Document event"""
@@ -59901,7 +59907,7 @@ input TaskTargetFilterInput {
   """Filter on fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityFilterInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: UUIDFilter
 
   """Filter on fields of the related documentEvent"""
@@ -60483,7 +60489,7 @@ input TaskTargetOrderByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -60732,7 +60738,7 @@ input TaskTargetOrderByWithGroupByAggregateInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -60861,7 +60867,7 @@ input TaskTargetOrderByWithGroupByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByWithGroupByInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -60998,10 +61004,10 @@ input TaskTargetUpdateInput {
   """TaskTargets Document clause"""
   targetDocumentClauseId: ID
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """TaskTargets Document entity"""
+  """TaskTargets Document fact"""
   targetDocumentEntityId: ID
 
   """TaskTargets Document event"""
@@ -62254,10 +62260,10 @@ type TimelineActivity {
   """TimelineActivities Document clause"""
   targetDocumentClauseId: ID
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntity: DocumentEntity
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: ID
 
   """TimelineActivities Document event"""
@@ -63032,10 +63038,10 @@ input TimelineActivityCreateInput {
   """TimelineActivities Document clause"""
   targetDocumentClauseId: ID
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: ID
 
   """TimelineActivities Document event"""
@@ -63231,7 +63237,7 @@ input TimelineActivityFilterInput {
   """Filter on fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityFilterInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: UUIDFilter
 
   """Filter on fields of the related documentEvent"""
@@ -64092,7 +64098,7 @@ input TimelineActivityOrderByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -64494,7 +64500,7 @@ input TimelineActivityOrderByWithGroupByAggregateInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -64674,7 +64680,7 @@ input TimelineActivityOrderByWithGroupByInput {
   """Order by fields of the related documentEntity"""
   targetDocumentEntity: DocumentEntityOrderByWithGroupByInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: OrderByDirection
 
   """Order by fields of the related documentEvent"""
@@ -64868,10 +64874,10 @@ input TimelineActivityUpdateInput {
   """TimelineActivities Document clause"""
   targetDocumentClauseId: ID
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntity: DocumentEntityRelationInput
 
-  """TimelineActivities Document entity"""
+  """TimelineActivities Document fact"""
   targetDocumentEntityId: ID
 
   """TimelineActivities Document event"""

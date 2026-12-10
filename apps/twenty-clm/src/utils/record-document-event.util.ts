@@ -118,8 +118,7 @@ const appendDocumentEvent = async (
       __args: {
         data: {
           name: input.name,
-          // The generated client lags one apply behind the object definition when an option is added (upstream ask 7).
-          eventType: input.eventType as never,
+          eventType: input.eventType,
           occurredAt: chained.occurredAt,
           actor: chained.actor,
           detail: chained.detail,

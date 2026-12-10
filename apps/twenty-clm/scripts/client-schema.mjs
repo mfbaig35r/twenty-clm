@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { buildSchema, lexicographicSortSchema, printSchema } from 'graphql';
+import { GENERATED_CORE_DIR } from 'twenty-client-sdk/generate';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, '..');
@@ -20,11 +21,11 @@ const packageRoot = path.resolve(
   path.dirname(require.resolve('twenty-client-sdk/generate')),
   '..',
 );
+// Where the SDK writes the generated client, by its own constant rather than a path copied from it.
 const generated = path.join(
   packageRoot,
   'dist',
-  'core',
-  'generated',
+  GENERATED_CORE_DIR,
   'schema.graphql',
 );
 const mode = process.argv[2];
