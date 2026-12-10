@@ -82,6 +82,7 @@ const loadCounts = async (): Promise<Counts> => {
         __args: {
           filter: {
             and: [
+              { proposed: { eq: false } },
               { status: { eq: 'OPEN' } },
               { dueDate: { gte: today } },
               { dueDate: { lte: in30 } },
