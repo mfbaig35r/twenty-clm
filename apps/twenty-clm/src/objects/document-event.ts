@@ -164,6 +164,12 @@ export default defineObject({
           position: 19,
           color: 'gray',
         },
+        {
+          value: 'COUNTERPARTY_LINKED',
+          label: 'Counterparty linked',
+          position: 20,
+          color: 'turquoise',
+        },
       ],
     },
     {

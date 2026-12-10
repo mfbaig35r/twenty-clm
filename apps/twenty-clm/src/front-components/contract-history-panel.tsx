@@ -61,6 +61,7 @@ const TYPE: Record<string, { label: string; color: TagColor }> = {
   MODEL_CALL: { label: 'Model call', color: 'purple' },
   COUNTERPARTY_MERGED: { label: 'Merged', color: 'turquoise' },
   CLAUSES_RECUT: { label: 'Re-cut', color: 'gray' },
+  COUNTERPARTY_LINKED: { label: 'Linked', color: 'turquoise' },
 };
 
 /** Facts worth a glance, from the event's JSON detail. Hashes, ids and the actor id stay in the record page. */

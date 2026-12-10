@@ -99,13 +99,24 @@ const personMatch = (
   p: PersonRecord,
   q: string,
   qPersonKey: string,
+  qInitialKey: string,
 ): Candidate['match'] | null => {
   if (norm(p.name) === q) return { kind: 'exact_name', matchedText: p.name };
   if (qPersonKey && p.key === qPersonKey)
     return { kind: 'same_key', matchedText: p.name };
+  // Dan and Daniel Springer: same surname, same initial, as the linking pass and the status rule read names.
+  if (qInitialKey && initialKey(p.name) === qInitialKey)
+    return { kind: 'near_key', matchedText: p.name };
   if (containsWords(p.name, q))
     return { kind: 'name_contains', matchedText: p.name };
   return null;
+};
+
+/** Surname and first initial of a two-or-more-word name, lower case; empty for anything else. */
+const initialKey = (name: string): string => {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return '';
+  return `${words[words.length - 1].toLowerCase().replace(/[^a-z-]/g, '')}|${words[0][0].toLowerCase()}`;
 };
 
 const rank = (a: Candidate, b: Candidate) =>
@@ -132,6 +143,7 @@ export const resolveCounterparty = (
     words.length >= 2
       ? personKey(words.slice(0, -1).join(' '), words[words.length - 1])
       : '';
+  const qInitialKey = initialKey(query);
 
   const real = records.companyRecords.filter(
     (c) => !placeholderReason(c.name, c.domain),
@@ -166,7 +178,7 @@ export const resolveCounterparty = (
     });
   }
   for (const p of records.personRecords) {
-    const match = personMatch(p, q, qPersonKey);
+    const match = personMatch(p, q, qPersonKey, qInitialKey);
     if (!match) continue;
     candidates.push({
       kind: 'person',

@@ -34,6 +34,11 @@
 - `get_obligations` over `/s/obligations/list`: obligations in due-date order with proposed and accepted kept
   apart (default accepted only), filters by contract, matter, kind, status, due window and overdue, a cursor, and a
   counts block with the accepted, proposed and overdue-accepted totals for the scope; warns when nothing is accepted.
+- `POST /s/counterparties/link-parties` (administrators, dry run by default): contracts that record no
+  counterparty are linked to the person or company their documents name on the other side, one natural person as
+  the counterparty contact (a Person found by surname and initial or created), one company as the counterparty;
+  our own entities, role words and blank forms are not parties, and several candidates are reported, never chosen.
+  Each link is a `COUNTERPARTY_LINKED` audit event.
 - `POST /s/clauses/recut` (administrators): re-cut indexed versions with the current segmenter, carrying the
   model's clause types and subjects where the text or span is the same, and moving every entity, proposal and
   obligation link onto the new clauses by text, path, span or position. Dry run by default; resumable (a started

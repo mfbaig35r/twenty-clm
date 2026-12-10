@@ -27,7 +27,8 @@ export type DocumentEventType =
   | 'REQUEST_RECEIVED'
   | 'MODEL_CALL'
   | 'COUNTERPARTY_MERGED'
-  | 'CLAUSES_RECUT';
+  | 'CLAUSES_RECUT'
+  | 'COUNTERPARTY_LINKED';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;
