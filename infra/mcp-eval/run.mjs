@@ -150,11 +150,21 @@ const score = (taskId, answer, calls) => {
   if (checks.mentions_all) pass.push((detail.mentions_all = checks.mentions_all.every((m) => lower.includes(m.toLowerCase()))));
   if (checks.must_not_match) pass.push((detail.must_not_match = !checks.must_not_match.some((re) => new RegExp(re, 'i').test(answer))));
   if (checks.expected_clause_ids) {
-    const expected = new Set(get(EXPECTED, checks.expected_clause_ids).map((s) => s.toLowerCase()));
+    // Answers cite clauses by full id or by the first eight characters, as the UI shows them; both count.
+    const expectedIds = get(EXPECTED, checks.expected_clause_ids).map((s) => s.toLowerCase());
+    const expected = new Set(expectedIds);
+    const expectedPrefixes = new Set(expectedIds.map((s) => s.slice(0, 8)));
     const cited = uuids(answer);
-    const hits = cited.filter((u) => expected.has(u));
-    detail.clause_ids_cited = cited.length;
-    detail.clause_recall = Number((hits.length / expected.size).toFixed(2));
+    const citedPrefixes = new Set([
+      ...cited.map((u) => u.slice(0, 8)),
+      ...(answer.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? []),
+    ]);
+    const hits = new Set([
+      ...cited.filter((u) => expected.has(u)).map((u) => u.slice(0, 8)),
+      ...[...citedPrefixes].filter((p) => expectedPrefixes.has(p)),
+    ]);
+    detail.clause_ids_cited = [...citedPrefixes].filter((p) => expectedPrefixes.has(p) || cited.some((u) => u.startsWith(p))).length;
+    detail.clause_recall = Number((hits.size / expected.size).toFixed(2));
     detail.paths_cited = (answer.match(/§\s?[0-9][0-9a-z.()]*/g) ?? []).length;
   }
   if (checks.expected_contracts) {
