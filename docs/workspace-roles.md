@@ -31,10 +31,10 @@ Row-level rules (ethical walls by Matter) and field-level restrictions are confi
 the workspace once it holds a Twenty Organization licence; the app cannot ship them. Document Versions, Document
 Clauses and Document Facts carry the contract's matter (copied at write time, `node infra/backfill-matter.mjs` for
 rows written before), so a wall set on Contract by Matter can be set on those three objects too, and walled text
-stops surfacing through clause search, facts and the clause tools. The app's caller check
-proves object-level and row-level update rights on one record; it does not probe field-level restrictions, so a
-route that writes, say, `status` on behalf of a member whose role may update the contract but not that field will
-still write it. Field-level walls therefore belong on the roles that may not call those routes at all.
+stops surfacing through clause search, facts and the clause tools. Routes that change a contract, obligation,
+approval, template, company or person write it as the caller, so object-level, row-level and field-level rules all
+apply at the write. Routes that only act on a record without writing it (versions, clauses, upload URLs, previews,
+rejections) check object-level and row-level update rights with a probe and do not see field-level restrictions.
 
 Workspace-wide routes (clause and label backfills, facts refresh, re-index, auto-accept and its revert, and the
 daily sweeps when started by hand) are for administrators: the app tests whether the caller may read its own

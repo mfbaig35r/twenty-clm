@@ -4,7 +4,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -45,13 +46,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!obligation?.contractId) return bad('Obligation not found', 404);
   if (!obligation.proposed)
     return bad('This obligation is not a proposal', 409);
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(
-      event,
-      'contract',
-      obligation.contractId,
-      context,
-    );
+    caller = callerClient(event, 'obligation', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
@@ -64,9 +61,16 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           ...(dueDate ? { dueDate } : {}),
         }
       : { proposed: false, status: 'CANCELLED' as const };
-  await client.mutation({
-    updateObligation: { __args: { id: obligation.id, data }, id: true },
-  });
+  try {
+    await asCaller('obligation', () =>
+      caller.mutation({
+        updateObligation: { __args: { id: obligation.id, data }, id: true },
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   await recordDocumentEvent({
     eventType: 'OBLIGATION_UPDATED',
     name: `${decision === 'ACCEPT' ? 'Accepted' : 'Dismissed'} proposed obligation · ${obligation.name ?? ''}`,

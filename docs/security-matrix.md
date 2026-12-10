@@ -41,10 +41,14 @@ expiry refused, object lock intact. The two validation-rule findings remain a pr
 
 ## How route authorization works
 
-Routes do their work as the app, whose role can write every CLM object. Before a route changes anything it
-asks Twenty whether the caller may update the target record, by issuing an empty update in the caller's own
-context (`assertCallerCanUpdate`). For a signed-in member the default client runs as that member within the
-app's role, so Twenty's own permission check answers, and the workspace roles stay the single source of truth.
+Routes that change a workspace object (a contract, obligation, approval, template, company or person) write it
+with the caller's own client (`callerClient`), so Twenty applies the caller's role, including any row rule, at the
+write itself and nothing is touched that the write does not touch; a refusal becomes 403 and the route changes
+nothing. The app's client writes only the app-owned records that follow (the proposal, the audit event, the
+version). Routes that write no workspace object but still act on one (storing a version, cutting clauses, issuing
+an upload URL, previewing a decision, rejecting a proposal) ask Twenty whether the caller may update the record by
+issuing an empty update in the caller's context (`assertCallerCanUpdate`); that probe moves the record's
+`updatedAt`, which is upstream ask 9. Either way the workspace roles stay the single source of truth.
 
 Twenty gives a run triggered by an API key no person behind it, and the default client then carries the app's
 role rather than the key's, so that check cannot see the key's role. Mutating routes therefore refuse API keys

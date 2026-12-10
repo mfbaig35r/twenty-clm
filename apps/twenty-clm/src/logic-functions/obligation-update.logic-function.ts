@@ -5,7 +5,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -56,28 +57,39 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     })
     .catch((error) => notFoundAs(error, { obligation: null }));
   if (!obligation) return bad('Obligation not found', 404);
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(event, 'obligation', obligation.id, context);
+    caller = callerClient(event, 'obligation', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-  await client.mutation({
-    updateObligation: {
-      __args: {
-        id: obligationId,
-        data: {
-          status,
-          outcome,
-          decidedAt: status === 'OPEN' ? null : new Date().toISOString(),
-          ...(note
-            ? { description: `${obligation.description ?? ''}\n${note}`.trim() }
-            : {}),
+  try {
+    await asCaller('obligation', () =>
+      caller.mutation({
+        updateObligation: {
+          __args: {
+            id: obligationId,
+            data: {
+              status,
+              outcome,
+              decidedAt: status === 'OPEN' ? null : new Date().toISOString(),
+              ...(note
+                ? {
+                    description:
+                      `${obligation.description ?? ''}\n${note}`.trim(),
+                  }
+                : {}),
+            },
+          },
+          id: true,
         },
-      },
-      id: true,
-    },
-  });
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   // OBL-2: closing a recurring obligation opens the next one, same owner, one period on.
   let nextObligationId: string | null = null;
   const nextDue =
@@ -88,25 +100,27 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
         )
       : null;
   if (nextDue) {
-    const created = await client.mutation({
-      createObligation: {
-        __args: {
-          data: {
-            name: obligation.name ?? 'Obligation',
-            kind: obligation.kind ?? 'OTHER',
-            status: 'OPEN',
-            dueDate: nextDue,
-            recurrence: obligation.recurrence ?? 'NONE',
-            description: (obligation.description ?? '').split('\n')[0],
-            ...(obligation.contractId
-              ? { contractId: obligation.contractId }
-              : {}),
-            ...(obligation.ownerId ? { ownerId: obligation.ownerId } : {}),
+    const created = await asCaller('obligation', () =>
+      caller.mutation({
+        createObligation: {
+          __args: {
+            data: {
+              name: obligation.name ?? 'Obligation',
+              kind: obligation.kind ?? 'OTHER',
+              status: 'OPEN',
+              dueDate: nextDue,
+              recurrence: obligation.recurrence ?? 'NONE',
+              description: (obligation.description ?? '').split('\n')[0],
+              ...(obligation.contractId
+                ? { contractId: obligation.contractId }
+                : {}),
+              ...(obligation.ownerId ? { ownerId: obligation.ownerId } : {}),
+            },
           },
+          id: true,
         },
-        id: true,
-      },
-    });
+      }),
+    );
     nextObligationId = created.createObligation?.id ?? null;
   }
   await recordDocumentEvent({

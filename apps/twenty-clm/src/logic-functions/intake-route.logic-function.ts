@@ -7,7 +7,8 @@ import { matchRoutingRule } from 'src/utils/match-routing-rule.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -49,12 +50,12 @@ const handler = async (event: unknown, context?: RunContext) => {
     })
     .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) return jsonResponse({ error: 'Contract not found' }, 404);
+  let writer: CoreApiClient = client;
   if (!asEvent.recordId) {
     try {
-      await assertCallerCanUpdate(
+      writer = callerClient(
         event as { userWorkspaceId?: string | null },
         'contract',
-        contractId,
         context,
       );
     } catch (error) {
@@ -96,12 +97,19 @@ const handler = async (event: unknown, context?: RunContext) => {
   if (!rule?.assigneeId)
     return { contractId, routed: false, reason: 'no matching routing rule' };
 
-  await client.mutation({
-    updateContract: {
-      __args: { id: contractId, data: { ownerId: rule.assigneeId } },
-      id: true,
-    },
-  });
+  try {
+    await asCaller('contract', () =>
+      writer.mutation({
+        updateContract: {
+          __args: { id: contractId, data: { ownerId: rule.assigneeId } },
+          id: true,
+        },
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
 
   await recordDocumentEvent({
     eventType: 'INTAKE_ROUTED',

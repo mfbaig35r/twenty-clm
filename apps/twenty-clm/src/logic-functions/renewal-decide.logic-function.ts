@@ -9,7 +9,8 @@ import {
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -62,8 +63,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     })
     .catch((error) => notFoundAs(error, { contract: null }));
   if (!contract) return bad('Contract not found', 404);
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(event, 'contract', contract.id, context);
+    caller = callerClient(event, 'contract', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
@@ -93,49 +95,57 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       edges: { node: { id: true, description: true } },
     },
   });
+  try {
+    await asCaller('contract', () =>
+      caller.mutation({
+        updateContract: {
+          __args: {
+            id: contract.id,
+            data: {
+              status: effect.contractStatus,
+              ...(effect.newEndDate
+                ? {
+                    effectiveDate:
+                      contract.endDate ?? contract.effectiveDate ?? null,
+                    endDate: effect.newEndDate,
+                  }
+                : {}),
+            },
+          },
+          id: true,
+        },
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
   const toClose = (obligations?.edges ?? []).map((e) => e.node);
   for (const obligation of toClose) {
     const isDecided =
       obligation.id === input.obligationId || !input.obligationId;
-    await client.mutation({
-      updateObligation: {
-        __args: {
-          id: obligation.id,
-          data: {
-            status: 'DONE',
-            outcome: effect.obligationOutcome,
-            decidedAt: now,
-            ...(isDecided && input.note
-              ? {
-                  description:
-                    `${obligation.description ?? ''}\nDecision: ${input.note}`.trim(),
-                }
-              : {}),
+    await asCaller('obligation', () =>
+      caller.mutation({
+        updateObligation: {
+          __args: {
+            id: obligation.id,
+            data: {
+              status: 'DONE',
+              outcome: effect.obligationOutcome,
+              decidedAt: now,
+              ...(isDecided && input.note
+                ? {
+                    description:
+                      `${obligation.description ?? ''}\nDecision: ${input.note}`.trim(),
+                  }
+                : {}),
+            },
           },
+          id: true,
         },
-        id: true,
-      },
-    });
+      }),
+    );
   }
-
-  await client.mutation({
-    updateContract: {
-      __args: {
-        id: contract.id,
-        data: {
-          status: effect.contractStatus,
-          ...(effect.newEndDate
-            ? {
-                effectiveDate:
-                  contract.endDate ?? contract.effectiveDate ?? null,
-                endDate: effect.newEndDate,
-              }
-            : {}),
-        },
-      },
-      id: true,
-    },
-  });
 
   await recordDocumentEvent({
     eventType: 'RENEWAL_DECIDED',

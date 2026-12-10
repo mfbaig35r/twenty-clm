@@ -104,7 +104,12 @@ const anon = await call(null, 'POST', '/s/alerts/run', {});
 note(anon.status === 401 || anon.status === 403, `anonymous call to /s/alerts/run got ${anon.status}`);
 console.log('anonymous → /s/alerts/run', anon.status);
 const adminToken = execSync('python3 /Users/fbaig/Projects/twenty-clm/infra/local-api-key.py --access-token').toString().trim();
-const setFlag = (value) => meta(adminToken, 'mutation($v: String!) { updateOneApplicationVariable(applicationId: "eda1cc54-89b0-4490-a486-81ccdeba3213", key: "ROUTES_ACCEPT_API_KEYS", value: $v) }', { v: value });
+// The app's installed id changes with every reinstall; look it up rather than carry one around.
+const APP_UNIVERSAL_ID = fs.readFileSync(new URL('../apps/twenty-clm/src/constants/universal-identifiers.ts', here), 'utf8').match(/APPLICATION_UNIVERSAL_IDENTIFIER\s*=\s*'([0-9a-f-]{36})'/)[1];
+const { findManyApplications } = await meta(adminToken, '{ findManyApplications { id universalIdentifier } }');
+const installedAppId = findManyApplications.find((a) => a.universalIdentifier === APP_UNIVERSAL_ID)?.id;
+if (!installedAppId) throw new Error('Twenty CLM is not installed in this workspace');
+const setFlag = (value) => meta(adminToken, 'mutation($v: String!, $app: UUID!) { updateOneApplicationVariable(applicationId: $app, key: "ROUTES_ACCEPT_API_KEYS", value: $v) }', { v: value, app: installedAppId });
 const routeProbe = async (label, token, expectDenied) => {
   const r = await call(token, 'POST', '/s/renewals/decide', { contractId, decision: 'RENEGOTIATE', note: 'matrix probe' });
   const u = await call(token, 'POST', '/s/storage/sign-upload', { contractId, fileName: 'probe.docx', contentType: 'application/octet-stream' });

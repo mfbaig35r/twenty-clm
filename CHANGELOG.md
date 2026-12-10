@@ -26,6 +26,10 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Authorization: routes that change a contract, obligation, approval, template, company or person now write it
+  with the caller's own client, so the role decides at the write and a refusal changes nothing; the empty-update
+  probe stays only where a route acts on a record without writing it. The security matrix looks up the installed
+  app id instead of carrying one.
 - Review backlog: inbound email intake matches the sender's company by exact host and offers it as a candidate
   rather than linking it; the webhook signature covers the workspace id; both completion functions time out at
   their own 120 s limit with the limit on the event; the approval request acts on every selected record.

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  asCaller,
   assertPersonBehindRun,
   CallerForbiddenError,
   classifyGraphqlError,
+  RecordNotFoundError,
 } from 'src/utils/assert-caller-can-update.util';
 
 describe('classifyGraphqlError', () => {
@@ -58,5 +60,37 @@ describe('assertPersonBehindRun', () => {
     expect(() =>
       assertPersonBehindRun({}, 'contract', { ROUTES_ACCEPT_API_KEYS: 'true' }),
     ).not.toThrow();
+  });
+});
+
+describe('asCaller', () => {
+  const refusal = {
+    errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }],
+  };
+  const missing = {
+    errors: [{ message: 'Record not found', extensions: { code: 'NOT_FOUND' } }],
+  };
+
+  it('passes a successful write through and turns the platform refusal into the route errors', async () => {
+    await expect(asCaller('contract', async () => 'ok')).resolves.toBe('ok');
+    await expect(
+      asCaller('obligation', async () => {
+        throw refusal;
+      }),
+    ).rejects.toBeInstanceOf(CallerForbiddenError);
+    await expect(
+      asCaller('approval', async () => {
+        throw missing;
+      }),
+    ).rejects.toBeInstanceOf(RecordNotFoundError);
+  });
+
+  it('rethrows anything that is not an authorization answer, so an outage is never read as a refusal', async () => {
+    const outage = new Error('fetch failed');
+    await expect(
+      asCaller('contract', async () => {
+        throw outage;
+      }),
+    ).rejects.toBe(outage);
   });
 });

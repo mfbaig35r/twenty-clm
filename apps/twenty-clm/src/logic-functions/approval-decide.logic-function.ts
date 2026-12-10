@@ -5,8 +5,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
-  assertCallerCanUpdate,
+  asCaller,
   assertCallerIsWorkspaceAdmin,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -49,8 +50,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     })
     .catch((error) => notFoundAs(error, { approval: null }));
   if (!approval?.contractId) return bad('Approval not found', 404);
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(event, 'approval', approval.id, context);
+    caller = callerClient(event, 'approval', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
@@ -77,19 +79,28 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     }
   }
 
-  await client.mutation({
-    updateApproval: {
-      __args: {
-        id: approvalId,
-        data: {
-          decision,
-          comment: comment ?? '',
-          decidedAt: new Date().toISOString(),
+  // The decision is the caller's own write; the role (and any row rule) decides here, with nothing probed first.
+  try {
+    await asCaller('approval', () =>
+      caller.mutation({
+        updateApproval: {
+          __args: {
+            id: approvalId,
+            data: {
+              decision,
+              comment: comment ?? '',
+              decidedAt: new Date().toISOString(),
+            },
+          },
+          id: true,
         },
-      },
-      id: true,
-    },
-  });
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
+  // The contract's status follows from all of its steps: a consequence the app records, not a right the approver needs.
 
   const { approvals } = await client.query({
     approvals: {

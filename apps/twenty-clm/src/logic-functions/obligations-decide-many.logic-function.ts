@@ -4,7 +4,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -35,8 +36,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     return bad(
       'contractId, obligationIds and decision (ACCEPT or DISMISS) are required',
     );
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(event, 'contract', contractId, context);
+    caller = callerClient(event, 'obligation', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
@@ -62,24 +64,43 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     decision === 'ACCEPT'
       ? { proposed: false, status: 'OPEN' as const }
       : { proposed: false, status: 'CANCELLED' as const };
-  await client.mutation({
-    updateObligations: {
-      __args: { filter: { id: { in: rows.map((r) => r.id) } }, data },
-      id: true,
-    },
-  });
+  // One bulk write in the caller's context; a row rule that hides some of them leaves them out, and the answer says so.
+  let updated: { id: string }[];
+  try {
+    updated =
+      (
+        await asCaller('obligation', () =>
+          caller.mutation({
+            updateObligations: {
+              __args: { filter: { id: { in: rows.map((r) => r.id) } }, data },
+              id: true,
+            },
+          }),
+        )
+      ).updateObligations ?? [];
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
+  const done = new Set(updated.map((u) => u.id));
+  const decided = rows.filter((r) => done.has(r.id));
   await recordDocumentEvent({
     eventType: 'OBLIGATION_UPDATED',
-    name: `${decision === 'ACCEPT' ? 'Accepted' : 'Dismissed'} ${rows.length} proposed obligation${rows.length === 1 ? '' : 's'}`,
+    name: `${decision === 'ACCEPT' ? 'Accepted' : 'Dismissed'} ${decided.length} proposed obligation${decided.length === 1 ? '' : 's'}`,
     ...(await describeActor(event, context)),
     contractId,
     detail: {
       decision,
-      obligationIds: rows.map((r) => r.id),
-      names: rows.map((r) => r.name).slice(0, 50),
+      obligationIds: decided.map((r) => r.id),
+      names: decided.map((r) => r.name).slice(0, 50),
     },
   });
-  return { contractId, decision, count: rows.length };
+  return {
+    contractId,
+    decision,
+    count: decided.length,
+    notPermitted: rows.length - decided.length,
+  };
 };
 
 export default defineLogicFunction({

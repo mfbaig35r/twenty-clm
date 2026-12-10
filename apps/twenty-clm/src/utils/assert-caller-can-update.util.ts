@@ -83,10 +83,44 @@ export const assertPersonBehindRun = (
 };
 
 /**
- * Routes do their real work as the app, whose role can write every CLM object. Before they do, this asks
- * Twenty whether the *caller* may update the target record, by issuing an empty update in the caller's own
- * context (their role intersected with the app's): Twenty applies the role check before touching anything, so
- * a viewer gets a permission error and an attorney a no-op. Authorization stays with the workspace roles.
+ * The caller's own client, for writes to workspace objects (contracts, obligations, approvals, templates, companies,
+ * people). Twenty applies the caller's role, including row rules, at the write itself, so no probe is needed and
+ * nothing is touched that the write does not touch. API keys have no person behind them and are refused unless the
+ * workspace opted in; a workflow run started by a member counts as that member.
+ */
+export const callerClient = (
+  event: Triggered,
+  object: WritableObject,
+  context?: RunContext | null,
+): CoreApiClient => {
+  assertPersonBehindRun(event, object, process.env, context);
+  return new CoreApiClient();
+};
+
+/**
+ * Runs a write in the caller's context and turns the platform's answer into the route's errors: a permission
+ * refusal becomes Forbidden, a record the caller cannot see becomes Not Found, anything else is rethrown.
+ */
+export const asCaller = async <T>(
+  object: WritableObject,
+  run: () => Promise<T>,
+): Promise<T> => {
+  try {
+    return await run();
+  } catch (error) {
+    const kind = classifyGraphqlError(error);
+    if (kind === 'forbidden') throw new CallerForbiddenError(object);
+    if (kind === 'not-found') throw new RecordNotFoundError(object);
+    throw error;
+  }
+};
+
+/**
+ * For routes that write only app-owned objects (versions, clauses, facts, proposals) or issue a signed URL, there
+ * is no workspace write to carry the authorization, so this asks Twenty whether the *caller* may update the
+ * target record by issuing an empty update in the caller's own context. Twenty applies the role check before
+ * touching anything, so a viewer gets a permission error and an attorney a no-op; the no-op still moves the
+ * record's updatedAt (upstream ask 9). Routes that do write a workspace object use callerClient instead.
  * A permission error becomes Forbidden, a missing record Not Found; anything else (network, rate limit) is rethrown.
  */
 export const assertCallerCanUpdate = async (

@@ -3,7 +3,7 @@ import { Response, type RoutePayload } from 'twenty-sdk/logic-function';
 
 import { type RunContext } from 'src/types/run-context';
 import {
-  assertCallerCanUpdate,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -34,7 +34,7 @@ const requestOne = async (
   contractId: string,
   input: Input,
 ) => {
-  await assertCallerCanUpdate(event, 'contract', contractId, context);
+  const caller = callerClient(event, 'contract', context);
   return openApproval(
     contractId,
     {
@@ -43,6 +43,7 @@ const requestOne = async (
       step: input.step,
     },
     await describeActor(event, context),
+    caller,
   );
 };
 

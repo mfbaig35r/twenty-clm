@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { applyProposal } from 'src/extraction/apply-proposal.util';
 import { isExtractableField } from 'src/extraction/types';
 import { notFoundAs } from 'src/utils/not-found-as.util';
+import { asCaller } from 'src/utils/assert-caller-can-update.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { type ActorDescription } from 'src/utils/describe-actor.util';
 
@@ -94,17 +95,21 @@ export const decideProposal = async (
   proposal: ProposalForDecision,
   decision: Decision,
   actor: ActorDescription,
+  /** The caller's client for the contract, company and person writes; the proposal and the event stay the app's. */
+  writer: CoreApiClient = client,
 ): Promise<DecisionReceipt | { error: string; status: number }> => {
   let applied: Record<string, unknown> = {};
   if (decision === 'ACCEPT') {
     const field = proposal.contractField ?? '';
     if (!isExtractableField(field))
       return { error: `Unknown contract field ${field}`, status: 422 };
-    const result = await applyProposal(
-      client,
-      proposal.contractId,
-      field,
-      proposal.proposedValue ?? '',
+    const result = await asCaller('contract', () =>
+      applyProposal(
+        writer,
+        proposal.contractId,
+        field,
+        proposal.proposedValue ?? '',
+      ),
     );
     if ('error' in result) return result;
     applied = result.applied;

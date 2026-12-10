@@ -28,10 +28,11 @@ with the reasoning, so the list is a decision rather than an omission.
   Document Event's `actor` is text with the member id in the detail; Document Fact's `aliases` is a pipe-joined
   string; WorkspaceMember carries five relations from this app; the app writes no timeline activity when it
   records an event. Each is a field change with a backfill.
-- Authorization pattern: routes prove the caller's right with an empty update, then write as the app. The
-  platform idiom is to write with the caller's own client for contracts, obligations, approvals, companies and
-  people, and keep the application client for the app-only objects. Upstream ask 9 covers the probe's side
-  effects; changing the writes is a day across every route.
+- Done 9 December: the eleven routes that change a workspace object write it as the caller (`callerClient` and
+  `asCaller`), with the app writing only the records that follow; the probe remains on the nine routes that act on
+  a record without writing it (versions, clauses, upload URLs, the preview, a proposal rejection). Verified with
+  the security matrix (roles repaired first: they had pointed at pre-reinstall object ids since 8 December) and
+  T8 and T9 on the test instance.
 - The shipped approval and NDA workflows accept the member from the run context since 7 December, but no run
   has been exercised end to end with API keys refused on member routes.
 - Destroying a contract still cascades to approvals and obligations (versions now refuse); the health check

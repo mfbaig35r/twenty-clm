@@ -4,7 +4,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { type RunContext } from 'src/types/run-context';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -43,27 +44,19 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (winnerId && loserIds.includes(winnerId))
     return bad('The winner cannot also be a loser');
 
-  // The caller must be allowed to change what survives and what goes: Twenty's roles decide, not the app's.
+  // Every move below is the caller's own write: Twenty's roles decide at each one, the app's never.
+  let caller: CoreApiClient;
   try {
-    // winnerId is present for every kind but placeholder, checked above; the guard here is what the types see.
-    if (kind === 'company' && winnerId)
-      await assertCallerCanUpdate(event, 'company', winnerId, context);
-    if ((kind === 'person' || kind === 'company-is-person') && winnerId)
-      await assertCallerCanUpdate(event, 'person', winnerId, context);
-    for (const id of loserIds)
-      await assertCallerCanUpdate(
-        event,
-        kind === 'person' ? 'person' : 'company',
-        id,
-        context,
-      );
+    caller = callerClient(
+      event,
+      kind === 'person' ? 'person' : 'company',
+      context,
+    );
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-
   const app = new CoreApiClient({ runAs: 'application' });
-  const caller = new CoreApiClient();
   const contractFilter =
     kind === 'person'
       ? { counterpartyContactId: { in: loserIds } }
@@ -91,12 +84,20 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           ? { counterpartyId: null, counterpartyContactId: winnerId }
           : { counterpartyId: null };
   if (affected.length > 0)
-    await app.mutation({
-      updateContracts: {
-        __args: { filter: { id: { in: affected.map((c) => c.id) } }, data },
-        id: true,
-      },
-    });
+    try {
+      await asCaller('contract', () =>
+        caller.mutation({
+          updateContracts: {
+            __args: { filter: { id: { in: affected.map((c) => c.id) } }, data },
+            id: true,
+          },
+        }),
+      );
+    } catch (error) {
+      if (error instanceof CallerForbiddenError)
+        return forbiddenResponse(error);
+      throw error;
+    }
 
   // People attached to a losing company follow it; under the caller's rights, since the app never edits people.
   let peopleMoved: number | 'not permitted' = 0;

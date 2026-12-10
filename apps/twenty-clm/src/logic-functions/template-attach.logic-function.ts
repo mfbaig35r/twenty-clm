@@ -10,7 +10,8 @@ import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { type RunContext } from 'src/types/run-context';
 import { describeActor } from 'src/utils/describe-actor.util';
 import {
-  assertCallerCanUpdate,
+  asCaller,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -39,8 +40,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       { status: 403, headers: { 'content-type': 'application/json' } },
     );
   }
+  let caller: CoreApiClient;
   try {
-    await assertCallerCanUpdate(event, 'template', templateId, context);
+    caller = callerClient(event, 'template', context);
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
@@ -52,18 +54,25 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   const bytes = await readObjectBytes(object, storageKey);
   const placeholders = extractPlaceholders(bytes);
 
-  await new CoreApiClient({ runAs: 'application' }).mutation({
-    updateTemplate: {
-      __args: {
-        id: templateId,
-        data: {
-          storageKey,
-          variables: { fileName, placeholders, sizeBytes: bytes.length },
+  try {
+    await asCaller('template', () =>
+      caller.mutation({
+        updateTemplate: {
+          __args: {
+            id: templateId,
+            data: {
+              storageKey,
+              variables: { fileName, placeholders, sizeBytes: bytes.length },
+            },
+          },
+          id: true,
         },
-      },
-      id: true,
-    },
-  });
+      }),
+    );
+  } catch (error) {
+    if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
+    throw error;
+  }
 
   await recordDocumentEvent({
     eventType: 'TEMPLATE_ATTACHED',

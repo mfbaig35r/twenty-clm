@@ -11,6 +11,7 @@ import { badRequest } from 'src/portfolio/list-envelope.util';
 import { type RunContext } from 'src/types/run-context';
 import {
   assertCallerCanUpdate,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
   RecordNotFoundError,
@@ -89,12 +90,23 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       409,
     );
 
+  // Accepting writes the contract as the caller: Twenty's role (and any row rule) decides at the write itself.
+  // Rejecting writes only the proposal, an app-owned record, so the caller's right is checked the old way first.
+  let result;
   try {
-    await assertCallerCanUpdate(
-      event,
-      'contract',
-      proposal.contractId,
-      context,
+    if (claims.decision === 'REJECT')
+      await assertCallerCanUpdate(
+        event,
+        'contract',
+        proposal.contractId,
+        context,
+      );
+    result = await decideProposal(
+      client,
+      proposal,
+      claims.decision,
+      await describeActor(event, context),
+      callerClient(event, 'contract', context),
     );
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
@@ -102,12 +114,6 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
       return jsonResponse({ error: 'Contract not found' }, 404);
     throw error;
   }
-  const result = await decideProposal(
-    client,
-    proposal,
-    claims.decision,
-    await describeActor(event, context),
-  );
   if ('error' in result)
     return jsonResponse({ error: result.error, code: 'failed' }, result.status);
   return { outcome: 'executed', idempotent: false, receipt: result };

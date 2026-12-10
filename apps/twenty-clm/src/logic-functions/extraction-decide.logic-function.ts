@@ -9,6 +9,7 @@ import {
 import { type RunContext } from 'src/types/run-context';
 import {
   assertCallerCanUpdate,
+  callerClient,
   CallerForbiddenError,
   forbiddenResponse,
 } from 'src/utils/assert-caller-can-update.util';
@@ -34,23 +35,28 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
   if (!proposal) return bad('Proposal not found', 404);
   if (proposal.status !== 'PROPOSED')
     return bad(`Proposal already ${proposal.status?.toLowerCase()}`, 409);
+  // Accepting writes the contract as the caller, which is its own authorization. Rejecting writes only the
+  // proposal, an app-owned record, so the caller's right to the contract is checked the old way first.
+  let result;
   try {
-    await assertCallerCanUpdate(
-      event,
-      'contract',
-      proposal.contractId,
-      context,
+    if (decision === 'REJECT')
+      await assertCallerCanUpdate(
+        event,
+        'contract',
+        proposal.contractId,
+        context,
+      );
+    result = await decideProposal(
+      client,
+      proposal,
+      decision,
+      await describeActor(event, context),
+      callerClient(event, 'contract', context),
     );
   } catch (error) {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-  const result = await decideProposal(
-    client,
-    proposal,
-    decision,
-    await describeActor(event, context),
-  );
   if ('error' in result) return bad(result.error, result.status);
   return {
     proposalId: proposal.id,
