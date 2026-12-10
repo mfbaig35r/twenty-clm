@@ -37,8 +37,11 @@ with the reasoning, so the list is a decision rather than an omission.
   a record without writing it (versions, clauses, upload URLs, the preview, a proposal rejection). Verified with
   the security matrix (roles repaired first: they had pointed at pre-reinstall object ids since 8 December) and
   T8 and T9 on the test instance.
-- The shipped approval and NDA workflows accept the member from the run context since 7 December, but no run
-  has been exercised end to end with API keys refused on member routes.
+- Done 9 December, in part: with `ROUTES_ACCEPT_API_KEYS` off, an NDA request created by a member ran the shipped
+  NDA self-service workflow end to end (draft generated from the house template as v1, approval opened, contract
+  Pending approval, model passes and auto-accept on the draft, workflow run Completed). The manual "Request
+  approval" workflow has no API to start it, so its action was exercised through the route as a member; a run from
+  the record page, where the member rides in the run context, is still a thing to click once in the UI.
 - Done 9 December: approvals, obligations and signature requests refuse a contract destroy (RESTRICT, as
   versions already did; proposals, clauses and facts still follow their parent, being derived); the health check
   warns when the signed bucket has no default retention of at least seven years; the Legal library no longer
