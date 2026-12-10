@@ -54,7 +54,8 @@ with the reasoning, so the list is a decision rather than an omission.
 - Done 9 December: approvals, obligations and signature requests refuse a contract destroy (RESTRICT, as
   versions already did; proposals, clauses and facts still follow their parent, being derived); the health check
   warns when the signed bucket has no default retention of at least seven years; the Legal library no longer
-  lists document versions, clauses, facts or proposals, which are reached from the contract.
+  lists document versions, clauses or facts, which are reached from the contract; Extraction proposals stays,
+  since it is a review queue a person works through, not derived data (removed and put back the same evening).
 - Front end, still open: optimistic updates (every action refetches; a UI change across twelve components that
   wants a screenshot pass, not a late-night edit), the blank widget title workaround on standalone pages
   (`title: ' '`, a platform limitation worth an upstream ask), and a runtime check of the presigned download link
