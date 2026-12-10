@@ -84,4 +84,23 @@ describe('openaiComplete', () => {
       )('s', 'u'),
     ).rejects.toThrow('OpenAI API 401');
   });
+
+  it('gives up on a slow model at its own limit and says so', async () => {
+    const slow = ((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () =>
+          reject(init.signal?.reason ?? new Error('aborted')),
+        );
+      })) as typeof fetch;
+    await expect(
+      openaiComplete(
+        'https://api.openai.example/v1',
+        'sk',
+        'gpt',
+        slow,
+        undefined,
+        20,
+      )('sys', 'user'),
+    ).rejects.toThrow('Model call timed out after 0.02 s');
+  });
 });

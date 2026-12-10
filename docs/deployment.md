@@ -105,10 +105,13 @@ POST <the URL shown under Settings > Apps > Twenty CLM > Setup > Intake, built b
 ```
 
 with a JSON body of `{ "from", "subject", "text" }` (or `html`) and an `X-CLM-Signature` header holding the
-HMAC-SHA256 hex digest of the raw body under `INTAKE_WEBHOOK_SECRET`. The registration id is on the app in
-`findManyApplications`; the workspace id on `currentWorkspace`. Each email becomes a contract request named
-after the subject, typed by its words, with the sender's company matched by domain when the workspace knows
-it. Routing, and for NDAs under the cap drafting and approval, follow automatically.
+HMAC-SHA256 hex digest, under `INTAKE_WEBHOOK_SECRET`, of the workspace id, a newline, and the raw body
+(`<workspaceId>\n<raw body>`). A digest of the body alone is accepted only when the workspace id travels inside
+the signed body as `metadata.twentyWorkspaceId`, never with a bare query-string id. The registration id is on the
+app in `findManyApplications`; the workspace id on `currentWorkspace`. Each email becomes a contract request named
+after the subject, typed by its words; a company the workspace knows at exactly the sender's domain is named in
+the request as a possible counterparty for a person to confirm, never linked on the strength of a From header.
+Routing, and for NDAs under the cap drafting and approval, follow automatically.
 
 ## After install
 

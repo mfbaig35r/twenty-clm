@@ -7,6 +7,7 @@ import {
 } from 'src/utils/guess-contract-type.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 import { notFoundAs } from 'src/utils/not-found-as.util';
+import { companiesAtDomain, senderDomain } from 'src/utils/sender-domain.util';
 
 type Payload = { from?: string; subject?: string; text?: string };
 
@@ -22,9 +23,11 @@ const handler = async (event: unknown) => {
   const from = payload.from ?? 'unknown sender';
   const client = new CoreApiClient({ runAs: 'application' });
 
-  // Match the sender's company by domain when the workspace already knows it.
-  const domain = from.match(/@([a-z0-9.-]+)/i)?.[1]?.toLowerCase();
-  let counterpartyId: string | null = null;
+  // The sender's company, when the workspace knows one at exactly that domain, is offered, never linked: a From
+  // header is forgeable, so the link waits for a person on the Counterparties screen.
+  const domain = senderDomain(from);
+  let candidate: { id: string; name: string } | null = null;
+  let candidatesAtDomain = 0;
   if (domain) {
     const { companies } = await client
       .query({
@@ -33,13 +36,25 @@ const handler = async (event: unknown) => {
             filter: {
               domainName: { primaryLinkUrl: { ilike: `%${domain}%` } },
             },
-            first: 1,
+            first: 20,
           },
-          edges: { node: { id: true } },
+          edges: {
+            node: {
+              id: true,
+              name: true,
+              domainName: { primaryLinkUrl: true },
+            },
+          },
         },
       })
       .catch((error) => notFoundAs(error, { companies: null }));
-    counterpartyId = companies?.edges?.[0]?.node?.id ?? null;
+    const exact = companiesAtDomain(
+      (companies?.edges ?? []).map((e) => e.node),
+      domain,
+    );
+    candidatesAtDomain = exact.length;
+    if (exact.length === 1)
+      candidate = { id: exact[0].id, name: exact[0].name ?? '' };
   }
 
   const created = await client.mutation({
@@ -49,9 +64,19 @@ const handler = async (event: unknown) => {
           name: subject,
           contractType: guessContractType(`${subject}\n${payload.text ?? ''}`),
           status: 'REQUESTED',
-          summary:
-            `Requested by email from ${from}.\n\n${(payload.text ?? '').slice(0, 4000)}`.trim(),
-          ...(counterpartyId ? { counterpartyId } : {}),
+          summary: [
+            `Requested by email from ${from}.`,
+            candidate
+              ? `Possible counterparty: ${candidate.name} (company at ${domain}); confirm it on the contract before relying on it.`
+              : candidatesAtDomain > 1
+                ? `${candidatesAtDomain} companies share the sender's domain ${domain}; a person picks the counterparty.`
+                : '',
+            '',
+            (payload.text ?? '').slice(0, 4000),
+          ]
+            .filter((line, i) => line || i === 2)
+            .join('\n')
+            .trim(),
         },
       },
       id: true,
@@ -73,14 +98,16 @@ const handler = async (event: unknown) => {
         : null,
       subjectLength: (payload.subject ?? '').length,
       guessedType: contract.contractType,
-      counterpartyMatched: Boolean(counterpartyId),
+      counterpartyCandidateId: candidate?.id ?? null,
+      companiesAtSenderDomain: candidatesAtDomain,
     },
   });
   return {
     contractId: contract.id,
     name: contract.name,
     contractType: contract.contractType,
-    counterpartyMatched: Boolean(counterpartyId),
+    counterpartyCandidate: candidate,
+    companiesAtSenderDomain: candidatesAtDomain,
   };
 };
 

@@ -7,16 +7,15 @@ with the reasoning, so the list is a decision rather than an omission.
 
 ## Medium
 
-- Inbound email intake links the counterparty by a substring match on the sender's domain, and the workspace
-  id travels unsigned in the query string. Exact host match, no automatic link without a person's confirmation,
-  and the workspace id inside the signed material.
-- The two completion functions have no request timeout of their own; a slow model is cut off by the platform's
-  outbound limit rather than by the app. `AbortSignal.timeout` on both, with the limit written on the event.
+- Done 9 December: inbound email intake matches the sender's company by exact host, offers it as a candidate in
+  the request's summary and audit event instead of linking it, and the webhook signature covers the workspace id
+  (`<workspaceId>\n<raw body>`; a body-only signature is accepted only when the id came from inside the body).
+- Done 9 December: both completion functions abort at their own limit (120 s, `COMPLETION_TIMEOUT_MS`) and the
+  failure names the limit on the model-call event.
 - `scripts/client-schema.mjs` reads the SDK package's `dist` path for the generated schema; the exported
   directory constant from `twenty-client-sdk/generate` is the public way, and CI could generate the client from
   the test instance it already starts instead of the snapshot.
-- `approval-request` accepts a bulk `records[]` selection and acts on the first record only. Either every record
-  with a per-record summary, or a single-record input.
+- Done 9 December: `approval-request` acts on every selected record and answers with a line per record.
 - File naming the guidance prefers: a `.front-component.tsx` suffix, `all-<plural>.ts` view files, a `roles/`
   folder.
 

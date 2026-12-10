@@ -60,4 +60,22 @@ describe('anthropicComplete', () => {
       anthropicComplete('k', 'm', fetchImpl)('s', 'u'),
     ).rejects.toThrow('Anthropic API 529: {"error":"overloaded"}');
   });
+
+  it('gives up on a slow model at its own limit and says so', async () => {
+    const slow = ((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () =>
+          reject(init.signal?.reason ?? new Error('aborted')),
+        );
+      })) as typeof fetch;
+    await expect(
+      anthropicComplete(
+        'sk-ant',
+        'claude-sonnet-5',
+        slow,
+        undefined,
+        20,
+      )('sys', 'user'),
+    ).rejects.toThrow('Model call timed out after 0.02 s');
+  });
 });

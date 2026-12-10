@@ -1,5 +1,8 @@
 import { type Complete, type ModelUsage } from 'src/model/complete.type';
 
+/** The app's own limit on one completion; the platform's outbound limit is the backstop, not the rule. */
+export const COMPLETION_TIMEOUT_MS = 120_000;
+
 /**
  * Chat Completions against OpenAI or any compatible endpoint. `baseUrl` is the API root, e.g.
  * https://api.openai.com/v1, a proxy, or an Azure OpenAI deployment root such as
@@ -13,6 +16,7 @@ export const openaiComplete =
     model: string,
     fetchImpl: typeof fetch = fetch,
     onUsage?: (usage: ModelUsage) => void,
+    timeoutMs = COMPLETION_TIMEOUT_MS,
   ): Complete =>
   async (system, user) => {
     const root = baseUrl.replace(/\/$/, '');
@@ -34,11 +38,20 @@ export const openaiComplete =
       ],
     };
     if (!azure) body.model = model; // Azure routes by deployment in the URL
-    const response = await fetchImpl(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-    });
+    let response: Response;
+    try {
+      response = await fetchImpl(url, {
+        signal: AbortSignal.timeout(timeoutMs),
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      const name = (error as { name?: string }).name;
+      if (name === 'TimeoutError' || name === 'AbortError')
+        throw new Error(`Model call timed out after ${timeoutMs / 1000} s`);
+      throw error;
+    }
     if (!response.ok)
       throw new Error(
         `OpenAI API ${response.status}: ${(await response.text()).slice(0, 200)}`,

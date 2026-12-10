@@ -26,6 +26,9 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Review backlog: inbound email intake matches the sender's company by exact host and offers it as a candidate
+  rather than linking it; the webhook signature covers the workspace id; both completion functions time out at
+  their own 120 s limit with the limit on the event; the approval request acts on every selected record.
 - Eval harness: a per-run timeout (`--timeout`, default 900 s; a killed run is scored as a timeout), and the
   renewals check scores the substance of an honest answer rather than one wording of it.
 - Upstream ask 12: a refused bearer and the rate limit both answer 500.
