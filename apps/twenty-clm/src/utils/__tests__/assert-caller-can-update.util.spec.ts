@@ -68,7 +68,9 @@ describe('asCaller', () => {
     errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }],
   };
   const missing = {
-    errors: [{ message: 'Record not found', extensions: { code: 'NOT_FOUND' } }],
+    errors: [
+      { message: 'Record not found', extensions: { code: 'NOT_FOUND' } },
+    ],
   };
 
   it('passes a successful write through and turns the platform refusal into the route errors', async () => {
