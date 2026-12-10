@@ -26,6 +26,9 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Data safety: a contract with approvals, obligations or signature requests cannot be destroyed (RESTRICT); the
+  health check warns when the signed bucket lacks a seven-year default retention; the Legal library navigation
+  drops the four derived objects, which are reached from the contract record.
 - Housekeeping: front components are `*.front-component.tsx` and list views `all-<plural>.ts` as the Twenty
   guidance prefers; the schema-snapshot script finds the generated client through the SDK's own constant; the
   snapshot is refreshed, so the enum casts it had forced are gone.

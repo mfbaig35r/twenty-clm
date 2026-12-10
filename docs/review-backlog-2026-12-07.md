@@ -39,8 +39,9 @@ with the reasoning, so the list is a decision rather than an omission.
   T8 and T9 on the test instance.
 - The shipped approval and NDA workflows accept the member from the run context since 7 December, but no run
   has been exercised end to end with API keys refused on member routes.
-- Destroying a contract still cascades to approvals and obligations (versions now refuse); the health check
-  verifies that object lock is enabled but not that a default retention is set; the Legal library shows a
-  navigation entry for every app-written object.
+- Done 9 December: approvals, obligations and signature requests refuse a contract destroy (RESTRICT, as
+  versions already did; proposals, clauses and facts still follow their parent, being derived); the health check
+  warns when the signed bucket has no default retention of at least seven years; the Legal library no longer
+  lists document versions, clauses, facts or proposals, which are reached from the contract.
 - Front end: optimistic updates (every action refetches), the blank widget title workaround on standalone pages
   (`title: ' '`), and a runtime check of the presigned download link from inside the sandbox.

@@ -10,6 +10,9 @@ import { createS3Client } from 'src/s3-client/create-s3-client';
 import { errorMessage } from 'src/utils/error-message.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 
+/** Seven years, the retention the audit export promises. */
+const MIN_RETENTION_DAYS = 7 * 365;
+
 /** Storage is the one thing only the app can check: reachable buckets, versioning on, object lock on signed copies. */
 export default defineHealthCheck({
   universalIdentifier: HEALTH_CHECK_UNIVERSAL_IDENTIFIER,
@@ -61,6 +64,19 @@ export default defineHealthCheck({
           status: 'WARNING',
           title: `Object lock is off on ${config.bucketSigned}`,
           description: 'Signed copies would not be write-once.',
+        };
+      }
+      // Lock enabled is not lock applied: without a default retention, a new object is locked only when the
+      // writer says so. The exports and signed copies rely on the bucket's default.
+      const retention = lock.ObjectLockConfiguration?.Rule?.DefaultRetention;
+      const days = (retention?.Days ?? 0) + (retention?.Years ?? 0) * 365;
+      if (!retention?.Mode || days < MIN_RETENTION_DAYS) {
+        return {
+          status: 'WARNING',
+          title: `No default retention on ${config.bucketSigned}`,
+          description: retention?.Mode
+            ? `Default retention is ${days} days; signed copies and exports need at least ${MIN_RETENTION_DAYS} (seven years).`
+            : 'Objects are locked only when the writer asks; set a default retention of at least seven years in COMPLIANCE mode.',
         };
       }
     } catch {
