@@ -96,6 +96,8 @@ const loadCounts = async (): Promise<Counts> => {
       obligations: {
         __args: {
           filter: {
+            // Commitments only: the model's proposed obligations are not overdue, they are unreviewed.
+            proposed: { eq: false },
             status: { in: ['OPEN', 'OVERDUE'] },
             dueDate: { lt: today },
           },
