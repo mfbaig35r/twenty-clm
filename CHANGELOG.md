@@ -26,6 +26,9 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Testability: the clause passes, the event recorder and the model-call sink take the platform client (and the
+  index service its bytes loader) as parameters; an in-memory fake client and a pipeline test run index, type,
+  digest and diff end to end without a Twenty.
 - Data safety: a contract with approvals, obligations or signature requests cannot be destroyed (RESTRICT); the
   health check warns when the signed bucket lacks a seven-year default retention; the Legal library navigation
   drops the four derived objects, which are reached from the contract record.

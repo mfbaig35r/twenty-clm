@@ -1,3 +1,5 @@
+import { type CoreApiClient } from 'twenty-client-sdk/core';
+
 import { type Complete } from 'src/model/complete.type';
 import { type ChosenModel } from 'src/model/select-model';
 import { type ModelPurpose } from 'src/types/model-purpose';
@@ -108,12 +110,16 @@ const PURPOSE_LABEL: Record<ModelPurpose, string> = {
 export const recordModelCall = (
   record: ModelCallRecord,
   context: ModelCallContext,
+  client?: CoreApiClient,
 ) =>
-  recordDocumentEvent({
-    eventType: 'MODEL_CALL',
-    name: `Model call · ${PURPOSE_LABEL[record.purpose]} · ${(record.ms / 1000).toFixed(1)} s${record.ok ? '' : ' · failed'}`,
-    actor: 'Twenty CLM',
-    contractId: context.contractId,
-    documentVersionId: context.documentVersionId,
-    detail: record,
-  });
+  recordDocumentEvent(
+    {
+      eventType: 'MODEL_CALL',
+      name: `Model call · ${PURPOSE_LABEL[record.purpose]} · ${(record.ms / 1000).toFixed(1)} s${record.ok ? '' : ' · failed'}`,
+      actor: 'Twenty CLM',
+      contractId: context.contractId,
+      documentVersionId: context.documentVersionId,
+      detail: record,
+    },
+    client,
+  );

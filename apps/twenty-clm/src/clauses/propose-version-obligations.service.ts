@@ -7,7 +7,7 @@ import {
   proposeObligationsWithModel,
   wordOverlap,
 } from 'src/clauses/propose-obligations-with-model.util';
-import { withModelLog } from 'src/model/model-call-log.util';
+import { recordModelCall, withModelLog } from 'src/model/model-call-log.util';
 import { selectComplete } from 'src/model/select-model';
 import { OBLIGATIONS_PROMPT } from 'src/prompts/obligations.prompt';
 import { type ClauseRow } from 'src/types/clause-row';
@@ -34,9 +34,9 @@ const MAX_PER_VERSION = 40;
 export const proposeVersionObligations = async (
   documentVersionId: string,
   chosen = selectComplete(),
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<ProposeObligationsResult> => {
   if (!chosen) return { status: 'off' };
-  const client = new CoreApiClient({ runAs: 'application' });
   const version = await loadVersionForPass(client, documentVersionId);
   if (!version) return { status: 'not-found' };
   // Obligations belong to the contract, read from its latest document; an older version would propose the same duties twice.
@@ -92,10 +92,15 @@ export const proposeVersionObligations = async (
       role: e.node.entityRole ?? '',
     }),
   );
-  const logged = withModelLog(chosen, OBLIGATIONS_PROMPT, {
-    contractId: version.contractId,
-    documentVersionId,
-  });
+  const logged = withModelLog(
+    chosen,
+    OBLIGATIONS_PROMPT,
+    {
+      contractId: version.contractId,
+      documentVersionId,
+    },
+    (record, context) => recordModelCall(record, context, client),
+  );
   const proposed = (
     await proposeObligationsWithModel(parties, rows, logged.complete)
   ).slice(0, MAX_PER_VERSION);
@@ -168,19 +173,22 @@ export const proposeVersionObligations = async (
     });
   }
   if (items.length > 0)
-    await recordDocumentEvent({
-      eventType: 'EXTRACTION_PROPOSED',
-      name: `${items.length} obligation${items.length === 1 ? '' : 's'} proposed from ${version.name ?? 'a version'}`,
-      actor: 'Twenty CLM',
-      contractId: version.contractId,
-      documentVersionId,
-      detail: {
-        provider: 'obligations',
-        model: chosen.model,
-        proposed: items.map((i) => i.what),
-        duplicates,
+    await recordDocumentEvent(
+      {
+        eventType: 'EXTRACTION_PROPOSED',
+        name: `${items.length} obligation${items.length === 1 ? '' : 's'} proposed from ${version.name ?? 'a version'}`,
+        actor: 'Twenty CLM',
+        contractId: version.contractId,
+        documentVersionId,
+        detail: {
+          provider: 'obligations',
+          model: chosen.model,
+          proposed: items.map((i) => i.what),
+          duplicates,
+        },
       },
-    });
+      client,
+    );
   return {
     status: 'done',
     documentVersionId,

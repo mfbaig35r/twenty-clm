@@ -21,7 +21,7 @@ import { applyProposal } from 'src/extraction/apply-proposal.util';
 import { mayAutoAccept } from 'src/extraction/auto-accept-rule.util';
 import { isPlaceholderName } from 'src/extraction/counterparty-sanity.util';
 import { FIELD_LABEL } from 'src/extraction/types';
-import { withModelLog } from 'src/model/model-call-log.util';
+import { recordModelCall, withModelLog } from 'src/model/model-call-log.util';
 import { selectComplete } from 'src/model/select-model';
 import { DIGEST_PROMPT } from 'src/prompts/digest.prompt';
 import { type ClauseRow } from 'src/types/clause-row';
@@ -64,9 +64,9 @@ export const digestVersion = async (
   documentVersionId: string,
   env: Record<string, string | undefined> = process.env,
   chosen = selectComplete(env),
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<DigestResult> => {
   if (!chosen) return { status: 'off' };
-  const client = new CoreApiClient({ runAs: 'application' });
   const version = await loadVersionForPass(client, documentVersionId);
   if (!version) return { status: 'not-found' };
   const [clauseRows, entities, { contract }] = await Promise.all([
@@ -150,10 +150,15 @@ export const digestVersion = async (
   // The prompt sees our names as written; the elimination below compares them normalised.
   const oursAsWritten = parseOurEntities(env.OUR_ENTITIES, { keepCase: true });
   const ours = parseOurEntities(env.OUR_ENTITIES);
-  const logged = withModelLog(chosen, DIGEST_PROMPT, {
-    contractId: contract.id,
-    documentVersionId,
-  });
+  const logged = withModelLog(
+    chosen,
+    DIGEST_PROMPT,
+    {
+      contractId: contract.id,
+      documentVersionId,
+    },
+    (record, context) => recordModelCall(record, context, client),
+  );
   const digest = await digestWithModel(
     parties,
     oursAsWritten,
@@ -327,24 +332,27 @@ export const digestVersion = async (
             id: true,
           },
         });
-        await recordDocumentEvent({
-          eventType: 'EXTRACTION_DECIDED',
-          name: `Auto-accepted · ${FIELD_LABEL[f.field]}: ${f.value}`,
-          actor: 'Twenty CLM (auto-accept)',
-          contractId: contract.id,
-          documentVersionId,
-          detail: {
-            proposalId,
-            decision: 'ACCEPT',
-            field: f.field,
-            before: current,
-            after: f.value,
-            autoAccepted: true,
-            verification,
-            confidence: f.confidence,
-            clausePath: f.clausePath,
+        await recordDocumentEvent(
+          {
+            eventType: 'EXTRACTION_DECIDED',
+            name: `Auto-accepted · ${FIELD_LABEL[f.field]}: ${f.value}`,
+            actor: 'Twenty CLM (auto-accept)',
+            contractId: contract.id,
+            documentVersionId,
+            detail: {
+              proposalId,
+              decision: 'ACCEPT',
+              field: f.field,
+              before: current,
+              after: f.value,
+              autoAccepted: true,
+              verification,
+              confidence: f.confidence,
+              clausePath: f.clausePath,
+            },
           },
-        });
+          client,
+        );
       }
     }
     proposed.push({
@@ -355,23 +363,26 @@ export const digestVersion = async (
     });
   }
   if (proposed.length > 0)
-    await recordDocumentEvent({
-      eventType: 'EXTRACTION_PROPOSED',
-      name: `${proposed.length} value${proposed.length === 1 ? '' : 's'} proposed from the digest of ${version.name ?? 'a version'}`,
-      actor: 'Twenty CLM',
-      contractId: contract.id,
-      documentVersionId,
-      detail: {
-        provider: 'digest',
-        model: chosen.model,
-        intent: digest.intent,
-        proposed: proposed.map((p) => p.field),
-        autoAccepted: proposed
-          .filter((p) => p.autoAccepted)
-          .map((p) => p.field),
-        unchanged,
+    await recordDocumentEvent(
+      {
+        eventType: 'EXTRACTION_PROPOSED',
+        name: `${proposed.length} value${proposed.length === 1 ? '' : 's'} proposed from the digest of ${version.name ?? 'a version'}`,
+        actor: 'Twenty CLM',
+        contractId: contract.id,
+        documentVersionId,
+        detail: {
+          provider: 'digest',
+          model: chosen.model,
+          intent: digest.intent,
+          proposed: proposed.map((p) => p.field),
+          autoAccepted: proposed
+            .filter((p) => p.autoAccepted)
+            .map((p) => p.field),
+          unchanged,
+        },
       },
-    });
+      client,
+    );
   return {
     status: 'done',
     documentVersionId,

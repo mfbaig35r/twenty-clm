@@ -33,8 +33,8 @@ const BATCH = 60;
  */
 export const refreshVersionFacts = async (
   documentVersionId: string,
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<RefreshResult | null> => {
-  const client = new CoreApiClient({ runAs: 'application' });
   const version = await loadVersionForPass(client, documentVersionId);
   if (!version) return null;
   const clauses = await loadVersionClauses(client, documentVersionId);

@@ -25,9 +25,13 @@ with the reasoning, so the list is a decision rather than an omission.
 
 ## Larger
 
-- The IO layer constructs its own `CoreApiClient` inside each function, so the orchestrators and the routes
-  have no unit tests and the index → type → digest → diff path has no end-to-end test. Injecting the client is
-  mechanical but touches every pass and route.
+- Done 9 December for the passes: the index, type, parties, obligations, digest and facts services, the event
+  recorder and the model-call sink take the platform client as a trailing parameter (the app's client by
+  default), and the index service takes the bytes loader too. `src/__tests__/fake-core-client.ts` is an in-memory
+  stand-in that answers typed selections with connection shapes, and `pipeline.e2e.spec.ts` runs index, type,
+  digest and diff through it on a synthetic agreement: six clauses cut, the count written last, a rules type never
+  overwritten by the model, a cited proposal that leaves the field alone, a word diff that finds the edit. Routes
+  still build their own clients; they are thin over the services, and the matrix covers them live.
 - Data model: Matter's `membersAllowed` and `membersBlocked` are comma-separated emails in text fields;
   Document Event's `actor` is text with the member id in the detail; Document Fact's `aliases` is a pipe-joined
   string; WorkspaceMember carries five relations from this app; the app writes no timeline activity when it

@@ -6,7 +6,7 @@ import {
   openingText,
   resolvePartiesWithModel,
 } from 'src/clauses/resolve-parties-with-model.util';
-import { withModelLog } from 'src/model/model-call-log.util';
+import { recordModelCall, withModelLog } from 'src/model/model-call-log.util';
 import { selectComplete } from 'src/model/select-model';
 import { PARTIES_PROMPT } from 'src/prompts/parties.prompt';
 import { type ModelPassResult } from 'src/types/model-pass-result';
@@ -38,9 +38,9 @@ const locateName = (
 export const resolveVersionParties = async (
   documentVersionId: string,
   chosen = selectComplete(),
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<ResolvePartiesResult> => {
   if (!chosen) return { status: 'off' };
-  const client = new CoreApiClient({ runAs: 'application' });
   const version = await loadVersionForPass(client, documentVersionId);
   if (!version) return { status: 'not-found' };
   const clauses = await loadVersionClauses(client, documentVersionId);
@@ -53,10 +53,15 @@ export const resolveVersionParties = async (
   };
   if (clauses.length === 0) return none;
   const opening = openingText(clauses);
-  const logged = withModelLog(chosen, PARTIES_PROMPT, {
-    contractId: version.contractId,
-    documentVersionId,
-  });
+  const logged = withModelLog(
+    chosen,
+    PARTIES_PROMPT,
+    {
+      contractId: version.contractId,
+      documentVersionId,
+    },
+    (record, context) => recordModelCall(record, context, client),
+  );
   const parties = (
     await resolvePartiesWithModel(opening, logged.complete)
   ).filter((p) => p.isCounterparty);

@@ -7,7 +7,7 @@ import {
   MIN_CONFIDENCE,
   type ModelLabel,
 } from 'src/clauses/type-clauses-with-model.util';
-import { withModelLog } from 'src/model/model-call-log.util';
+import { recordModelCall, withModelLog } from 'src/model/model-call-log.util';
 import { selectComplete } from 'src/model/select-model';
 import { LABELS_PROMPT } from 'src/prompts/labels.prompt';
 import { type ClauseRow } from 'src/types/clause-row';
@@ -119,15 +119,20 @@ const inChunks = async (
 export const typeVersionClausesWithModel = async (
   documentVersionId: string,
   chosen = selectComplete(),
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<TypeVersionResult> => {
   if (!chosen) return { status: 'off' };
-  const client = new CoreApiClient({ runAs: 'application' });
   const version = await loadVersionForPass(client, documentVersionId);
   if (!version) return { status: 'not-found' };
-  const logged = withModelLog(chosen, LABELS_PROMPT, {
-    contractId: version.contractId,
-    documentVersionId,
-  });
+  const logged = withModelLog(
+    chosen,
+    LABELS_PROMPT,
+    {
+      contractId: version.contractId,
+      documentVersionId,
+    },
+    (record, context) => recordModelCall(record, context, client),
+  );
   const rows = await loadVersionClauses(client, documentVersionId);
   const sent = chooseForModel(rows);
   if (sent.length === 0)

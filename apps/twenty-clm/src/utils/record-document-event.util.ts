@@ -79,10 +79,12 @@ export const chainNextEvent = (
  */
 export const recordDocumentEvent = async (
   input: RecordDocumentEventInput,
+  /** The app's client by default; tests and callers that already hold one pass it in. */
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
 ): Promise<{ id: string; sequence: number; hash: string }> => {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      return await appendDocumentEvent(input);
+      return await appendDocumentEvent(input, client);
     } catch (error) {
       // A lost race re-reads the head and tries again; anything else is the caller's.
       if (!isSequenceCollision(error) || attempt >= MAX_ATTEMPTS) throw error;
@@ -95,8 +97,8 @@ export const recordDocumentEvent = async (
 
 const appendDocumentEvent = async (
   input: RecordDocumentEventInput,
+  client: CoreApiClient,
 ): Promise<{ id: string; sequence: number; hash: string }> => {
-  const client = new CoreApiClient({ runAs: 'application' });
   const headQuery = await client.query({
     documentEvents: {
       __args: { orderBy: [{ sequence: 'DescNullsLast' }], first: 1 },

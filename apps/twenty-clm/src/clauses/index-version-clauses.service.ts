@@ -110,11 +110,31 @@ const deleteVersionRows = async (
  * already has clauses is left alone unless `force`, in which case the old rows are soft-deleted first.
  * Runs as the app; the version is immutable, so the clauses are too.
  */
+/** Reads a stored version's bytes; the default goes to the bucket, tests hand in the file. */
+export type LoadVersionBytes = (version: {
+  storageKey: string;
+  isLocked?: boolean | null;
+}) => Promise<Uint8Array | Buffer>;
+
+export const loadVersionBytesFromStorage: LoadVersionBytes = async (
+  version,
+) => {
+  const storage = readStorageConfig();
+  const object = await createS3Client(storage, 'internal').send(
+    new GetObjectCommand({
+      Bucket: version.isLocked ? storage.bucketSigned : storage.bucketVersions,
+      Key: version.storageKey,
+    }),
+  );
+  return readObjectBytes(object, version.storageKey);
+};
+
 export const indexVersionClauses = async (
   documentVersionId: string,
   force = false,
+  client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
+  loadBytes: LoadVersionBytes = loadVersionBytesFromStorage,
 ): Promise<IndexResult> => {
-  const client = new CoreApiClient({ runAs: 'application' });
   const { documentVersion: version } = await client
     .query({
       documentVersion: {
@@ -185,14 +205,9 @@ export const indexVersionClauses = async (
   // Indexed and forced, or left half-done by an earlier run (rows but no count): clear and cut again.
   if (state !== 'fresh') await deleteVersionRows(client, documentVersionId);
 
-  const storage = readStorageConfig();
-  const object = await createS3Client(storage, 'internal').send(
-    new GetObjectCommand({
-      Bucket: version.isLocked ? storage.bucketSigned : storage.bucketVersions,
-      Key: storageKey,
-    }),
+  const segmentation = segmentDocx(
+    await loadBytes({ storageKey, isLocked: version.isLocked }),
   );
-  const segmentation = segmentDocx(await readObjectBytes(object, storageKey));
 
   // A first subject for each clause from its heading; unheaded sub-clauses take the nearest ancestor's. The model
   // pass, when configured, replaces these with its own.
@@ -330,7 +345,11 @@ export const indexVersionClauses = async (
     [
       'labels',
       async () => {
-        const typed = await typeVersionClausesWithModel(documentVersionId);
+        const typed = await typeVersionClausesWithModel(
+          documentVersionId,
+          undefined,
+          client,
+        );
         if (typed.status === 'off') return;
         model.status = 'done';
         if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
@@ -338,9 +357,23 @@ export const indexVersionClauses = async (
     ],
     [
       'parties',
-      async () => void (await resolveVersionParties(documentVersionId)),
+      async () =>
+        void (await resolveVersionParties(
+          documentVersionId,
+          undefined,
+          client,
+        )),
     ],
-    ['digest', async () => void (await digestVersion(documentVersionId))],
+    [
+      'digest',
+      async () =>
+        void (await digestVersion(
+          documentVersionId,
+          undefined,
+          undefined,
+          client,
+        )),
+    ],
   ];
   for (const [step, run] of steps) {
     if (step !== 'labels' && model.status === 'off') break;
@@ -349,25 +382,28 @@ export const indexVersionClauses = async (
     } catch (error) {
       model.status = 'failed';
       model.failed.push(step);
-      await recordDocumentEvent({
-        eventType: 'MODEL_CALL',
-        name: `Model pass failed · ${step}`,
-        actor: 'Twenty CLM',
-        contractId,
-        documentVersionId,
-        detail: {
-          purpose: step,
-          provider: 'pipeline',
-          model: '',
-          ms: 0,
-          ok: false,
-          error: errorMessage(error).slice(0, 200),
-          promptChars: 0,
-          replyChars: 0,
-          inputTokens: null,
-          outputTokens: null,
+      await recordDocumentEvent(
+        {
+          eventType: 'MODEL_CALL',
+          name: `Model pass failed · ${step}`,
+          actor: 'Twenty CLM',
+          contractId,
+          documentVersionId,
+          detail: {
+            purpose: step,
+            provider: 'pipeline',
+            model: '',
+            ms: 0,
+            ok: false,
+            error: errorMessage(error).slice(0, 200),
+            promptChars: 0,
+            replyChars: 0,
+            inputTokens: null,
+            outputTokens: null,
+          },
         },
-      }).catch(() => undefined);
+        client,
+      ).catch(() => undefined);
       // A provider named without a key fails every step the same way; one event says it.
       if (error instanceof ModelConfigurationError) break;
     }
