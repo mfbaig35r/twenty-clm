@@ -32,10 +32,15 @@ with the reasoning, so the list is a decision rather than an omission.
   digest and diff through it on a synthetic agreement: six clauses cut, the count written last, a rules type never
   overwritten by the model, a cited proposal that leaves the field alone, a word diff that finds the edit. Routes
   still build their own clients; they are thin over the services, and the matrix covers them live.
-- Data model: Matter's `membersAllowed` and `membersBlocked` are comma-separated emails in text fields;
-  Document Event's `actor` is text with the member id in the detail; Document Fact's `aliases` is a pipe-joined
-  string; WorkspaceMember carries five relations from this app; the app writes no timeline activity when it
-  records an event. Each is a field change with a backfill.
+- Data model, still open, with the reasoning as of 9 December: Matter's `membersAllowed` and `membersBlocked`
+  are read by nothing in the app (the wall itself is a row rule the workspace sets on the roles), so a relation
+  would promise an enforcement that does not exist; the right change is to say so in their descriptions or drop
+  them, a product call. Document Event already carries `actorMemberId`; a relation would add a sixth
+  WorkspaceMember relation to the five the same review counts against the app, so the two asks pull against each
+  other and want one decision. Document Fact's `aliases` as a pipe-joined string is the one plain improvement
+  (an array field with a backfill); its readers are the duplicate finder and counterparty resolution. Timeline
+  activities on events would surface the CLM history in Twenty's own timeline and need a look at what an app may
+  write there.
 - Done 9 December: the eleven routes that change a workspace object write it as the caller (`callerClient` and
   `asCaller`), with the app writing only the records that follow; the probe remains on the nine routes that act on
   a record without writing it (versions, clauses, upload URLs, the preview, a proposal rejection). Verified with
@@ -50,5 +55,7 @@ with the reasoning, so the list is a decision rather than an omission.
   versions already did; proposals, clauses and facts still follow their parent, being derived); the health check
   warns when the signed bucket has no default retention of at least seven years; the Legal library no longer
   lists document versions, clauses, facts or proposals, which are reached from the contract.
-- Front end: optimistic updates (every action refetches), the blank widget title workaround on standalone pages
-  (`title: ' '`), and a runtime check of the presigned download link from inside the sandbox.
+- Front end, still open: optimistic updates (every action refetches; a UI change across twelve components that
+  wants a screenshot pass, not a late-night edit), the blank widget title workaround on standalone pages
+  (`title: ' '`, a platform limitation worth an upstream ask), and a runtime check of the presigned download link
+  from inside the sandbox.
