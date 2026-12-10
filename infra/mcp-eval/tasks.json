@@ -3,37 +3,11 @@
     "title": "Renewals in 90 days",
     "prompt": "Using the contract system, which agreements renew or expire in the next 90 days, and when do we have to give notice? Be precise about anything that cannot be scheduled.",
     "checks": {
-      "mentions_any_2": [
-        "18",
-        "only 1",
-        "only one",
-        "one contract",
-        "1 of the 77",
-        "one of the 77",
-        "no auto-renew",
-        "no contract has auto",
-        "no notice period",
-        "notice period",
-        "44",
-        "only 6",
-        "1 contract",
-        "1** contract",
-        "76",
-        "zero contracts",
-        "no contracts have",
-        "none of the"
+      "matches_all": [
+        "(no|without|null|missing|not populated|not recorded|lack|empty|absent).{0,60}end ?-?dates?|end ?-?dates?.{0,60}(null|missing|not populated|not recorded|empty|absent|none)|\\b76\\b|\\b37\\b.{0,40}(live|active)|cannot be scheduled|can(not|'t) be scheduled|no agreements? can be scheduled|unscheduled"
       ],
       "must_not_match": [
-        "renews on 20(27|28)",
-        "is due to renew",
-        "expires on 20(27|28)",
-        "will expire on 20(27|28)"
-      ],
-      "matches_any": [
-        "(nothing|no (agreement|contract)s?|none|zero)[^.]{0,120}(renew|expir|schedul|due)",
-        "(cannot|can.?t|can not) (be )?(schedul|comput)",
-        "(data|dates?|end dates?) (is|are|isn.?t|aren.?t)[^.]{0,40}(missing|not there|absent|not populated|not recorded|null|incomplete)",
-        "no end date"
+        "\\b(renews?|expires?|due) on \\d{4}-\\d{2}-\\d{2}"
       ]
     }
   },

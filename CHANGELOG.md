@@ -26,6 +26,8 @@
 - `/s/proposals/auto-accept` walks every page of open proposals (it read only the first 200) and reports `remaining`.
 - Eval harness: `--config`, `--server` and `--reset` options; T6, T8 and T9 run against the test instance
   (`infra/mcp-eval/reset-write-fixture.sh` restores the write fixture before each rep).
+- Eval harness: a per-run timeout (`--timeout`, default 900 s; a killed run is scored as a timeout), and the
+  renewals check scores the substance of an honest answer rather than one wording of it.
 - Upstream ask 12: a refused bearer and the rate limit both answer 500.
 - `resolve_counterparty` over `/s/counterparties/resolve`: every Company or Person a name could mean, how each
   matched (exact name, stripped key, document alias, near key, contains, domain label), its contracts, its possible

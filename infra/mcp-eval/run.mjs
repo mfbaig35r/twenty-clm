@@ -5,7 +5,7 @@
  * then scores the answer with the deterministic checks in tasks.json against docs/private/mcp-eval-expected.json.
  *
  *   node infra/mcp-eval/run.mjs --variant a|b --tasks T1,T2 --reps 1 [--model opus|sonnet] [--label pilot]
- *     [--config file.mcp.json] [--server name] [--reset 'shell command run before each rep']
+ *     [--config file.mcp.json] [--server name] [--reset 'shell command run before each rep'] [--timeout 900]
  *   node infra/mcp-eval/run.mjs --catalog a|b        # tokens to connect with no task
  *
  * Runs are written to infra/mcp-eval/runs/<label>/<variant>-<task>-<rep>.json; summarise.mjs reads them.
@@ -24,6 +24,8 @@ const variant = arg('variant', arg('catalog'));
 const tasks = (arg('tasks', 'T1,T2,T3,T4,T5,T7') ?? '').split(',').filter(Boolean);
 const reps = Number(arg('reps', '1'));
 const RESET = arg('reset', '');
+/** Seconds a single run may take before it is killed and scored as a timeout. */
+const TIMEOUT_S = Number(arg('timeout', '900'));
 const model = arg('model');
 const label = arg('label', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'));
 const catalogOnly = process.argv.includes('--catalog');
@@ -72,10 +74,20 @@ const runClaude = (prompt) =>
     const child = spawn('claude', args, { cwd: sandbox, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env } });
     let out = '';
     let err = '';
+    let timedOut = false;
+    // A run that neither finishes nor fails is a result too: it is recorded as a timeout, not waited on forever.
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+      setTimeout(() => child.kill('SIGKILL'), 10_000).unref();
+    }, TIMEOUT_S * 1000);
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (err += d));
-    child.on('error', reject);
-    child.on('close', (code) => resolve({ code, out, err }));
+    child.on('error', (e) => { clearTimeout(timer); reject(e); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code, out, err: timedOut ? `${err}\n[runner] timed out after ${TIMEOUT_S}s` : err, timedOut });
+    });
   });
 
 const parseStream = (out) => {
@@ -216,6 +228,7 @@ const summarise = (taskId, rep, parsed, raw) => {
     duration_ms: parsed.result?.duration_ms ?? null,
     num_turns: parsed.result?.num_turns ?? null,
     exit_code: raw.code,
+    timed_out: raw.timedOut === true,
     is_error: parsed.result?.is_error ?? raw.code !== 0,
     calls_detail: parsed.calls.map((c) => ({ name: c.name, input: c.input, result_bytes: c.result_bytes, is_error: c.is_error })),
     answer: parsed.answer,
