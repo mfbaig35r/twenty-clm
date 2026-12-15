@@ -19,7 +19,9 @@ if [[ "$1" == "--restore" ]]; then
 fi
 STAMP=$(date +%Y%m%d-%H%M%S)
 OUT=infra/backups/$STAMP.sql.gz
-docker exec "$CONTAINER" pg_dump -h /tmp -U postgres -d "${TWENTY_DEV_DB:-default}" --clean --if-exists | gzip > "$OUT"
+if ! docker exec "$CONTAINER" pg_dump -h /tmp -U postgres -d "${TWENTY_DEV_DB:-default}" --clean --if-exists | gzip > "$OUT"; then
+  echo "dump failed; not keeping it"; rm -f "$OUT"; exit 1
+fi
 [[ $(gunzip -c "$OUT" | grep -c "^CREATE TABLE") -gt 0 ]] || { echo "dump is empty; not keeping it"; rm -f "$OUT"; exit 1; }
 SIZE=$(du -h "$OUT" | cut -f1)
 echo "dumped $OUT ($SIZE)"
