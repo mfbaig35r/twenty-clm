@@ -78,14 +78,13 @@ export default defineObject({
       isSearchable: true,
     },
     {
-      universalIdentifier: 'fbcb9783-ea2c-4b07-90e0-36d4714dc4b9',
-      type: FieldType.TEXT,
-      name: 'aliases',
+      universalIdentifier: 'd98249ee-d8c0-4bff-ba20-bf7eac987415',
+      type: FieldType.ARRAY,
+      name: 'otherNames',
       label: 'Also referred to as',
       icon: 'IconTags',
       description:
-        'Other ways the document refers to this entity, separated by " | " (a party\'s short name, its defined term, "the Supplier")',
-      isSearchable: true,
+        'Other ways the document refers to this entity: a party\'s short name, its defined term, "the Supplier"',
     },
     {
       universalIdentifier: 'd9f70a19-3bda-433c-951e-855ab94bd3f7',

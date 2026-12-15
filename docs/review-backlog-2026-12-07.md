@@ -37,8 +37,9 @@ with the reasoning, so the list is a decision rather than an omission.
   would promise an enforcement that does not exist; the right change is to say so in their descriptions or drop
   them, a product call. Document Event already carries `actorMemberId`; a relation would add a sixth
   WorkspaceMember relation to the five the same review counts against the app, so the two asks pull against each
-  other and want one decision. Document Fact's `aliases` as a pipe-joined string is the one plain improvement
-  (an array field with a backfill); its readers are the duplicate finder and counterparty resolution. Timeline
+  other and want one decision. Done 15 December: Document Fact's pipe-joined `aliases` text is now `otherNames`,
+  an array field (Twenty refuses a type change in place, so a new field, a copy of the 167 stored values in one
+  checked transaction, then the old field removed; an array field cannot be searchable, and nothing searched it). Timeline
   activities on events would surface the CLM history in Twenty's own timeline and need a look at what an app may
   write there.
 - Done 9 December: the eleven routes that change a workspace object write it as the caller (`callerClient` and

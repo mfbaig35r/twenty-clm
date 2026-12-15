@@ -180,7 +180,7 @@ export const loadCounterpartyRecords = async (
                 documentVersionId: true,
                 normalizedValue: true,
                 value: true,
-                aliases: true,
+                otherNames: true,
               },
             },
             pageInfo: PAGE_INFO,
@@ -208,7 +208,7 @@ export const loadCounterpartyRecords = async (
       ...(partyAliasesByContract.get(contractId) ?? []),
       {
         name: node.normalizedValue || node.value || '',
-        aliases: (node.aliases ?? '').split(' | ').filter(Boolean),
+        aliases: (node.otherNames ?? []).filter((a) => typeof a === 'string'),
       },
     ]);
   }

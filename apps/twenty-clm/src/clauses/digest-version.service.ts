@@ -87,7 +87,7 @@ export const digestVersion = async (
                 value: true,
                 normalizedValue: true,
                 entityRole: true,
-                aliases: true,
+                otherNames: true,
               },
             },
             pageInfo: PAGE_INFO,
@@ -129,7 +129,7 @@ export const digestVersion = async (
       parties.push({
         name: node.normalizedValue || node.value || '',
         role: node.entityRole ?? '',
-        aliases: (node.aliases ?? '').split(' | ').filter(Boolean),
+        aliases: (node.otherNames ?? []).filter((a) => typeof a === 'string'),
       });
     if (FACT_TYPES.has(t) && node.documentClauseId)
       factsByClause.set(node.documentClauseId, [

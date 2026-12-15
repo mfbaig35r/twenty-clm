@@ -20736,6 +20736,11 @@ type DocumentEntity {
   """DocumentEntities tied to the Note Target"""
   noteTargets(after: String, before: String, filter: NoteTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [NoteTargetOrderByInput]): NoteTargetConnection
 
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: [String]
+
   """Position"""
   position: Position!
 
@@ -20813,6 +20818,9 @@ type DocumentEntityConnection {
   """Number of empty values for normalizedValue"""
   countEmptyNormalizedValue: Int
 
+  """Number of empty values for otherNames"""
+  countEmptyOtherNames: Int
+
   """Number of empty values for position"""
   countEmptyPosition: Int
 
@@ -20867,6 +20875,9 @@ type DocumentEntityConnection {
   """Number of non-empty values for normalizedValue"""
   countNotEmptyNormalizedValue: Int
 
+  """Number of non-empty values for otherNames"""
+  countNotEmptyOtherNames: Int
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
 
@@ -20920,6 +20931,9 @@ type DocumentEntityConnection {
 
   """Number of unique values for normalizedValue"""
   countUniqueValuesNormalizedValue: Int
+
+  """Number of unique values for otherNames"""
+  countUniqueValuesOtherNames: Int
 
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
@@ -21013,6 +21027,9 @@ type DocumentEntityConnection {
   """Percentage of empty values for normalizedValue"""
   percentageEmptyNormalizedValue: Float
 
+  """Percentage of empty values for otherNames"""
+  percentageEmptyOtherNames: Float
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
 
@@ -21066,6 +21083,9 @@ type DocumentEntityConnection {
 
   """Percentage of non-empty values for normalizedValue"""
   percentageNotEmptyNormalizedValue: Float
+
+  """Percentage of non-empty values for otherNames"""
+  percentageNotEmptyOtherNames: Float
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
@@ -21149,6 +21169,11 @@ input DocumentEntityCreateInput {
 
   """ISO date, currency and amount, days, or a cleaned name"""
   normalizedValue: String
+
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: [String]
 
   """Position"""
   position: Position
@@ -21279,6 +21304,11 @@ input DocumentEntityFilterInput {
   not: DocumentEntityFilterInput
   or: [DocumentEntityFilterInput]
 
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: ArrayFilter
+
   """Position"""
   position: FloatFilter
 
@@ -21345,6 +21375,9 @@ type DocumentEntityGroupByConnection {
   """Number of empty values for normalizedValue"""
   countEmptyNormalizedValue: Int
 
+  """Number of empty values for otherNames"""
+  countEmptyOtherNames: Int
+
   """Number of empty values for position"""
   countEmptyPosition: Int
 
@@ -21399,6 +21432,9 @@ type DocumentEntityGroupByConnection {
   """Number of non-empty values for normalizedValue"""
   countNotEmptyNormalizedValue: Int
 
+  """Number of non-empty values for otherNames"""
+  countNotEmptyOtherNames: Int
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
 
@@ -21452,6 +21488,9 @@ type DocumentEntityGroupByConnection {
 
   """Number of unique values for normalizedValue"""
   countUniqueValuesNormalizedValue: Int
+
+  """Number of unique values for otherNames"""
+  countUniqueValuesOtherNames: Int
 
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
@@ -21546,6 +21585,9 @@ type DocumentEntityGroupByConnection {
   """Percentage of empty values for normalizedValue"""
   percentageEmptyNormalizedValue: Float
 
+  """Percentage of empty values for otherNames"""
+  percentageEmptyOtherNames: Float
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
 
@@ -21599,6 +21641,9 @@ type DocumentEntityGroupByConnection {
 
   """Percentage of non-empty values for normalizedValue"""
   percentageNotEmptyNormalizedValue: Float
+
+  """Percentage of non-empty values for otherNames"""
+  percentageNotEmptyOtherNames: Float
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
@@ -21672,6 +21717,11 @@ input DocumentEntityGroupByInput {
 
   """ISO date, currency and amount, days, or a cleaned name"""
   normalizedValue: Boolean
+
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: Boolean
   source: Boolean
 
   """Last time the record was changed"""
@@ -21739,6 +21789,11 @@ input DocumentEntityOrderByInput {
 
   """ISO date, currency and amount, days, or a cleaned name"""
   normalizedValue: OrderByDirection
+
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: OrderByDirection
 
   """Position"""
   position: OrderByDirection
@@ -21808,6 +21863,9 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
   """Number of empty values for normalizedValue"""
   countEmptyNormalizedValue: OrderByDirection
 
+  """Number of empty values for otherNames"""
+  countEmptyOtherNames: OrderByDirection
+
   """Number of empty values for position"""
   countEmptyPosition: OrderByDirection
 
@@ -21862,6 +21920,9 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
   """Number of non-empty values for normalizedValue"""
   countNotEmptyNormalizedValue: OrderByDirection
 
+  """Number of non-empty values for otherNames"""
+  countNotEmptyOtherNames: OrderByDirection
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: OrderByDirection
 
@@ -21915,6 +21976,9 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
 
   """Number of unique values for normalizedValue"""
   countUniqueValuesNormalizedValue: OrderByDirection
+
+  """Number of unique values for otherNames"""
+  countUniqueValuesOtherNames: OrderByDirection
 
   """Number of unique values for position"""
   countUniqueValuesPosition: OrderByDirection
@@ -22022,6 +22086,9 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
   """Percentage of empty values for normalizedValue"""
   percentageEmptyNormalizedValue: OrderByDirection
 
+  """Percentage of empty values for otherNames"""
+  percentageEmptyOtherNames: OrderByDirection
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: OrderByDirection
 
@@ -22075,6 +22142,9 @@ input DocumentEntityOrderByWithGroupByAggregateInput {
 
   """Percentage of non-empty values for normalizedValue"""
   percentageNotEmptyNormalizedValue: OrderByDirection
+
+  """Percentage of non-empty values for otherNames"""
+  percentageNotEmptyOtherNames: OrderByDirection
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: OrderByDirection
@@ -22165,6 +22235,11 @@ input DocumentEntityOrderByWithGroupByInput {
 
   """ISO date, currency and amount, days, or a cleaned name"""
   normalizedValue: OrderByDirection
+
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: OrderByDirection
 
   """Position"""
   position: OrderByDirection
@@ -22266,6 +22341,11 @@ input DocumentEntityUpdateInput {
 
   """ISO date, currency and amount, days, or a cleaned name"""
   normalizedValue: String
+
+  """
+  Other ways the document refers to this entity: a party's short name, its defined term, "the Supplier"
+  """
+  otherNames: [String]
 
   """Position"""
   position: Position

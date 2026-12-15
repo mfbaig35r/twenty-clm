@@ -105,9 +105,7 @@ export const resolveVersionParties = async (
             entityType: 'PARTY' as const,
             value: located?.found ?? p.canonicalName,
             normalizedValue: p.canonicalName,
-            aliases: p.surfaceForms
-              .filter((s) => s !== p.canonicalName)
-              .join(' | '),
+            otherNames: p.surfaceForms.filter((s) => s !== p.canonicalName),
             entityRole: p.role,
             charStart: located?.start ?? 0,
             charEnd: located ? located.start + located.found.length : 0,

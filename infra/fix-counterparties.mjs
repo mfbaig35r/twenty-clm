@@ -21,7 +21,7 @@ if (ours.length === 0) { console.error('OUR_ENTITIES is not set'); process.exit(
 const isOurs = (name, aliases) => [name, ...aliases].map(norm).some((c) => ours.some((o) => c === o || c.startsWith(`${o} `) || c.startsWith(`${o},`) || o.startsWith(`${c} `)));
 
 const contracts = await all('contracts', 'id name counterpartyId counterparty { name }');
-const parties = await all('documentEntities', 'contractId value normalizedValue entityRole aliases', '{ entityType: { eq: PARTY } }');
+const parties = await all('documentEntities', 'contractId value normalizedValue entityRole otherNames', '{ entityType: { eq: PARTY } }');
 const byContract = new Map();
 for (const p of parties) byContract.set(p.contractId, [...(byContract.get(p.contractId) ?? []), p]);
 const companies = await all('companies', 'id name');
@@ -29,7 +29,7 @@ const companyByName = new Map(companies.map((c) => [norm(c.name), c]));
 
 let changes = 0;
 for (const c of contracts) {
-  const ps = (byContract.get(c.id) ?? []).map((p) => ({ name: p.normalizedValue || p.value || '', role: p.entityRole ?? '', aliases: (p.aliases ?? '').split(' | ').filter(Boolean) }));
+  const ps = (byContract.get(c.id) ?? []).map((p) => ({ name: p.normalizedValue || p.value || '', role: p.entityRole ?? '', aliases: p.otherNames ?? [] }));
   const others = ps.filter((p) => !isOurs(p.name, p.aliases));
   if (ps.length === others.length || others.length === 0) continue; // we are not present, or everyone is us
   const pick = others.find((p) => !ANCILLARY.test(p.role)) ?? others[0];
