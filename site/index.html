@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLM for Twenty</title>
+  <meta name="description" content="An open-source contract management extension for Twenty, the open-source CRM. Requests, drafts, versions, approvals and renewals next to the companies and people they belong to.">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="mark" href="#top" aria-label="CLM for Twenty, home">
+        <span class="mark-tile" aria-hidden="true">C</span>
+        <span>CLM for Twenty</span>
+      </a>
+      <nav class="bar-links" aria-label="Sections">
+        <a href="#twenty">New to Twenty</a>
+        <a href="#today">What it does</a>
+        <a href="#agents">Agents</a>
+        <a class="button button-quiet" href="https://github.com/mfbaig35r/twenty-clm">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <span class="pill">Pre-release · open source</span>
+      <h1>Contract management that lives with your company records</h1>
+      <p class="lede">An open-source contract management extension for Twenty, the open-source CRM. Requests, drafts, versions, approvals and renewals sit next to the companies and people they belong to, on servers you control.</p>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/mfbaig35r/twenty-clm">View on GitHub</a>
+        <a class="button button-quiet" href="#walkthrough">Watch the walkthrough</a>
+      </div>
+      <figure class="shot shot-hero">
+        <a class="shot-link" href="assets/img/review.webp"><img src="assets/img/review.webp" width="2880" height="1800" alt="A credit agreement in Twenty. The Review tab lists values read from the document, each with a confidence, the clause it came from, and Accept and Reject buttons."></a>
+        <figcaption>A model proposes field values from the document, each tied to the clause it came from. Nothing is written until someone accepts it, unless you turn on automatic acceptance for values it can check.</figcaption>
+      </figure>
+    </section>
+
+    <section id="twenty" class="band">
+      <div class="wrap">
+        <p class="eyebrow">New to Twenty?</p>
+        <h2>A CRM you can host and shape yourself</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Open source</h3>
+            <p>Twenty is an open-source CRM. You can run it on your own servers, so your contracts never pass through someone else's.</p>
+          </div>
+          <div class="card">
+            <h3>Shaped to how you work</h3>
+            <p>Objects, fields, views, permissions and workflows are yours to change, without asking a vendor for a custom build.</p>
+          </div>
+          <div class="card">
+            <h3>Contracts as records</h3>
+            <p>This extension adds contracts, versions, clauses, approvals and obligations as Twenty records, linked to the companies and people already there.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="today" class="wrap section">
+      <p class="eyebrow">What it does today</p>
+      <h2>From request to renewal, in one place</h2>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Requests that route themselves</h3>
+          <p>Business teams ask for a contract from a short form. Routing rules that legal ops edit assign the owner by contract type and value, and the request lands as a contract record.</p>
+        </div>
+        <figure class="shot"><a class="shot-link" href="assets/img/request.webp"><img src="assets/img/request.webp" width="1260" height="1404" loading="lazy" alt="The Request a contract form: title, contract type, counterparty, value, dates and context, with a note on how routing works."></a></figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Every document read clause by clause</h3>
+          <p>When a document arrives it is cut into clauses. Each clause gets a type, a subject and a one-line summary, and the parties, dates and amounts it states are read out with their place in the text.</p>
+        </div>
+        <figure class="shot shot-cut"><a class="shot-link" href="assets/img/clauses.webp"><img src="assets/img/clauses.webp" width="1728" height="1608" loading="lazy" alt="The Clauses tab of a credit agreement: 1,504 clauses with counts by type and a list of numbered clauses."></a></figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Obligations you can act on</h3>
+          <p>Payments, notices and covenants are proposed from the clauses that create them. Accept the ones you want to track; a daily sweep raises notice deadlines and renewals before they pass.</p>
+        </div>
+        <figure class="shot shot-cut"><a class="shot-link" href="assets/img/obligations.webp"><img src="assets/img/obligations.webp" width="1728" height="1608" loading="lazy" alt="The Obligations tab: payment duties proposed from the document, each citing its clause, with Accept and Dismiss buttons."></a></figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Versions that never change</h3>
+          <p>Every upload, generated draft, editor save and signed copy is stored as a new version with its own SHA-256 fingerprint. Verify re-checks the stored file against it at any time.</p>
+        </div>
+        <figure class="shot"><a class="shot-link" href="assets/img/versions.webp"><img src="assets/img/versions.webp" width="1728" height="340" loading="lazy" alt="The Versions tab: one signed version of the credit agreement with its SHA-256 fingerprint and Download and Verify buttons."></a></figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>A history you can audit</h3>
+          <p>Every action on a contract's documents is recorded, newest first. Each entry is linked to the one before it, and the log is exported daily to write-once storage.</p>
+        </div>
+        <figure class="shot shot-cut"><a class="shot-link" href="assets/img/history.webp"><img src="assets/img/history.webp" width="1728" height="1608" loading="lazy" alt="The History tab: a numbered list of recorded events such as proposals, model calls and accepted values."></a></figure>
+      </div>
+
+      <div class="also card">
+        <h3>Also in the box</h3>
+        <ul>
+          <li>Drafting from your templates, with contract fields filled in</li>
+          <li>Approvals as Twenty workflows that legal ops can edit</li>
+          <li>Counterparty clean-up that suggests duplicates and leaves every merge to a person</li>
+          <li>Workspace roles checked on every action</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="walkthrough" class="band">
+      <div class="wrap">
+        <p class="eyebrow">Walkthrough</p>
+        <h2>See it in under a minute</h2>
+        <figure class="shot shot-video">
+          <video controls preload="none" playsinline poster="assets/img/contracts.webp" width="1440" height="900">
+            <source src="assets/walkthrough.mp4" type="video/mp4">
+          </video>
+          <figcaption>No sound. The demo data is public contracts filed with the US Securities and Exchange Commission.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="agents" class="wrap section">
+      <p class="eyebrow">Built for AI agents</p>
+      <h2>An agent can read your contracts without guessing</h2>
+      <p class="lede">The extension ships an MCP server: tools an AI assistant can call to search contracts, read clauses with their evidence, check renewals and obligations, and record a decision once a person confirms it. It answers as the signed-in user, so their permissions apply, and every clause answer says what it has and has not read.</p>
+      <div class="grid-3 stats">
+        <div class="card stat">
+          <span class="stat-figure">2.9x</span>
+          <p>fewer tokens than Twenty's general-purpose tools on the same research tasks, with every task answered correctly by both</p>
+        </div>
+        <div class="card stat">
+          <span class="stat-figure">7.5x</span>
+          <p>fewer tokens on clause research, the heaviest task in the set</p>
+        </div>
+        <div class="card stat">
+          <span class="stat-figure">1 write</span>
+          <p>deciding a proposal, shown to the user as a preview and committed only once they confirm</p>
+        </div>
+      </div>
+      <p class="note">Measured on a 77-contract repository with Claude Sonnet. In an earlier run, the general-purpose tools answered one question confidently from the wrong record. The evaluation harness is in the repository.</p>
+    </section>
+
+    <section class="band">
+      <div class="wrap two-col">
+        <div>
+          <p class="eyebrow">Honest status</p>
+          <h2>What is not ready</h2>
+          <ul class="plain">
+            <li><strong>E-signature.</strong> The Docusign connector is not built yet.</li>
+            <li><strong>Editing in the browser.</strong> The editor works but opens in its own tab, not inside Twenty.</li>
+            <li><strong>The Word add-in.</strong> Built, not yet tested in desktop Word.</li>
+            <li><strong>Hosting.</strong> There is no hosted version. You run Twenty and the extension yourself.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Open source</p>
+          <h2>Yours to run and change</h2>
+          <ul class="plain">
+            <li><strong>MIT licensed,</strong> every part of it.</li>
+            <li><strong>Self-hosted,</strong> with your documents in your own storage.</li>
+            <li><strong>Built on Twenty's app platform,</strong> so it upgrades with Twenty.</li>
+          </ul>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/mfbaig35r/twenty-clm#run-it-locally">Run it locally</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>CLM for Twenty is an independent open-source project. It is not made or endorsed by Twenty.</p>
+    <p>Demo data: public contracts filed with the US Securities and Exchange Commission. Names in the screenshots come from those filings.</p>
+    <p><a href="https://github.com/mfbaig35r/twenty-clm">github.com/mfbaig35r/twenty-clm</a></p>
+  </footer>
+</body>
+</html>

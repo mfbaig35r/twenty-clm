@@ -13,6 +13,7 @@ infra/onlyoffice/data/
 .twenty-local-api-key
 .twenty-test-api-key
 infra/.pw-state.json
+infra/.pw-state-2021.json
 infra/node_modules/
 infra/screenshots/*.png
 apps/word-addin/node_modules/
@@ -33,3 +34,6 @@ infra/mcp-eval/sandbox/
 # Dev database dumps
 infra/backups/
 infra/mcp-eval/variant-*-test*.mcp.json
+
+# Raw captures for the site; the page uses the crops in site/assets/img
+site/assets/screens/
