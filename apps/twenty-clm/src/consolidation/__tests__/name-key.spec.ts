@@ -79,6 +79,14 @@ describe('personKey', () => {
     expect(personKey('Jos van der', 'Hyden')).toBe('hyden|jos');
     expect(personKey('John', 'Elter')).not.toBe(personKey('Jane', 'Elter'));
   });
+
+  it('gives a short form and its full name one key', () => {
+    expect(personKey('Steve', 'Shute')).toBe(personKey('Stephen', 'Shute'));
+    expect(personKey('Steven', 'Shute')).toBe('shute|stephen');
+    expect(personKey('Mr. Bob L.', 'Allen')).toBe(personKey('Robert', 'Allen'));
+    expect(personKey('Chris', 'Lee')).not.toBe(personKey('Christopher', 'Lee'));
+    expect(personKey('Steve', 'Shute')).not.toBe(personKey('Steve', 'Shuter'));
+  });
 });
 
 describe('looksLikePersonName', () => {

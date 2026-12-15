@@ -23,15 +23,49 @@ export const companyKey = (name: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Initials and honorifics dropped; the first real given name and the family name, lower case. */
+/**
+ * Short forms and spellings of a given name, each to one form, so Steve and Stephen Shute share a key. Only
+ * forms with one common reading: Chris, Alex, Sam and Pat could be several names and stay as written.
+ */
+const GIVEN_NAME_FORM: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    andrew: ['andy', 'drew'],
+    anthony: ['tony'],
+    benjamin: ['ben'],
+    daniel: ['dan', 'danny'],
+    david: ['dave'],
+    elizabeth: ['liz', 'beth', 'betsy'],
+    gregory: ['greg'],
+    james: ['jim', 'jimmy'],
+    jeffrey: ['jeff'],
+    jennifer: ['jen', 'jenny'],
+    joseph: ['joe', 'joey'],
+    kenneth: ['ken'],
+    margaret: ['peggy', 'maggie'],
+    matthew: ['matt'],
+    michael: ['mike'],
+    nicholas: ['nick'],
+    peter: ['pete'],
+    richard: ['rich', 'rick', 'dick'],
+    robert: ['bob', 'bobby', 'rob'],
+    stephen: ['steve', 'steven'],
+    susan: ['sue'],
+    thomas: ['tom', 'tommy'],
+    timothy: ['tim'],
+    william: ['bill', 'billy', 'will'],
+  }).flatMap(([full, short]) => short.map((s) => [s, full])),
+);
+
+/** Initials and honorifics dropped; the first real given name (in one form) and the family name, lower case. */
 export const personKey = (firstName: string, lastName: string): string => {
-  const given =
+  const written =
     firstName
       .toLowerCase()
       .replace(/\b(mr|mrs|ms|dr|prof)\.?\s*/g, '')
       .split(/\s+/)
       .map((t) => t.replace(/[^a-z-]/g, ''))
       .filter((t) => t.length > 1)[0] ?? '';
+  const given = GIVEN_NAME_FORM[written] ?? written;
   const family = lastName
     .toLowerCase()
     .replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '')
