@@ -4,8 +4,8 @@ Contract lifecycle management built as an app for [Twenty](https://twenty.com), 
 Request, triage, draft from a template, redline in Word or in the browser, approve, sign, renew, with an
 append-only audit log and immutable, hashed document versions. MIT licensed, every part of it.
 
-Status: pre-release. The core journeys run end to end on a local stack. Signature and AI extraction are
-built up to the point where an account or a key is needed. See `docs/build-plan.md` for the phases and
+Status: pre-release. The core journeys run end to end on a local stack, up to signature: the Docusign
+connector is not built yet. See `docs/build-plan.md` for the phases and
 `docs/overnight-report-2026-12-04.md` for what has been verified and how.
 
 ## What is in the repo
@@ -114,7 +114,8 @@ repository of 256 filed contracts and has unit or integration tests behind it.
 
 Experimental, present in the repo but not part of what v1 promises: the OnlyOffice browser editor (works, but opens
 in its own tab because of the front-component sandbox, and fidelity is still being measured), the Word add-in (built,
-not yet exercised in desktop Word), Docusign (no sandbox account yet), semantic search over clauses (design only).
+not yet exercised in desktop Word), semantic search over clauses (design only). Docusign is not built: only the
+Signature Request object exists.
 
 ## Agents
 
@@ -138,7 +139,8 @@ What four core-team-perspective reviews left open, with the reasoning: `docs/rev
 - A run triggered by an API key carries the app's role, not the key's, so routes refuse API keys unless
   the workspace opts in. Members are checked properly.
 - Validation rules are not enforced on the dev image; the request form enforces the same rules client side.
-- Signature (Docusign) waits on an account.
+- Signature: the Docusign connector (send, webhook, signed copy to the locked bucket) is not built. Only its
+  record, Signature Request, exists. It waits on a developer account.
 - The model passes have run end to end against an OpenAI-compatible endpoint. The Anthropic provider shares the
   prompts and parsers and has unit tests, but has not yet been run live.
 - Twenty returns at most 200 rows per query; every list that can be longer walks the cursor. A new query that
