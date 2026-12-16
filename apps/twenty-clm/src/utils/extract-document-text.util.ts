@@ -1,5 +1,7 @@
 import PizZip from 'pizzip';
 
+import { readPdfParagraphs } from 'src/clauses/read-pdf-paragraphs.util';
+
 export const EXTRACTED_TEXT_LIMIT = 100_000;
 
 const DOCX =
@@ -36,19 +38,22 @@ const docxToText = (bytes: Uint8Array | Buffer): string => {
 };
 
 /**
- * Plain text for workspace search. Word documents and text files are handled; anything else
- * (PDF, images) yields an empty string until a parser is added. Capped so the search vector stays within limits.
+ * Plain text for workspace search and the model passes. Word documents, PDFs with a text layer and text files are
+ * handled; anything else (images, a scanned PDF) yields an empty string. Capped so the search vector stays within
+ * limits.
  */
-export const extractDocumentText = (
+export const extractDocumentText = async (
   bytes: Uint8Array | Buffer,
   contentType: string,
   fileName: string,
-): string => {
+): Promise<string> => {
   const lower = fileName.toLowerCase();
   let text = '';
   try {
     if (contentType === DOCX || lower.endsWith('.docx'))
       text = docxToText(bytes);
+    else if (contentType === 'application/pdf' || lower.endsWith('.pdf'))
+      text = (await readPdfParagraphs(bytes)).map((p) => p.text).join('\n');
     else if (contentType.startsWith('text/') || /\.(txt|md|csv)$/.test(lower))
       text = Buffer.from(bytes).toString('utf8');
   } catch {

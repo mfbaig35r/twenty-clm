@@ -5,7 +5,8 @@ import { subjectFromHeading } from 'src/clauses/clause-subject.util';
 import { digestVersion } from 'src/clauses/digest-version.service';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { resolveVersionParties } from 'src/clauses/resolve-version-parties.service';
-import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { segmentDocument } from 'src/clauses/segment-document.util';
+import { segmentableFile } from 'src/clauses/segmentable-file.util';
 import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.service';
 import { ModelConfigurationError } from 'src/model/model-configuration-error';
 import { createS3Client } from 'src/s3-client/create-s3-client';
@@ -16,8 +17,6 @@ import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
-const DOCX =
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const BATCH = 60;
 
 /**
@@ -155,12 +154,9 @@ export const indexVersionClauses = async (
   const { storageKey, contractId } = version;
   // The contract's matter rides on every row written here so row-level walls set by matter reach them.
   const matterId = version.matterId ?? undefined;
-  const isDocx =
-    version.fileType === DOCX ||
-    (version.fileName ?? '').toLowerCase().endsWith('.docx');
-  if (!isDocx) {
-    // A count of zero marks the version as seen, so the backfill (which walks versions with no count) drains.
-    if (version.clauseCount === null || version.clauseCount === undefined)
+  // A count of zero marks the version as seen, so the backfill (which walks versions with no count) drains.
+  const skipAsSeen = async (skipped: string) => {
+    if (version.clauseCount !== 0)
       await client.mutation({
         updateDocumentVersion: {
           __args: {
@@ -176,9 +172,11 @@ export const indexVersionClauses = async (
       entities: 0,
       coverage: 0,
       fallback: false,
-      skipped: 'not a .docx',
+      skipped,
     };
-  }
+  };
+  const kind = segmentableFile(version.fileType, version.fileName);
+  if (!kind) return skipAsSeen('not a Word document or PDF');
 
   const existing = await client.query({
     documentClauses: {
@@ -205,9 +203,13 @@ export const indexVersionClauses = async (
   // Indexed and forced, or left half-done by an earlier run (rows but no count): clear and cut again.
   if (state !== 'fresh') await deleteVersionRows(client, documentVersionId);
 
-  const segmentation = segmentDocx(
+  const segmentation = await segmentDocument(
     await loadBytes({ storageKey, isLocked: version.isLocked }),
+    kind,
   );
+  // A PDF with no text layer is a scan: nothing to cut until it has been through OCR.
+  if (!segmentation.plainText.trim())
+    return skipAsSeen('no text layer (a scan needs OCR)');
 
   // A first subject for each clause from its heading; unheaded sub-clauses take the nearest ancestor's. The model
   // pass, when configured, replaces these with its own.

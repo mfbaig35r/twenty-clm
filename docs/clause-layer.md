@@ -1,7 +1,7 @@
 # The clause layer
 
-Structure on ingestion. Every stored .docx version is segmented into clauses, deterministically, from the
-document's own numbering and headings, and the facts those clauses state (parties, dates, amounts, durations,
+Structure on ingestion. Every stored .docx version, and every PDF with a text layer, is segmented into clauses,
+deterministically, from the document's own numbering and headings, and the facts those clauses state (parties, dates, amounts, durations,
 defined terms, governing law) are read out and anchored to them. Clauses and facts are Twenty records, so they inherit permissions, search, views and the API, and
 they are exposed to agents as tools. Embeddings come later, on top, in a sidecar; this layer does not need
 them (`docs/spike-vectors-in-twenty.md` says why they cannot live inside Twenty).
@@ -78,6 +78,15 @@ parties, and re-checks the open proposals of each version against the new facts.
 and writes a per-file report: clause counts, coverage, fallback, parties found, share typed Other. Judge every
 segmenter change on real paper with it before re-cutting a repository.
 
+PDFs go through the same segmenter. `paragraphs-from-pdf-pages.util.ts` rebuilds paragraphs from the text layer
+(lines from baselines, running headers and footers dropped, a break where the gap widens or the indent changes, a
+clause number opening a paragraph only after a finished line, hyphenated line ends joined, control characters
+removed). `src/clauses/__tests__/pdf-harness.spec.ts` (set `PDF_HARNESS_DIR` to a folder of `<name>.pdf` and
+`<name>.docx` pairs) compares each PDF cut with the Word cut of the same document. On the 22 sample filings printed
+both ways (15 December): words within 1% on all 22, clause numbers in agreement at a median of 0.995. Where they
+differ, the PDF cut is usually the finer one (lettered sub-clauses the Word conversion ran together). A PDF with no
+text layer is a scan: it gets a count of zero and the reason `no text layer (a scan needs OCR)`.
+
 ## Facts
 
 The object is labelled Document fact in the product; its API name stays `documentEntity`. "Entity" is the
@@ -94,7 +103,7 @@ repository is a later step and is identity resolution, not model judgement.
 
 ## Surfaces
 
-- Automatic on every stored .docx version; `POST /s/clauses/index` (`{documentVersionId, force?}`) to run or re-run
+- Automatic on every stored .docx or PDF version; `POST /s/clauses/index` (`{documentVersionId, force?}`) to run or re-run
   one; `POST /s/clauses/backfill` (`{limit?, force?, after?}`) walks versions without clauses a few at a time and,
   with `force`, re-cuts everything in creation order using the returned `cursor`.
 - Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,
@@ -197,7 +206,7 @@ Hardening pass, same day:
 - Counterparty consolidation shipped as its own page; see `consolidation.md`.
 - The clause count is the marker of a finished index: it is written last, so a run that died between writing
   rows and writing the count leaves rows without a count, and the next index call clears and re-cuts that version
-  instead of skipping it. Versions that are not .docx get a count of zero, so the backfill, which walks versions
+  instead of skipping it. Versions that are neither .docx nor PDF, and scans, get a count of zero, so the backfill, which walks versions
   with no count, drains on a mixed repository.
 
 Known limits:

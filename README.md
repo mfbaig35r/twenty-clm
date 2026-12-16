@@ -154,8 +154,8 @@ MIT. Twenty itself is AGPL and runs as a separate service; this repository conta
 
 ## Clause layer
 
-Every stored .docx version is cut into clauses from the document's own numbering and headings (deterministic, no
-model), typed by rules and given a subject (a few words naming what the clause regulates, from the heading or the
+Every stored .docx version, and every PDF with a text layer, is cut into clauses from the document's own numbering
+and headings (deterministic, no model), typed by rules and given a subject (a few words naming what the clause regulates, from the heading or the
 configured model), and the parties, dates, amounts, durations, defined terms and governing law in each
 clause are read out as Document facts anchored to it. Clauses and facts are ordinary records: searchable,
 filterable, permission-scoped, visible in the Legal library and on the contract's Clauses tab. A model digest of the latest document sits on each contract, every sentence citing its clauses, and the metadata the document supports (title, type, counterparty, dates, notice, law, value) arrives as cited, cross-checked proposals on the Review tab; an opt-in setting lets verified proposals fill empty fields on their own. The duties in a document arrive as proposed obligations on the Obligations tab, each citing its clause, for a person to accept or dismiss. The Versions tab compares any two versions clause by clause: added, removed, changed with the edited words

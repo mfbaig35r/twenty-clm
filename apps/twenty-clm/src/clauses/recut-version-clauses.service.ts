@@ -11,7 +11,8 @@ import {
   type MatchHow,
   type OldClause,
 } from 'src/clauses/recut-match.util';
-import { segmentDocx } from 'src/clauses/segment-docx.util';
+import { segmentDocument } from 'src/clauses/segment-document.util';
+import { segmentableFile } from 'src/clauses/segmentable-file.util';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { notFoundAs } from 'src/utils/not-found-as.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
@@ -19,8 +20,6 @@ import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
 import { recordDocumentEvent } from 'src/utils/record-document-event.util';
 
-const DOCX =
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const BATCH = 60;
 /**
  * The app's budget is 500 requests a minute, reads included. Writes are spaced to leave room for the reads, and a
@@ -192,10 +191,8 @@ export const recutVersionClauses = async (
     coverage: 0,
     applied: false,
   });
-  const isDocx =
-    version.fileType === DOCX ||
-    (version.fileName ?? '').toLowerCase().endsWith('.docx');
-  if (!isDocx) return empty('not a .docx');
+  const kind = segmentableFile(version.fileType, version.fileName);
+  if (!kind) return empty('not a Word document or PDF');
 
   const old: OldClause[] = (
     await pageAll((after) =>
@@ -263,8 +260,9 @@ export const recutVersionClauses = async (
       Key: version.storageKey,
     }),
   );
-  const segmentation = segmentDocx(
+  const segmentation = await segmentDocument(
     await readObjectBytes(object, version.storageKey),
+    kind,
   );
   const fresh = segmentation.clauses;
   const matches = matchClauses(old, fresh);

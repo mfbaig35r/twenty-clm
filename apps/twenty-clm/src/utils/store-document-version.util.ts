@@ -56,7 +56,7 @@ export const storeDocumentVersion = async (
   const bytes = Buffer.from(await object.Body.transformToByteArray());
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const sizeBytes = bytes.length;
-  const extractedText = extractDocumentText(
+  const extractedText = await extractDocumentText(
     bytes,
     input.contentType,
     input.fileName,

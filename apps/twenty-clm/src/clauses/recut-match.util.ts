@@ -1,4 +1,4 @@
-import { type SegmentedClause } from 'src/clauses/segment-docx.util';
+import { type SegmentedClause } from 'src/types/segmented-clause';
 
 /** What a re-cut needs to know about a clause row it is about to replace. */
 export type OldClause = {

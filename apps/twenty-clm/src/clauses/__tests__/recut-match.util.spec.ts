@@ -5,7 +5,7 @@ import {
   matchClauses,
   type OldClause,
 } from 'src/clauses/recut-match.util';
-import { type SegmentedClause } from 'src/clauses/segment-docx.util';
+import { type SegmentedClause } from 'src/types/segmented-clause';
 
 const fresh = (
   ordinal: number,

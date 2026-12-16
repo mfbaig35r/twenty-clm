@@ -77,7 +77,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           Key: node.storageKey,
         }),
       );
-      const text = extractDocumentText(
+      const text = await extractDocumentText(
         await readObjectBytes(object, node.storageKey),
         node.fileType ?? '',
         node.fileName ?? '',

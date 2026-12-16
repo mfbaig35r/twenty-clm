@@ -55,7 +55,8 @@
     "adm-zip": "^0.6.1",
     "docxtemplater": "^3.71.1",
     "jose": "^6.2.19",
-    "pizzip": "^3.3.0"
+    "pizzip": "^3.3.0",
+    "unpdf": "^3.1.0"
   },
   "description": "Contract lifecycle management for Twenty: contracts, versions, a clause layer with facts and cited proposals, approvals, obligations, audit chain"
 }
