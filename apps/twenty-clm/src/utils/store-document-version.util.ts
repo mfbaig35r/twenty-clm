@@ -12,7 +12,7 @@ type StoreInput = {
   storageKey: string;
   fileName: string;
   contentType: string;
-  source: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED';
+  source: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED' | 'UNKNOWN';
   authoringSurface:
     | 'UPLOAD'
     | 'GENERATED'

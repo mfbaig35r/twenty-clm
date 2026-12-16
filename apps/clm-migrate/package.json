@@ -1,0 +1,32 @@
+{
+  "name": "clm-migrate",
+  "version": "0.1.0",
+  "description": "Migration tool for Twenty CLM: imports a shared drive into the repository and accounts for every file it finds",
+  "license": "MIT",
+  "type": "module",
+  "bin": "dist/cli.js",
+  "engines": {
+    "node": "^24.5.0 || ^26.5.1"
+  },
+  "packageManager": "yarn@4.18.1",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli.js",
+    "dev": "node --experimental-strip-types src/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.spec.json",
+    "lint": "oxlint -c .oxlintrc.json .",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "oxlint": "^0.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

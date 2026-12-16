@@ -29,7 +29,7 @@ type Input = {
   storageKey?: string;
   fileName?: string;
   contentType?: string;
-  source?: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED';
+  source?: 'INTERNAL' | 'COUNTERPARTY' | 'EXPORTED' | 'SIGNED' | 'UNKNOWN';
   authoringSurface?:
     | 'UPLOAD'
     | 'GENERATED'
@@ -66,9 +66,9 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     if (error instanceof CallerForbiddenError) return forbiddenResponse(error);
     throw error;
   }
-  // A member uploads internal or counterparty paper. Marking a version signed or exported, or presenting it as
-  // a migration, a generated draft, an editor save or a signature, is for the app's own routes and for
-  // administrators (migration scripts run with an administrator's key).
+  // A member uploads internal or counterparty paper. Marking a version signed, exported or of unknown origin, or
+  // presenting it as a migration, a generated draft, an editor save or a signature, is for the app's own routes
+  // and for administrators (the migration tool runs with an administrator's key).
   const privileged =
     (input.source !== undefined && !MEMBER_SOURCES.includes(input.source)) ||
     (input.authoringSurface !== undefined &&

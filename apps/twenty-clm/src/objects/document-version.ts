@@ -105,6 +105,7 @@ export default defineObject({
           color: 'amber',
         },
         { value: 'SIGNED', label: 'Signed', position: 3, color: 'green' },
+        { value: 'UNKNOWN', label: 'Not known', position: 4, color: 'gray' },
       ],
     },
     {
@@ -348,6 +349,17 @@ export default defineObject({
         onDelete: OnDeleteAction.SET_NULL,
         joinColumnName: 'matterId',
       },
+    },
+    {
+      universalIdentifier: 'a5182c7c-a1a4-4162-9708-adbfdd110afa',
+      type: FieldType.RELATION,
+      name: 'migrationItems',
+      label: 'Migration items',
+      icon: 'IconFolderUp',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.migrationItem,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'aa1930ab-f5c1-4ddc-ad1a-aab57af45ca9',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
   ],
 });

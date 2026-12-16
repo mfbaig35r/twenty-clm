@@ -1,0 +1,40 @@
+# clm-migrate
+
+Imports a shared drive into Twenty CLM and accounts for every file it finds. Each file becomes a Migration Item
+in the workspace with an outcome: created (a new contract and a version of unknown origin), a duplicate of a file
+already stored or found earlier in the run (linked, not stored again), skipped with its reason, or failed with its
+error. The run's counts and its reconciliation report are computed by the app from those items, so files in equal
+files accounted for, by name.
+
+## Use
+
+```sh
+yarn install
+yarn dev plan /path/to/drive              # read-only: what would be imported, skipped, duplicated
+TWENTY_URL=https://crm.example.com TWENTY_API_KEY=... \
+  yarn dev run /path/to/drive --name "Legal drive, December"
+```
+
+- `plan` sends nothing. It fingerprints every file, checks each PDF for a text layer (a scan is imported as it is,
+  and nothing is read from it until OCR), and lists what would be skipped and why.
+- `run` prints the plan and the target workspace and asks before importing (`--yes` skips the question). It needs
+  an administrator's API key; the workspace must allow API keys on routes (`ROUTES_ACCEPT_API_KEYS=true`).
+- Ctrl-C stops after the current file and closes the run as Interrupted. `--resume <runId>` picks it up: files
+  already settled are left alone, failures are tried again. `--limit <n>` stops after n files, for a trial.
+- `--pace <seconds>` (default 3) waits after each new contract, so the import stays inside the app's budget of
+  500 requests a minute. A 429, or a 5xx that does not name a permanent cause, waits a minute and retries twice.
+- `report <runId>` prints a run's reconciliation report; `run` also writes it to `migration-report-<runId>.md`.
+
+Only Word documents (.docx) and PDFs are imported: they are what the clause layer reads. Old Word files (.doc),
+RTF and the like are skipped with a note to save them as .docx or PDF. Migrated contracts have no status, and
+their versions have the source "Not known": whether a file is the executed copy or a draft is decided later, not
+guessed from its folder.
+
+## Testing against a realistic drive
+
+`node infra/make-drive-dump.mjs <out> [--stored <pdf>]` builds a drive from the public EDGAR samples (nested
+folders, Word and PDF copies, exact duplicates, a scan, a damaged and an empty PDF, system files, an old .doc,
+spreadsheets and images) with `expected.json`, the outcome each file should get. Run it against the test instance
+(:2021), never dev. On 16 December: 35 files, 23 created, 3 duplicates (one of them a file already stored), 9
+skipped, every item matching `expected.json`; a second run of the same drive found 26 duplicates and created
+nothing; a run stopped after 3 of 6 files resumed and finished with 6, none twice.

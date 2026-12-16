@@ -2731,6 +2731,18 @@ type Attachment {
   """Attachment target"""
   targetMessageId: ID
 
+  """Attachments Migration item"""
+  targetMigrationItem: MigrationItem
+
+  """Attachments Migration item"""
+  targetMigrationItemId: ID
+
+  """Attachments Migration run"""
+  targetMigrationRun: MigrationRun
+
+  """Attachments Migration run"""
+  targetMigrationRunId: ID
+
   """Attachment target"""
   targetNote: Note
 
@@ -2862,6 +2874,12 @@ type AttachmentConnection {
   """Number of empty values for targetMessage"""
   countEmptyTargetMessage: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetNote"""
   countEmptyTargetNote: Int
 
@@ -2961,6 +2979,12 @@ type AttachmentConnection {
   """Number of non-empty values for targetMessage"""
   countNotEmptyTargetMessage: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetNote"""
   countNotEmptyTargetNote: Int
 
@@ -3059,6 +3083,12 @@ type AttachmentConnection {
 
   """Number of unique values for targetMessage"""
   countUniqueValuesTargetMessage: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetNote"""
   countUniqueValuesTargetNote: Int
@@ -3179,6 +3209,12 @@ type AttachmentConnection {
   """Percentage of empty values for targetMessage"""
   percentageEmptyTargetMessage: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetNote"""
   percentageEmptyTargetNote: Float
 
@@ -3277,6 +3313,12 @@ type AttachmentConnection {
 
   """Percentage of non-empty values for targetMessage"""
   percentageNotEmptyTargetMessage: Float
+
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
 
   """Percentage of non-empty values for targetNote"""
   percentageNotEmptyTargetNote: Float
@@ -3421,6 +3463,18 @@ input AttachmentCreateInput {
 
   """Attachment target"""
   targetMessageId: ID
+
+  """Attachments Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: ID
+
+  """Attachments Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: ID
 
   """Attachment target"""
   targetNote: NoteRelationInput
@@ -3637,6 +3691,18 @@ input AttachmentFilterInput {
   """Attachment target"""
   targetMessageId: UUIDFilter
 
+  """Filter on fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemFilterInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunFilterInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: UUIDFilter
+
   """Filter on fields of the related note"""
   targetNote: NoteFilterInput
 
@@ -3763,6 +3829,12 @@ type AttachmentGroupByConnection {
   """Number of empty values for targetMessage"""
   countEmptyTargetMessage: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetNote"""
   countEmptyTargetNote: Int
 
@@ -3862,6 +3934,12 @@ type AttachmentGroupByConnection {
   """Number of non-empty values for targetMessage"""
   countNotEmptyTargetMessage: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetNote"""
   countNotEmptyTargetNote: Int
 
@@ -3960,6 +4038,12 @@ type AttachmentGroupByConnection {
 
   """Number of unique values for targetMessage"""
   countUniqueValuesTargetMessage: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetNote"""
   countUniqueValuesTargetNote: Int
@@ -4081,6 +4165,12 @@ type AttachmentGroupByConnection {
   """Percentage of empty values for targetMessage"""
   percentageEmptyTargetMessage: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetNote"""
   percentageEmptyTargetNote: Float
 
@@ -4180,6 +4270,12 @@ type AttachmentGroupByConnection {
   """Percentage of non-empty values for targetMessage"""
   percentageNotEmptyTargetMessage: Float
 
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
+
   """Percentage of non-empty values for targetNote"""
   percentageNotEmptyTargetNote: Float
 
@@ -4263,6 +4359,12 @@ input AttachmentGroupByInput {
 
   """Group by fields of the related message"""
   targetMessage: MessageGroupByInput
+
+  """Group by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunGroupByInput
 
   """Group by fields of the related note"""
   targetNote: NoteGroupByInput
@@ -4404,6 +4506,18 @@ input AttachmentOrderByInput {
 
   """Attachment target"""
   targetMessageId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related note"""
   targetNote: NoteOrderByInput
@@ -4738,6 +4852,18 @@ input AttachmentOrderByWithGroupByAggregateInput {
   """Attachment target"""
   targetMessageId: OrderByDirection
 
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: OrderByDirection
+
   """Order by fields of the related note"""
   targetNote: NoteOrderByInput
 
@@ -4902,6 +5028,18 @@ input AttachmentOrderByWithGroupByInput {
 
   """Attachment target"""
   targetMessageId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByWithGroupByInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByWithGroupByInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related note"""
   targetNote: NoteOrderByWithGroupByInput
@@ -5078,6 +5216,18 @@ input AttachmentUpdateInput {
 
   """Attachment target"""
   targetMessageId: ID
+
+  """Attachments Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """Attachments Migration item"""
+  targetMigrationItemId: ID
+
+  """Attachments Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """Attachments Migration run"""
+  targetMigrationRunId: ID
 
   """Attachment target"""
   targetNote: NoteRelationInput
@@ -16073,6 +16223,7 @@ type Contract {
   inboxThreadTargets(after: String, before: String, filter: InboxThreadTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [InboxThreadTargetOrderByInput]): InboxThreadTargetConnection
   matter: Matter
   matterId: ID
+  migrationItems(after: String, before: String, filter: MigrationItemFilterInput, first: Int, last: Int, offset: Int, orderBy: [MigrationItemOrderByInput]): MigrationItemConnection
   name: String
 
   """Contracts tied to the Note Target"""
@@ -23783,6 +23934,7 @@ type DocumentVersion {
   The matter of the contract this version belongs to, copied at write time so row-level rules (ethical walls) can be set on this object too.
   """
   matterId: ID
+  migrationItems(after: String, before: String, filter: MigrationItemFilterInput, first: Int, last: Int, offset: Int, orderBy: [MigrationItemOrderByInput]): MigrationItemConnection
   name: String
   note: String
 
@@ -25595,6 +25747,9 @@ enum DocumentVersionSourceEnum {
 
   """Signed"""
   SIGNED
+
+  """Not known"""
+  UNKNOWN
 }
 
 input DocumentVersionSourceEnumFilter {
@@ -33997,6 +34152,18 @@ type InboxThreadTarget {
   """InboxThreadTargets Matter"""
   targetMatterId: ID
 
+  """InboxThreadTargets Migration item"""
+  targetMigrationItem: MigrationItem
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRun: MigrationRun
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: ID
+
   """InboxThreadTargets Obligation"""
   targetObligation: Obligation
 
@@ -34091,6 +34258,12 @@ type InboxThreadTargetConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -34151,6 +34324,12 @@ type InboxThreadTargetConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -34210,6 +34389,12 @@ type InboxThreadTargetConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -34291,6 +34476,12 @@ type InboxThreadTargetConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -34350,6 +34541,12 @@ type InboxThreadTargetConnection {
 
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
+
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
 
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
@@ -34446,6 +34643,18 @@ input InboxThreadTargetCreateInput {
 
   """InboxThreadTargets Matter"""
   targetMatterId: ID
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: ID
 
   """InboxThreadTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -34574,6 +34783,18 @@ input InboxThreadTargetFilterInput {
   """InboxThreadTargets Matter"""
   targetMatterId: UUIDFilter
 
+  """Filter on fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemFilterInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunFilterInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: UUIDFilter
+
   """Filter on fields of the related obligation"""
   targetObligation: ObligationFilterInput
 
@@ -34661,6 +34882,12 @@ type InboxThreadTargetGroupByConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -34721,6 +34948,12 @@ type InboxThreadTargetGroupByConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -34780,6 +35013,12 @@ type InboxThreadTargetGroupByConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -34862,6 +35101,12 @@ type InboxThreadTargetGroupByConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -34922,6 +35167,12 @@ type InboxThreadTargetGroupByConnection {
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
 
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
+
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
 
@@ -34981,6 +35232,12 @@ input InboxThreadTargetGroupByInput {
 
   """Group by fields of the related matter"""
   targetMatter: MatterGroupByInput
+
+  """Group by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunGroupByInput
 
   """Group by fields of the related obligation"""
   targetObligation: ObligationGroupByInput
@@ -35077,6 +35334,18 @@ input InboxThreadTargetOrderByInput {
 
   """InboxThreadTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
@@ -35264,6 +35533,18 @@ input InboxThreadTargetOrderByWithGroupByAggregateInput {
   """InboxThreadTargets Matter"""
   targetMatterId: OrderByDirection
 
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
+
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
 
@@ -35383,6 +35664,18 @@ input InboxThreadTargetOrderByWithGroupByInput {
 
   """InboxThreadTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByWithGroupByInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByWithGroupByInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByWithGroupByInput
@@ -35511,6 +35804,18 @@ input InboxThreadTargetUpdateInput {
 
   """InboxThreadTargets Matter"""
   targetMatterId: ID
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """InboxThreadTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """InboxThreadTargets Migration run"""
+  targetMigrationRunId: ID
 
   """InboxThreadTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -47262,6 +47567,3263 @@ input MessageWhereUniqueInput {
   id: ID
 }
 
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+type MigrationItem {
+  """MigrationItems tied to the Attachment"""
+  attachments(after: String, before: String, filter: AttachmentFilterInput, first: Int, last: Int, offset: Int, orderBy: [AttachmentOrderByInput]): AttachmentConnection
+
+  """The file type the tool read from its extension"""
+  contentType: String
+
+  """The contract the file became, or the one it duplicates"""
+  contract: Contract
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: ID
+
+  """Creation date"""
+  createdAt: DateTime!
+
+  """The creator of the record"""
+  createdBy: Actor!
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersion: DocumentVersion
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: ID
+
+  """ID"""
+  id: UUID!
+
+  """MigrationItems tied to the Agent chat thread target"""
+  inboxThreadTargets(after: String, before: String, filter: InboxThreadTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [InboxThreadTargetOrderByInput]): InboxThreadTargetConnection
+
+  """The run that found the file"""
+  migrationRun: MigrationRun
+
+  """The run that found the file"""
+  migrationRunId: ID
+
+  """The path of the file under the run source"""
+  name: String
+
+  """MigrationItems tied to the Note Target"""
+  noteTargets(after: String, before: String, filter: NoteTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [NoteTargetOrderByInput]): NoteTargetConnection
+
+  """What became of the file"""
+  outcome: MigrationItemOutcomeEnum
+
+  """Position"""
+  position: Position!
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: MigrationItemReadingEnum
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: String
+
+  """Size of the file"""
+  sizeBytes: Int
+
+  """MigrationItems tied to the Task Target"""
+  taskTargets(after: String, before: String, filter: TaskTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [TaskTargetOrderByInput]): TaskTargetConnection
+
+  """MigrationItems tied to the Timeline Activity"""
+  timelineActivities(after: String, before: String, filter: TimelineActivityFilterInput, first: Int, last: Int, offset: Int, orderBy: [TimelineActivityOrderByInput]): TimelineActivityConnection
+
+  """Last time the record was changed"""
+  updatedAt: DateTime!
+
+  """The workspace member who last updated the record"""
+  updatedBy: Actor!
+}
+
+input MigrationItemConnectInput {
+  """Find a migrationItem record based on its unique fields: id"""
+  where: MigrationItemWhereUniqueInput
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+type MigrationItemConnection {
+  """Average amount contained in the field sizeBytes"""
+  avgSizeBytes: Float
+
+  """Number of empty values for contentType"""
+  countEmptyContentType: Int
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: Int
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: Int
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: Int
+
+  """Number of empty values for id"""
+  countEmptyId: Int
+
+  """Number of empty values for name"""
+  countEmptyName: Int
+
+  """Number of empty values for outcome"""
+  countEmptyOutcome: Int
+
+  """Number of empty values for position"""
+  countEmptyPosition: Int
+
+  """Number of empty values for reading"""
+  countEmptyReading: Int
+
+  """Number of empty values for reason"""
+  countEmptyReason: Int
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: Int
+
+  """Number of empty values for sha256"""
+  countEmptySha256: Int
+
+  """Number of empty values for sizeBytes"""
+  countEmptySizeBytes: Int
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: Int
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: Int
+
+  """Number of non-empty values for contentType"""
+  countNotEmptyContentType: Int
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: Int
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: Int
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: Int
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: Int
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: Int
+
+  """Number of non-empty values for outcome"""
+  countNotEmptyOutcome: Int
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: Int
+
+  """Number of non-empty values for reading"""
+  countNotEmptyReading: Int
+
+  """Number of non-empty values for reason"""
+  countNotEmptyReason: Int
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: Int
+
+  """Number of non-empty values for sha256"""
+  countNotEmptySha256: Int
+
+  """Number of non-empty values for sizeBytes"""
+  countNotEmptySizeBytes: Int
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: Int
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: Int
+
+  """Number of unique values for contentType"""
+  countUniqueValuesContentType: Int
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: Int
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: Int
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: Int
+
+  """Number of unique values for id"""
+  countUniqueValuesId: Int
+
+  """Number of unique values for name"""
+  countUniqueValuesName: Int
+
+  """Number of unique values for outcome"""
+  countUniqueValuesOutcome: Int
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: Int
+
+  """Number of unique values for reading"""
+  countUniqueValuesReading: Int
+
+  """Number of unique values for reason"""
+  countUniqueValuesReason: Int
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: Int
+
+  """Number of unique values for sha256"""
+  countUniqueValuesSha256: Int
+
+  """Number of unique values for sizeBytes"""
+  countUniqueValuesSizeBytes: Int
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: Int
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: Int
+  edges: [MigrationItemEdge!]!
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: DateTime
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: DateTime
+
+  """Maximum amount contained in the field sizeBytes"""
+  maxSizeBytes: Float
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: DateTime
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: DateTime
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: DateTime
+
+  """Minimum amount contained in the field sizeBytes"""
+  minSizeBytes: Float
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: DateTime
+  pageInfo: PageInfo!
+
+  """Percentage of empty values for contentType"""
+  percentageEmptyContentType: Float
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: Float
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: Float
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: Float
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: Float
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: Float
+
+  """Percentage of empty values for outcome"""
+  percentageEmptyOutcome: Float
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: Float
+
+  """Percentage of empty values for reading"""
+  percentageEmptyReading: Float
+
+  """Percentage of empty values for reason"""
+  percentageEmptyReason: Float
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: Float
+
+  """Percentage of empty values for sha256"""
+  percentageEmptySha256: Float
+
+  """Percentage of empty values for sizeBytes"""
+  percentageEmptySizeBytes: Float
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: Float
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: Float
+
+  """Percentage of non-empty values for contentType"""
+  percentageNotEmptyContentType: Float
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: Float
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: Float
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: Float
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: Float
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: Float
+
+  """Percentage of non-empty values for outcome"""
+  percentageNotEmptyOutcome: Float
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for reading"""
+  percentageNotEmptyReading: Float
+
+  """Percentage of non-empty values for reason"""
+  percentageNotEmptyReason: Float
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: Float
+
+  """Percentage of non-empty values for sha256"""
+  percentageNotEmptySha256: Float
+
+  """Percentage of non-empty values for sizeBytes"""
+  percentageNotEmptySizeBytes: Float
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: Float
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: Float
+
+  """Sum of amounts contained in the field sizeBytes"""
+  sumSizeBytes: Float
+
+  """Total number of records in the connection"""
+  totalCount: Int
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemCreateInput {
+  """The file type the tool read from its extension"""
+  contentType: String
+
+  """The contract the file became, or the one it duplicates"""
+  contract: ContractRelationInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: ID
+
+  """Creation date"""
+  createdAt: DateTime
+
+  """The creator of the record"""
+  createdBy: ActorCreateInput
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersion: DocumentVersionRelationInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: ID
+
+  """ID"""
+  id: ID
+
+  """The run that found the file"""
+  migrationRun: MigrationRunRelationInput
+
+  """The run that found the file"""
+  migrationRunId: ID
+
+  """The path of the file under the run source"""
+  name: String
+
+  """What became of the file"""
+  outcome: MigrationItemOutcomeEnum
+
+  """Position"""
+  position: Position
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: MigrationItemReadingEnum
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: String
+
+  """Size of the file"""
+  sizeBytes: Int
+
+  """Last time the record was changed"""
+  updatedAt: DateTime
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorCreateInput
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+type MigrationItemEdge {
+  cursor: Cursor!
+  node: MigrationItem!
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemFilterInput {
+  and: [MigrationItemFilterInput]
+
+  """The file type the tool read from its extension"""
+  contentType: StringFilter
+
+  """Filter on fields of the related contract"""
+  contract: ContractFilterInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: UUIDFilter
+
+  """Creation date"""
+  createdAt: DateTimeFilter
+
+  """The creator of the record"""
+  createdBy: ActorFilterInput
+
+  """Deletion date"""
+  deletedAt: DateTimeFilter
+
+  """Filter on fields of the related documentVersion"""
+  documentVersion: DocumentVersionFilterInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: UUIDFilter
+
+  """ID"""
+  id: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  migrationRun: MigrationRunFilterInput
+
+  """The run that found the file"""
+  migrationRunId: UUIDFilter
+
+  """The path of the file under the run source"""
+  name: StringFilter
+  not: MigrationItemFilterInput
+  or: [MigrationItemFilterInput]
+
+  """What became of the file"""
+  outcome: MigrationItemOutcomeEnumFilter
+
+  """Position"""
+  position: FloatFilter
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: MigrationItemReadingEnumFilter
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: StringFilter
+
+  """Search vector"""
+  searchVector: TSVectorFilter
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: StringFilter
+
+  """Size of the file"""
+  sizeBytes: IntFilter
+
+  """Last time the record was changed"""
+  updatedAt: DateTimeFilter
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorFilterInput
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+type MigrationItemGroupByConnection {
+  """Average amount contained in the field sizeBytes"""
+  avgSizeBytes: Float
+
+  """Number of empty values for contentType"""
+  countEmptyContentType: Int
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: Int
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: Int
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: Int
+
+  """Number of empty values for id"""
+  countEmptyId: Int
+
+  """Number of empty values for name"""
+  countEmptyName: Int
+
+  """Number of empty values for outcome"""
+  countEmptyOutcome: Int
+
+  """Number of empty values for position"""
+  countEmptyPosition: Int
+
+  """Number of empty values for reading"""
+  countEmptyReading: Int
+
+  """Number of empty values for reason"""
+  countEmptyReason: Int
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: Int
+
+  """Number of empty values for sha256"""
+  countEmptySha256: Int
+
+  """Number of empty values for sizeBytes"""
+  countEmptySizeBytes: Int
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: Int
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: Int
+
+  """Number of non-empty values for contentType"""
+  countNotEmptyContentType: Int
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: Int
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: Int
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: Int
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: Int
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: Int
+
+  """Number of non-empty values for outcome"""
+  countNotEmptyOutcome: Int
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: Int
+
+  """Number of non-empty values for reading"""
+  countNotEmptyReading: Int
+
+  """Number of non-empty values for reason"""
+  countNotEmptyReason: Int
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: Int
+
+  """Number of non-empty values for sha256"""
+  countNotEmptySha256: Int
+
+  """Number of non-empty values for sizeBytes"""
+  countNotEmptySizeBytes: Int
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: Int
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: Int
+
+  """Number of unique values for contentType"""
+  countUniqueValuesContentType: Int
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: Int
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: Int
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: Int
+
+  """Number of unique values for id"""
+  countUniqueValuesId: Int
+
+  """Number of unique values for name"""
+  countUniqueValuesName: Int
+
+  """Number of unique values for outcome"""
+  countUniqueValuesOutcome: Int
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: Int
+
+  """Number of unique values for reading"""
+  countUniqueValuesReading: Int
+
+  """Number of unique values for reason"""
+  countUniqueValuesReason: Int
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: Int
+
+  """Number of unique values for sha256"""
+  countUniqueValuesSha256: Int
+
+  """Number of unique values for sizeBytes"""
+  countUniqueValuesSizeBytes: Int
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: Int
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: Int
+  edges: [MigrationItemEdge!]!
+  groupByDimensionValues: JSON!
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: DateTime
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: DateTime
+
+  """Maximum amount contained in the field sizeBytes"""
+  maxSizeBytes: Float
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: DateTime
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: DateTime
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: DateTime
+
+  """Minimum amount contained in the field sizeBytes"""
+  minSizeBytes: Float
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: DateTime
+  pageInfo: PageInfo!
+
+  """Percentage of empty values for contentType"""
+  percentageEmptyContentType: Float
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: Float
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: Float
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: Float
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: Float
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: Float
+
+  """Percentage of empty values for outcome"""
+  percentageEmptyOutcome: Float
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: Float
+
+  """Percentage of empty values for reading"""
+  percentageEmptyReading: Float
+
+  """Percentage of empty values for reason"""
+  percentageEmptyReason: Float
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: Float
+
+  """Percentage of empty values for sha256"""
+  percentageEmptySha256: Float
+
+  """Percentage of empty values for sizeBytes"""
+  percentageEmptySizeBytes: Float
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: Float
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: Float
+
+  """Percentage of non-empty values for contentType"""
+  percentageNotEmptyContentType: Float
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: Float
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: Float
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: Float
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: Float
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: Float
+
+  """Percentage of non-empty values for outcome"""
+  percentageNotEmptyOutcome: Float
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for reading"""
+  percentageNotEmptyReading: Float
+
+  """Percentage of non-empty values for reason"""
+  percentageNotEmptyReason: Float
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: Float
+
+  """Percentage of non-empty values for sha256"""
+  percentageNotEmptySha256: Float
+
+  """Percentage of non-empty values for sizeBytes"""
+  percentageNotEmptySizeBytes: Float
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: Float
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: Float
+
+  """Sum of amounts contained in the field sizeBytes"""
+  sumSizeBytes: Float
+
+  """Total number of records in the connection"""
+  totalCount: Int
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemGroupByInput {
+  """The file type the tool read from its extension"""
+  contentType: Boolean
+
+  """Group by fields of the related contract"""
+  contract: ContractGroupByInput
+
+  """Creation date"""
+  createdAt: GroupByDateGranularityInput
+
+  """The creator of the record"""
+  createdBy: ActorGroupByInput
+
+  """Group by fields of the related documentVersion"""
+  documentVersion: DocumentVersionGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  migrationRun: MigrationRunGroupByInput
+
+  """The path of the file under the run source"""
+  name: Boolean
+
+  """What became of the file"""
+  outcome: Boolean
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: Boolean
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: Boolean
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: Boolean
+
+  """Size of the file"""
+  sizeBytes: Boolean
+
+  """Last time the record was changed"""
+  updatedAt: GroupByDateGranularityInput
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorGroupByInput
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemOrderByInput {
+  """The file type the tool read from its extension"""
+  contentType: OrderByDirection
+
+  """Order by fields of the related contract"""
+  contract: ContractOrderByInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: OrderByDirection
+
+  """Creation date"""
+  createdAt: OrderByDirection
+
+  """The creator of the record"""
+  createdBy: ActorOrderByInput
+
+  """Deletion date"""
+  deletedAt: OrderByDirection
+
+  """Order by fields of the related documentVersion"""
+  documentVersion: DocumentVersionOrderByInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: OrderByDirection
+
+  """ID"""
+  id: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  migrationRun: MigrationRunOrderByInput
+
+  """The run that found the file"""
+  migrationRunId: OrderByDirection
+
+  """The path of the file under the run source"""
+  name: OrderByDirection
+
+  """What became of the file"""
+  outcome: OrderByDirection
+
+  """Position"""
+  position: OrderByDirection
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: OrderByDirection
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: OrderByDirection
+
+  """Search vector"""
+  searchVector: OrderByDirection
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: OrderByDirection
+
+  """Size of the file"""
+  sizeBytes: OrderByDirection
+
+  """Last time the record was changed"""
+  updatedAt: OrderByDirection
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorOrderByInput
+}
+
+"""Aggregate-based ordering"""
+input MigrationItemOrderByWithGroupByAggregateInput {
+  """Average amount contained in the field sizeBytes"""
+  avgSizeBytes: OrderByDirection
+
+  """Order by fields of the related contract"""
+  contract: ContractOrderByInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: OrderByDirection
+
+  """Number of empty values for contentType"""
+  countEmptyContentType: OrderByDirection
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: OrderByDirection
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: OrderByDirection
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: OrderByDirection
+
+  """Number of empty values for id"""
+  countEmptyId: OrderByDirection
+
+  """Number of empty values for name"""
+  countEmptyName: OrderByDirection
+
+  """Number of empty values for outcome"""
+  countEmptyOutcome: OrderByDirection
+
+  """Number of empty values for position"""
+  countEmptyPosition: OrderByDirection
+
+  """Number of empty values for reading"""
+  countEmptyReading: OrderByDirection
+
+  """Number of empty values for reason"""
+  countEmptyReason: OrderByDirection
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: OrderByDirection
+
+  """Number of empty values for sha256"""
+  countEmptySha256: OrderByDirection
+
+  """Number of empty values for sizeBytes"""
+  countEmptySizeBytes: OrderByDirection
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: OrderByDirection
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: OrderByDirection
+
+  """Number of non-empty values for contentType"""
+  countNotEmptyContentType: OrderByDirection
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: OrderByDirection
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: OrderByDirection
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: OrderByDirection
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: OrderByDirection
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: OrderByDirection
+
+  """Number of non-empty values for outcome"""
+  countNotEmptyOutcome: OrderByDirection
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: OrderByDirection
+
+  """Number of non-empty values for reading"""
+  countNotEmptyReading: OrderByDirection
+
+  """Number of non-empty values for reason"""
+  countNotEmptyReason: OrderByDirection
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: OrderByDirection
+
+  """Number of non-empty values for sha256"""
+  countNotEmptySha256: OrderByDirection
+
+  """Number of non-empty values for sizeBytes"""
+  countNotEmptySizeBytes: OrderByDirection
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: OrderByDirection
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: OrderByDirection
+
+  """Number of unique values for contentType"""
+  countUniqueValuesContentType: OrderByDirection
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: OrderByDirection
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: OrderByDirection
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: OrderByDirection
+
+  """Number of unique values for id"""
+  countUniqueValuesId: OrderByDirection
+
+  """Number of unique values for name"""
+  countUniqueValuesName: OrderByDirection
+
+  """Number of unique values for outcome"""
+  countUniqueValuesOutcome: OrderByDirection
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: OrderByDirection
+
+  """Number of unique values for reading"""
+  countUniqueValuesReading: OrderByDirection
+
+  """Number of unique values for reason"""
+  countUniqueValuesReason: OrderByDirection
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: OrderByDirection
+
+  """Number of unique values for sha256"""
+  countUniqueValuesSha256: OrderByDirection
+
+  """Number of unique values for sizeBytes"""
+  countUniqueValuesSizeBytes: OrderByDirection
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: OrderByDirection
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: OrderByDirection
+
+  """Order by fields of the related documentVersion"""
+  documentVersion: DocumentVersionOrderByInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: OrderByDirection
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: OrderByDirection
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: OrderByDirection
+
+  """Maximum amount contained in the field sizeBytes"""
+  maxSizeBytes: OrderByDirection
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  migrationRun: MigrationRunOrderByInput
+
+  """The run that found the file"""
+  migrationRunId: OrderByDirection
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: OrderByDirection
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: OrderByDirection
+
+  """Minimum amount contained in the field sizeBytes"""
+  minSizeBytes: OrderByDirection
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: OrderByDirection
+
+  """Percentage of empty values for contentType"""
+  percentageEmptyContentType: OrderByDirection
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: OrderByDirection
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: OrderByDirection
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: OrderByDirection
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: OrderByDirection
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: OrderByDirection
+
+  """Percentage of empty values for outcome"""
+  percentageEmptyOutcome: OrderByDirection
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: OrderByDirection
+
+  """Percentage of empty values for reading"""
+  percentageEmptyReading: OrderByDirection
+
+  """Percentage of empty values for reason"""
+  percentageEmptyReason: OrderByDirection
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: OrderByDirection
+
+  """Percentage of empty values for sha256"""
+  percentageEmptySha256: OrderByDirection
+
+  """Percentage of empty values for sizeBytes"""
+  percentageEmptySizeBytes: OrderByDirection
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: OrderByDirection
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: OrderByDirection
+
+  """Percentage of non-empty values for contentType"""
+  percentageNotEmptyContentType: OrderByDirection
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: OrderByDirection
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: OrderByDirection
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: OrderByDirection
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: OrderByDirection
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: OrderByDirection
+
+  """Percentage of non-empty values for outcome"""
+  percentageNotEmptyOutcome: OrderByDirection
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: OrderByDirection
+
+  """Percentage of non-empty values for reading"""
+  percentageNotEmptyReading: OrderByDirection
+
+  """Percentage of non-empty values for reason"""
+  percentageNotEmptyReason: OrderByDirection
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: OrderByDirection
+
+  """Percentage of non-empty values for sha256"""
+  percentageNotEmptySha256: OrderByDirection
+
+  """Percentage of non-empty values for sizeBytes"""
+  percentageNotEmptySizeBytes: OrderByDirection
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: OrderByDirection
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: OrderByDirection
+
+  """Sum of amounts contained in the field sizeBytes"""
+  sumSizeBytes: OrderByDirection
+
+  """Total number of records in the connection"""
+  totalCount: OrderByDirection
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemOrderByWithGroupByInput {
+  """Order by aggregate values"""
+  aggregate: MigrationItemOrderByWithGroupByAggregateInput
+
+  """The file type the tool read from its extension"""
+  contentType: OrderByDirection
+
+  """Order by fields of the related contract"""
+  contract: ContractOrderByWithGroupByInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: OrderByDirection
+
+  """Creation date"""
+  createdAt: OrderByDateGranularityInput
+
+  """The creator of the record"""
+  createdBy: ActorOrderByInput
+
+  """Deletion date"""
+  deletedAt: OrderByDateGranularityInput
+
+  """Order by fields of the related documentVersion"""
+  documentVersion: DocumentVersionOrderByWithGroupByInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: OrderByDirection
+
+  """ID"""
+  id: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  migrationRun: MigrationRunOrderByWithGroupByInput
+
+  """The run that found the file"""
+  migrationRunId: OrderByDirection
+
+  """The path of the file under the run source"""
+  name: OrderByDirection
+
+  """What became of the file"""
+  outcome: OrderByDirection
+
+  """Position"""
+  position: OrderByDirection
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: OrderByDirection
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: OrderByDirection
+
+  """Search vector"""
+  searchVector: OrderByDirection
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: OrderByDirection
+
+  """Size of the file"""
+  sizeBytes: OrderByDirection
+
+  """Last time the record was changed"""
+  updatedAt: OrderByDateGranularityInput
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorOrderByInput
+}
+
+"""What became of the file"""
+enum MigrationItemOutcomeEnum {
+  """Created"""
+  CREATED
+
+  """Duplicate"""
+  DUPLICATE
+
+  """Failed"""
+  FAILED
+
+  """Skipped"""
+  SKIPPED
+}
+
+input MigrationItemOutcomeEnumFilter {
+  containsAny: [MigrationItemOutcomeEnum]
+  eq: MigrationItemOutcomeEnum
+  gt: MigrationItemOutcomeEnum
+  gte: MigrationItemOutcomeEnum
+  in: [MigrationItemOutcomeEnum]
+  is: FilterIs
+  isEmptyArray: Boolean
+  lt: MigrationItemOutcomeEnum
+  lte: MigrationItemOutcomeEnum
+  neq: MigrationItemOutcomeEnum
+}
+
+"""
+How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+"""
+enum MigrationItemReadingEnum {
+  """Not readable"""
+  OTHER
+
+  """Scanned PDF"""
+  PDF_SCAN
+
+  """PDF with text"""
+  PDF_TEXT
+
+  """Word document"""
+  WORD
+}
+
+input MigrationItemReadingEnumFilter {
+  containsAny: [MigrationItemReadingEnum]
+  eq: MigrationItemReadingEnum
+  gt: MigrationItemReadingEnum
+  gte: MigrationItemReadingEnum
+  in: [MigrationItemReadingEnum]
+  is: FilterIs
+  isEmptyArray: Boolean
+  lt: MigrationItemReadingEnum
+  lte: MigrationItemReadingEnum
+  neq: MigrationItemReadingEnum
+}
+
+input MigrationItemRelationInput {
+  """Connect to a migrationItem record"""
+  connect: MigrationItemConnectInput
+
+  """Create and connect a migrationItem record"""
+  create: MigrationItemCreateInput
+
+  """Disconnect from a migrationItem record"""
+  disconnect: Boolean
+}
+
+"""
+One file a migration run found: its path, fingerprint and outcome, linked to the contract and version it became. Written only by the app.
+"""
+input MigrationItemUpdateInput {
+  """The file type the tool read from its extension"""
+  contentType: String
+
+  """The contract the file became, or the one it duplicates"""
+  contract: ContractRelationInput
+
+  """The contract the file became, or the one it duplicates"""
+  contractId: ID
+
+  """Creation date"""
+  createdAt: DateTime
+
+  """The creator of the record"""
+  createdBy: ActorUpdateInput
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersion: DocumentVersionRelationInput
+
+  """The version the file became, or the stored version with the same bytes"""
+  documentVersionId: ID
+
+  """ID"""
+  id: ID
+
+  """The run that found the file"""
+  migrationRun: MigrationRunRelationInput
+
+  """The run that found the file"""
+  migrationRunId: ID
+
+  """The path of the file under the run source"""
+  name: String
+
+  """What became of the file"""
+  outcome: MigrationItemOutcomeEnum
+
+  """Position"""
+  position: Position
+
+  """
+  How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
+  """
+  reading: MigrationItemReadingEnum
+
+  """Why the file was skipped, which file it duplicates, or the error"""
+  reason: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Hash of the file bytes; the same hash as a stored version means a duplicate
+  """
+  sha256: String
+
+  """Size of the file"""
+  sizeBytes: Int
+
+  """Last time the record was changed"""
+  updatedAt: DateTime
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorUpdateInput
+}
+
+input MigrationItemWhereUniqueInput {
+  """Connect by ID"""
+  id: ID
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+type MigrationRun {
+  """MigrationRuns tied to the Attachment"""
+  attachments(after: String, before: String, filter: AttachmentFilterInput, first: Int, last: Int, offset: Int, orderBy: [AttachmentOrderByInput]): AttachmentConnection
+
+  """Files stored as a new contract and version"""
+  created: Int
+
+  """Creation date"""
+  createdAt: DateTime!
+
+  """The creator of the record"""
+  createdBy: Actor!
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: Int
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: Int
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: Int
+
+  """When the run last finished"""
+  finishedAt: DateTime
+
+  """ID"""
+  id: UUID!
+
+  """MigrationRuns tied to the Agent chat thread target"""
+  inboxThreadTargets(after: String, before: String, filter: InboxThreadTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [InboxThreadTargetOrderByInput]): InboxThreadTargetConnection
+  migrationItems(after: String, before: String, filter: MigrationItemFilterInput, first: Int, last: Int, offset: Int, orderBy: [MigrationItemOrderByInput]): MigrationItemConnection
+
+  """A name for the import, given by whoever ran it"""
+  name: String
+
+  """MigrationRuns tied to the Note Target"""
+  noteTargets(after: String, before: String, filter: NoteTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [NoteTargetOrderByInput]): NoteTargetConnection
+
+  """Position"""
+  position: Position!
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: Int
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: String
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: MigrationRunSourceKindEnum
+
+  """When the run started"""
+  startedAt: DateTime
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: MigrationRunStatusEnum
+
+  """MigrationRuns tied to the Task Target"""
+  taskTargets(after: String, before: String, filter: TaskTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [TaskTargetOrderByInput]): TaskTargetConnection
+
+  """MigrationRuns tied to the Timeline Activity"""
+  timelineActivities(after: String, before: String, filter: TimelineActivityFilterInput, first: Int, last: Int, offset: Int, orderBy: [TimelineActivityOrderByInput]): TimelineActivityConnection
+
+  """Last time the record was changed"""
+  updatedAt: DateTime!
+
+  """The workspace member who last updated the record"""
+  updatedBy: Actor!
+}
+
+input MigrationRunConnectInput {
+  """Find a migrationRun record based on its unique fields: id"""
+  where: MigrationRunWhereUniqueInput
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+type MigrationRunConnection {
+  """Average amount contained in the field created"""
+  avgCreated: Float
+
+  """Average amount contained in the field duplicates"""
+  avgDuplicates: Float
+
+  """Average amount contained in the field failed"""
+  avgFailed: Float
+
+  """Average amount contained in the field filesFound"""
+  avgFilesFound: Float
+
+  """Average amount contained in the field skipped"""
+  avgSkipped: Float
+
+  """Number of empty values for created"""
+  countEmptyCreated: Int
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: Int
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: Int
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: Int
+
+  """Number of empty values for duplicates"""
+  countEmptyDuplicates: Int
+
+  """Number of empty values for failed"""
+  countEmptyFailed: Int
+
+  """Number of empty values for filesFound"""
+  countEmptyFilesFound: Int
+
+  """Number of empty values for finishedAt"""
+  countEmptyFinishedAt: Int
+
+  """Number of empty values for id"""
+  countEmptyId: Int
+
+  """Number of empty values for name"""
+  countEmptyName: Int
+
+  """Number of empty values for position"""
+  countEmptyPosition: Int
+
+  """Number of empty values for report"""
+  countEmptyReport: Int
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: Int
+
+  """Number of empty values for skipped"""
+  countEmptySkipped: Int
+
+  """Number of empty values for source"""
+  countEmptySource: Int
+
+  """Number of empty values for sourceKind"""
+  countEmptySourceKind: Int
+
+  """Number of empty values for startedAt"""
+  countEmptyStartedAt: Int
+
+  """Number of empty values for status"""
+  countEmptyStatus: Int
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: Int
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: Int
+
+  """Number of non-empty values for created"""
+  countNotEmptyCreated: Int
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: Int
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: Int
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: Int
+
+  """Number of non-empty values for duplicates"""
+  countNotEmptyDuplicates: Int
+
+  """Number of non-empty values for failed"""
+  countNotEmptyFailed: Int
+
+  """Number of non-empty values for filesFound"""
+  countNotEmptyFilesFound: Int
+
+  """Number of non-empty values for finishedAt"""
+  countNotEmptyFinishedAt: Int
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: Int
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: Int
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: Int
+
+  """Number of non-empty values for report"""
+  countNotEmptyReport: Int
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: Int
+
+  """Number of non-empty values for skipped"""
+  countNotEmptySkipped: Int
+
+  """Number of non-empty values for source"""
+  countNotEmptySource: Int
+
+  """Number of non-empty values for sourceKind"""
+  countNotEmptySourceKind: Int
+
+  """Number of non-empty values for startedAt"""
+  countNotEmptyStartedAt: Int
+
+  """Number of non-empty values for status"""
+  countNotEmptyStatus: Int
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: Int
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: Int
+
+  """Number of unique values for created"""
+  countUniqueValuesCreated: Int
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: Int
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: Int
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: Int
+
+  """Number of unique values for duplicates"""
+  countUniqueValuesDuplicates: Int
+
+  """Number of unique values for failed"""
+  countUniqueValuesFailed: Int
+
+  """Number of unique values for filesFound"""
+  countUniqueValuesFilesFound: Int
+
+  """Number of unique values for finishedAt"""
+  countUniqueValuesFinishedAt: Int
+
+  """Number of unique values for id"""
+  countUniqueValuesId: Int
+
+  """Number of unique values for name"""
+  countUniqueValuesName: Int
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: Int
+
+  """Number of unique values for report"""
+  countUniqueValuesReport: Int
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: Int
+
+  """Number of unique values for skipped"""
+  countUniqueValuesSkipped: Int
+
+  """Number of unique values for source"""
+  countUniqueValuesSource: Int
+
+  """Number of unique values for sourceKind"""
+  countUniqueValuesSourceKind: Int
+
+  """Number of unique values for startedAt"""
+  countUniqueValuesStartedAt: Int
+
+  """Number of unique values for status"""
+  countUniqueValuesStatus: Int
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: Int
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: Int
+  edges: [MigrationRunEdge!]!
+
+  """Maximum amount contained in the field created"""
+  maxCreated: Float
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: DateTime
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: DateTime
+
+  """Maximum amount contained in the field duplicates"""
+  maxDuplicates: Float
+
+  """Maximum amount contained in the field failed"""
+  maxFailed: Float
+
+  """Maximum amount contained in the field filesFound"""
+  maxFilesFound: Float
+
+  """Latest date contained in the field finishedAt"""
+  maxFinishedAt: DateTime
+
+  """Maximum amount contained in the field skipped"""
+  maxSkipped: Float
+
+  """Latest date contained in the field startedAt"""
+  maxStartedAt: DateTime
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: DateTime
+
+  """Minimum amount contained in the field created"""
+  minCreated: Float
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: DateTime
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: DateTime
+
+  """Minimum amount contained in the field duplicates"""
+  minDuplicates: Float
+
+  """Minimum amount contained in the field failed"""
+  minFailed: Float
+
+  """Minimum amount contained in the field filesFound"""
+  minFilesFound: Float
+
+  """Earliest date contained in the field finishedAt"""
+  minFinishedAt: DateTime
+
+  """Minimum amount contained in the field skipped"""
+  minSkipped: Float
+
+  """Earliest date contained in the field startedAt"""
+  minStartedAt: DateTime
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: DateTime
+  pageInfo: PageInfo!
+
+  """Percentage of empty values for created"""
+  percentageEmptyCreated: Float
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: Float
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: Float
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: Float
+
+  """Percentage of empty values for duplicates"""
+  percentageEmptyDuplicates: Float
+
+  """Percentage of empty values for failed"""
+  percentageEmptyFailed: Float
+
+  """Percentage of empty values for filesFound"""
+  percentageEmptyFilesFound: Float
+
+  """Percentage of empty values for finishedAt"""
+  percentageEmptyFinishedAt: Float
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: Float
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: Float
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: Float
+
+  """Percentage of empty values for report"""
+  percentageEmptyReport: Float
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: Float
+
+  """Percentage of empty values for skipped"""
+  percentageEmptySkipped: Float
+
+  """Percentage of empty values for source"""
+  percentageEmptySource: Float
+
+  """Percentage of empty values for sourceKind"""
+  percentageEmptySourceKind: Float
+
+  """Percentage of empty values for startedAt"""
+  percentageEmptyStartedAt: Float
+
+  """Percentage of empty values for status"""
+  percentageEmptyStatus: Float
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: Float
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: Float
+
+  """Percentage of non-empty values for created"""
+  percentageNotEmptyCreated: Float
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: Float
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: Float
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: Float
+
+  """Percentage of non-empty values for duplicates"""
+  percentageNotEmptyDuplicates: Float
+
+  """Percentage of non-empty values for failed"""
+  percentageNotEmptyFailed: Float
+
+  """Percentage of non-empty values for filesFound"""
+  percentageNotEmptyFilesFound: Float
+
+  """Percentage of non-empty values for finishedAt"""
+  percentageNotEmptyFinishedAt: Float
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: Float
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: Float
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for report"""
+  percentageNotEmptyReport: Float
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: Float
+
+  """Percentage of non-empty values for skipped"""
+  percentageNotEmptySkipped: Float
+
+  """Percentage of non-empty values for source"""
+  percentageNotEmptySource: Float
+
+  """Percentage of non-empty values for sourceKind"""
+  percentageNotEmptySourceKind: Float
+
+  """Percentage of non-empty values for startedAt"""
+  percentageNotEmptyStartedAt: Float
+
+  """Percentage of non-empty values for status"""
+  percentageNotEmptyStatus: Float
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: Float
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: Float
+
+  """Sum of amounts contained in the field created"""
+  sumCreated: Float
+
+  """Sum of amounts contained in the field duplicates"""
+  sumDuplicates: Float
+
+  """Sum of amounts contained in the field failed"""
+  sumFailed: Float
+
+  """Sum of amounts contained in the field filesFound"""
+  sumFilesFound: Float
+
+  """Sum of amounts contained in the field skipped"""
+  sumSkipped: Float
+
+  """Total number of records in the connection"""
+  totalCount: Int
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunCreateInput {
+  """Files stored as a new contract and version"""
+  created: Int
+
+  """Creation date"""
+  createdAt: DateTime
+
+  """The creator of the record"""
+  createdBy: ActorCreateInput
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: Int
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: Int
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: Int
+
+  """When the run last finished"""
+  finishedAt: DateTime
+
+  """ID"""
+  id: ID
+
+  """A name for the import, given by whoever ran it"""
+  name: String
+
+  """Position"""
+  position: Position
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: Int
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: String
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: MigrationRunSourceKindEnum
+
+  """When the run started"""
+  startedAt: DateTime
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: MigrationRunStatusEnum
+
+  """Last time the record was changed"""
+  updatedAt: DateTime
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorCreateInput
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+type MigrationRunEdge {
+  cursor: Cursor!
+  node: MigrationRun!
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunFilterInput {
+  and: [MigrationRunFilterInput]
+
+  """Files stored as a new contract and version"""
+  created: IntFilter
+
+  """Creation date"""
+  createdAt: DateTimeFilter
+
+  """The creator of the record"""
+  createdBy: ActorFilterInput
+
+  """Deletion date"""
+  deletedAt: DateTimeFilter
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: IntFilter
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: IntFilter
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: IntFilter
+
+  """When the run last finished"""
+  finishedAt: DateTimeFilter
+
+  """ID"""
+  id: UUIDFilter
+
+  """A name for the import, given by whoever ran it"""
+  name: StringFilter
+  not: MigrationRunFilterInput
+  or: [MigrationRunFilterInput]
+
+  """Position"""
+  position: FloatFilter
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: StringFilter
+
+  """Search vector"""
+  searchVector: TSVectorFilter
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: IntFilter
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: StringFilter
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: MigrationRunSourceKindEnumFilter
+
+  """When the run started"""
+  startedAt: DateTimeFilter
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: MigrationRunStatusEnumFilter
+
+  """Last time the record was changed"""
+  updatedAt: DateTimeFilter
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorFilterInput
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+type MigrationRunGroupByConnection {
+  """Average amount contained in the field created"""
+  avgCreated: Float
+
+  """Average amount contained in the field duplicates"""
+  avgDuplicates: Float
+
+  """Average amount contained in the field failed"""
+  avgFailed: Float
+
+  """Average amount contained in the field filesFound"""
+  avgFilesFound: Float
+
+  """Average amount contained in the field skipped"""
+  avgSkipped: Float
+
+  """Number of empty values for created"""
+  countEmptyCreated: Int
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: Int
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: Int
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: Int
+
+  """Number of empty values for duplicates"""
+  countEmptyDuplicates: Int
+
+  """Number of empty values for failed"""
+  countEmptyFailed: Int
+
+  """Number of empty values for filesFound"""
+  countEmptyFilesFound: Int
+
+  """Number of empty values for finishedAt"""
+  countEmptyFinishedAt: Int
+
+  """Number of empty values for id"""
+  countEmptyId: Int
+
+  """Number of empty values for name"""
+  countEmptyName: Int
+
+  """Number of empty values for position"""
+  countEmptyPosition: Int
+
+  """Number of empty values for report"""
+  countEmptyReport: Int
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: Int
+
+  """Number of empty values for skipped"""
+  countEmptySkipped: Int
+
+  """Number of empty values for source"""
+  countEmptySource: Int
+
+  """Number of empty values for sourceKind"""
+  countEmptySourceKind: Int
+
+  """Number of empty values for startedAt"""
+  countEmptyStartedAt: Int
+
+  """Number of empty values for status"""
+  countEmptyStatus: Int
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: Int
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: Int
+
+  """Number of non-empty values for created"""
+  countNotEmptyCreated: Int
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: Int
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: Int
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: Int
+
+  """Number of non-empty values for duplicates"""
+  countNotEmptyDuplicates: Int
+
+  """Number of non-empty values for failed"""
+  countNotEmptyFailed: Int
+
+  """Number of non-empty values for filesFound"""
+  countNotEmptyFilesFound: Int
+
+  """Number of non-empty values for finishedAt"""
+  countNotEmptyFinishedAt: Int
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: Int
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: Int
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: Int
+
+  """Number of non-empty values for report"""
+  countNotEmptyReport: Int
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: Int
+
+  """Number of non-empty values for skipped"""
+  countNotEmptySkipped: Int
+
+  """Number of non-empty values for source"""
+  countNotEmptySource: Int
+
+  """Number of non-empty values for sourceKind"""
+  countNotEmptySourceKind: Int
+
+  """Number of non-empty values for startedAt"""
+  countNotEmptyStartedAt: Int
+
+  """Number of non-empty values for status"""
+  countNotEmptyStatus: Int
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: Int
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: Int
+
+  """Number of unique values for created"""
+  countUniqueValuesCreated: Int
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: Int
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: Int
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: Int
+
+  """Number of unique values for duplicates"""
+  countUniqueValuesDuplicates: Int
+
+  """Number of unique values for failed"""
+  countUniqueValuesFailed: Int
+
+  """Number of unique values for filesFound"""
+  countUniqueValuesFilesFound: Int
+
+  """Number of unique values for finishedAt"""
+  countUniqueValuesFinishedAt: Int
+
+  """Number of unique values for id"""
+  countUniqueValuesId: Int
+
+  """Number of unique values for name"""
+  countUniqueValuesName: Int
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: Int
+
+  """Number of unique values for report"""
+  countUniqueValuesReport: Int
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: Int
+
+  """Number of unique values for skipped"""
+  countUniqueValuesSkipped: Int
+
+  """Number of unique values for source"""
+  countUniqueValuesSource: Int
+
+  """Number of unique values for sourceKind"""
+  countUniqueValuesSourceKind: Int
+
+  """Number of unique values for startedAt"""
+  countUniqueValuesStartedAt: Int
+
+  """Number of unique values for status"""
+  countUniqueValuesStatus: Int
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: Int
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: Int
+  edges: [MigrationRunEdge!]!
+  groupByDimensionValues: JSON!
+
+  """Maximum amount contained in the field created"""
+  maxCreated: Float
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: DateTime
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: DateTime
+
+  """Maximum amount contained in the field duplicates"""
+  maxDuplicates: Float
+
+  """Maximum amount contained in the field failed"""
+  maxFailed: Float
+
+  """Maximum amount contained in the field filesFound"""
+  maxFilesFound: Float
+
+  """Latest date contained in the field finishedAt"""
+  maxFinishedAt: DateTime
+
+  """Maximum amount contained in the field skipped"""
+  maxSkipped: Float
+
+  """Latest date contained in the field startedAt"""
+  maxStartedAt: DateTime
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: DateTime
+
+  """Minimum amount contained in the field created"""
+  minCreated: Float
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: DateTime
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: DateTime
+
+  """Minimum amount contained in the field duplicates"""
+  minDuplicates: Float
+
+  """Minimum amount contained in the field failed"""
+  minFailed: Float
+
+  """Minimum amount contained in the field filesFound"""
+  minFilesFound: Float
+
+  """Earliest date contained in the field finishedAt"""
+  minFinishedAt: DateTime
+
+  """Minimum amount contained in the field skipped"""
+  minSkipped: Float
+
+  """Earliest date contained in the field startedAt"""
+  minStartedAt: DateTime
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: DateTime
+  pageInfo: PageInfo!
+
+  """Percentage of empty values for created"""
+  percentageEmptyCreated: Float
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: Float
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: Float
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: Float
+
+  """Percentage of empty values for duplicates"""
+  percentageEmptyDuplicates: Float
+
+  """Percentage of empty values for failed"""
+  percentageEmptyFailed: Float
+
+  """Percentage of empty values for filesFound"""
+  percentageEmptyFilesFound: Float
+
+  """Percentage of empty values for finishedAt"""
+  percentageEmptyFinishedAt: Float
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: Float
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: Float
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: Float
+
+  """Percentage of empty values for report"""
+  percentageEmptyReport: Float
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: Float
+
+  """Percentage of empty values for skipped"""
+  percentageEmptySkipped: Float
+
+  """Percentage of empty values for source"""
+  percentageEmptySource: Float
+
+  """Percentage of empty values for sourceKind"""
+  percentageEmptySourceKind: Float
+
+  """Percentage of empty values for startedAt"""
+  percentageEmptyStartedAt: Float
+
+  """Percentage of empty values for status"""
+  percentageEmptyStatus: Float
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: Float
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: Float
+
+  """Percentage of non-empty values for created"""
+  percentageNotEmptyCreated: Float
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: Float
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: Float
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: Float
+
+  """Percentage of non-empty values for duplicates"""
+  percentageNotEmptyDuplicates: Float
+
+  """Percentage of non-empty values for failed"""
+  percentageNotEmptyFailed: Float
+
+  """Percentage of non-empty values for filesFound"""
+  percentageNotEmptyFilesFound: Float
+
+  """Percentage of non-empty values for finishedAt"""
+  percentageNotEmptyFinishedAt: Float
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: Float
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: Float
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for report"""
+  percentageNotEmptyReport: Float
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: Float
+
+  """Percentage of non-empty values for skipped"""
+  percentageNotEmptySkipped: Float
+
+  """Percentage of non-empty values for source"""
+  percentageNotEmptySource: Float
+
+  """Percentage of non-empty values for sourceKind"""
+  percentageNotEmptySourceKind: Float
+
+  """Percentage of non-empty values for startedAt"""
+  percentageNotEmptyStartedAt: Float
+
+  """Percentage of non-empty values for status"""
+  percentageNotEmptyStatus: Float
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: Float
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: Float
+
+  """Sum of amounts contained in the field created"""
+  sumCreated: Float
+
+  """Sum of amounts contained in the field duplicates"""
+  sumDuplicates: Float
+
+  """Sum of amounts contained in the field failed"""
+  sumFailed: Float
+
+  """Sum of amounts contained in the field filesFound"""
+  sumFilesFound: Float
+
+  """Sum of amounts contained in the field skipped"""
+  sumSkipped: Float
+
+  """Total number of records in the connection"""
+  totalCount: Int
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunGroupByInput {
+  """Files stored as a new contract and version"""
+  created: Boolean
+
+  """Creation date"""
+  createdAt: GroupByDateGranularityInput
+
+  """The creator of the record"""
+  createdBy: ActorGroupByInput
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: Boolean
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: Boolean
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: Boolean
+
+  """When the run last finished"""
+  finishedAt: GroupByDateGranularityInput
+
+  """A name for the import, given by whoever ran it"""
+  name: Boolean
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: Boolean
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: Boolean
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: Boolean
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: Boolean
+
+  """When the run started"""
+  startedAt: GroupByDateGranularityInput
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: Boolean
+
+  """Last time the record was changed"""
+  updatedAt: GroupByDateGranularityInput
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorGroupByInput
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunOrderByInput {
+  """Files stored as a new contract and version"""
+  created: OrderByDirection
+
+  """Creation date"""
+  createdAt: OrderByDirection
+
+  """The creator of the record"""
+  createdBy: ActorOrderByInput
+
+  """Deletion date"""
+  deletedAt: OrderByDirection
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: OrderByDirection
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: OrderByDirection
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: OrderByDirection
+
+  """When the run last finished"""
+  finishedAt: OrderByDirection
+
+  """ID"""
+  id: OrderByDirection
+
+  """A name for the import, given by whoever ran it"""
+  name: OrderByDirection
+
+  """Position"""
+  position: OrderByDirection
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: OrderByDirection
+
+  """Search vector"""
+  searchVector: OrderByDirection
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: OrderByDirection
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: OrderByDirection
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: OrderByDirection
+
+  """When the run started"""
+  startedAt: OrderByDirection
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: OrderByDirection
+
+  """Last time the record was changed"""
+  updatedAt: OrderByDirection
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorOrderByInput
+}
+
+"""Aggregate-based ordering"""
+input MigrationRunOrderByWithGroupByAggregateInput {
+  """Average amount contained in the field created"""
+  avgCreated: OrderByDirection
+
+  """Average amount contained in the field duplicates"""
+  avgDuplicates: OrderByDirection
+
+  """Average amount contained in the field failed"""
+  avgFailed: OrderByDirection
+
+  """Average amount contained in the field filesFound"""
+  avgFilesFound: OrderByDirection
+
+  """Average amount contained in the field skipped"""
+  avgSkipped: OrderByDirection
+
+  """Number of empty values for created"""
+  countEmptyCreated: OrderByDirection
+
+  """Number of empty values for createdAt"""
+  countEmptyCreatedAt: OrderByDirection
+
+  """Number of empty values for createdBy"""
+  countEmptyCreatedBy: OrderByDirection
+
+  """Number of empty values for deletedAt"""
+  countEmptyDeletedAt: OrderByDirection
+
+  """Number of empty values for duplicates"""
+  countEmptyDuplicates: OrderByDirection
+
+  """Number of empty values for failed"""
+  countEmptyFailed: OrderByDirection
+
+  """Number of empty values for filesFound"""
+  countEmptyFilesFound: OrderByDirection
+
+  """Number of empty values for finishedAt"""
+  countEmptyFinishedAt: OrderByDirection
+
+  """Number of empty values for id"""
+  countEmptyId: OrderByDirection
+
+  """Number of empty values for name"""
+  countEmptyName: OrderByDirection
+
+  """Number of empty values for position"""
+  countEmptyPosition: OrderByDirection
+
+  """Number of empty values for report"""
+  countEmptyReport: OrderByDirection
+
+  """Number of empty values for searchVector"""
+  countEmptySearchVector: OrderByDirection
+
+  """Number of empty values for skipped"""
+  countEmptySkipped: OrderByDirection
+
+  """Number of empty values for source"""
+  countEmptySource: OrderByDirection
+
+  """Number of empty values for sourceKind"""
+  countEmptySourceKind: OrderByDirection
+
+  """Number of empty values for startedAt"""
+  countEmptyStartedAt: OrderByDirection
+
+  """Number of empty values for status"""
+  countEmptyStatus: OrderByDirection
+
+  """Number of empty values for updatedAt"""
+  countEmptyUpdatedAt: OrderByDirection
+
+  """Number of empty values for updatedBy"""
+  countEmptyUpdatedBy: OrderByDirection
+
+  """Number of non-empty values for created"""
+  countNotEmptyCreated: OrderByDirection
+
+  """Number of non-empty values for createdAt"""
+  countNotEmptyCreatedAt: OrderByDirection
+
+  """Number of non-empty values for createdBy"""
+  countNotEmptyCreatedBy: OrderByDirection
+
+  """Number of non-empty values for deletedAt"""
+  countNotEmptyDeletedAt: OrderByDirection
+
+  """Number of non-empty values for duplicates"""
+  countNotEmptyDuplicates: OrderByDirection
+
+  """Number of non-empty values for failed"""
+  countNotEmptyFailed: OrderByDirection
+
+  """Number of non-empty values for filesFound"""
+  countNotEmptyFilesFound: OrderByDirection
+
+  """Number of non-empty values for finishedAt"""
+  countNotEmptyFinishedAt: OrderByDirection
+
+  """Number of non-empty values for id"""
+  countNotEmptyId: OrderByDirection
+
+  """Number of non-empty values for name"""
+  countNotEmptyName: OrderByDirection
+
+  """Number of non-empty values for position"""
+  countNotEmptyPosition: OrderByDirection
+
+  """Number of non-empty values for report"""
+  countNotEmptyReport: OrderByDirection
+
+  """Number of non-empty values for searchVector"""
+  countNotEmptySearchVector: OrderByDirection
+
+  """Number of non-empty values for skipped"""
+  countNotEmptySkipped: OrderByDirection
+
+  """Number of non-empty values for source"""
+  countNotEmptySource: OrderByDirection
+
+  """Number of non-empty values for sourceKind"""
+  countNotEmptySourceKind: OrderByDirection
+
+  """Number of non-empty values for startedAt"""
+  countNotEmptyStartedAt: OrderByDirection
+
+  """Number of non-empty values for status"""
+  countNotEmptyStatus: OrderByDirection
+
+  """Number of non-empty values for updatedAt"""
+  countNotEmptyUpdatedAt: OrderByDirection
+
+  """Number of non-empty values for updatedBy"""
+  countNotEmptyUpdatedBy: OrderByDirection
+
+  """Number of unique values for created"""
+  countUniqueValuesCreated: OrderByDirection
+
+  """Number of unique values for createdAt"""
+  countUniqueValuesCreatedAt: OrderByDirection
+
+  """Number of unique values for createdBy"""
+  countUniqueValuesCreatedBy: OrderByDirection
+
+  """Number of unique values for deletedAt"""
+  countUniqueValuesDeletedAt: OrderByDirection
+
+  """Number of unique values for duplicates"""
+  countUniqueValuesDuplicates: OrderByDirection
+
+  """Number of unique values for failed"""
+  countUniqueValuesFailed: OrderByDirection
+
+  """Number of unique values for filesFound"""
+  countUniqueValuesFilesFound: OrderByDirection
+
+  """Number of unique values for finishedAt"""
+  countUniqueValuesFinishedAt: OrderByDirection
+
+  """Number of unique values for id"""
+  countUniqueValuesId: OrderByDirection
+
+  """Number of unique values for name"""
+  countUniqueValuesName: OrderByDirection
+
+  """Number of unique values for position"""
+  countUniqueValuesPosition: OrderByDirection
+
+  """Number of unique values for report"""
+  countUniqueValuesReport: OrderByDirection
+
+  """Number of unique values for searchVector"""
+  countUniqueValuesSearchVector: OrderByDirection
+
+  """Number of unique values for skipped"""
+  countUniqueValuesSkipped: OrderByDirection
+
+  """Number of unique values for source"""
+  countUniqueValuesSource: OrderByDirection
+
+  """Number of unique values for sourceKind"""
+  countUniqueValuesSourceKind: OrderByDirection
+
+  """Number of unique values for startedAt"""
+  countUniqueValuesStartedAt: OrderByDirection
+
+  """Number of unique values for status"""
+  countUniqueValuesStatus: OrderByDirection
+
+  """Number of unique values for updatedAt"""
+  countUniqueValuesUpdatedAt: OrderByDirection
+
+  """Number of unique values for updatedBy"""
+  countUniqueValuesUpdatedBy: OrderByDirection
+
+  """Maximum amount contained in the field created"""
+  maxCreated: OrderByDirection
+
+  """Latest date contained in the field createdAt"""
+  maxCreatedAt: OrderByDirection
+
+  """Latest date contained in the field deletedAt"""
+  maxDeletedAt: OrderByDirection
+
+  """Maximum amount contained in the field duplicates"""
+  maxDuplicates: OrderByDirection
+
+  """Maximum amount contained in the field failed"""
+  maxFailed: OrderByDirection
+
+  """Maximum amount contained in the field filesFound"""
+  maxFilesFound: OrderByDirection
+
+  """Latest date contained in the field finishedAt"""
+  maxFinishedAt: OrderByDirection
+
+  """Maximum amount contained in the field skipped"""
+  maxSkipped: OrderByDirection
+
+  """Latest date contained in the field startedAt"""
+  maxStartedAt: OrderByDirection
+
+  """Latest date contained in the field updatedAt"""
+  maxUpdatedAt: OrderByDirection
+
+  """Minimum amount contained in the field created"""
+  minCreated: OrderByDirection
+
+  """Earliest date contained in the field createdAt"""
+  minCreatedAt: OrderByDirection
+
+  """Earliest date contained in the field deletedAt"""
+  minDeletedAt: OrderByDirection
+
+  """Minimum amount contained in the field duplicates"""
+  minDuplicates: OrderByDirection
+
+  """Minimum amount contained in the field failed"""
+  minFailed: OrderByDirection
+
+  """Minimum amount contained in the field filesFound"""
+  minFilesFound: OrderByDirection
+
+  """Earliest date contained in the field finishedAt"""
+  minFinishedAt: OrderByDirection
+
+  """Minimum amount contained in the field skipped"""
+  minSkipped: OrderByDirection
+
+  """Earliest date contained in the field startedAt"""
+  minStartedAt: OrderByDirection
+
+  """Earliest date contained in the field updatedAt"""
+  minUpdatedAt: OrderByDirection
+
+  """Percentage of empty values for created"""
+  percentageEmptyCreated: OrderByDirection
+
+  """Percentage of empty values for createdAt"""
+  percentageEmptyCreatedAt: OrderByDirection
+
+  """Percentage of empty values for createdBy"""
+  percentageEmptyCreatedBy: OrderByDirection
+
+  """Percentage of empty values for deletedAt"""
+  percentageEmptyDeletedAt: OrderByDirection
+
+  """Percentage of empty values for duplicates"""
+  percentageEmptyDuplicates: OrderByDirection
+
+  """Percentage of empty values for failed"""
+  percentageEmptyFailed: OrderByDirection
+
+  """Percentage of empty values for filesFound"""
+  percentageEmptyFilesFound: OrderByDirection
+
+  """Percentage of empty values for finishedAt"""
+  percentageEmptyFinishedAt: OrderByDirection
+
+  """Percentage of empty values for id"""
+  percentageEmptyId: OrderByDirection
+
+  """Percentage of empty values for name"""
+  percentageEmptyName: OrderByDirection
+
+  """Percentage of empty values for position"""
+  percentageEmptyPosition: OrderByDirection
+
+  """Percentage of empty values for report"""
+  percentageEmptyReport: OrderByDirection
+
+  """Percentage of empty values for searchVector"""
+  percentageEmptySearchVector: OrderByDirection
+
+  """Percentage of empty values for skipped"""
+  percentageEmptySkipped: OrderByDirection
+
+  """Percentage of empty values for source"""
+  percentageEmptySource: OrderByDirection
+
+  """Percentage of empty values for sourceKind"""
+  percentageEmptySourceKind: OrderByDirection
+
+  """Percentage of empty values for startedAt"""
+  percentageEmptyStartedAt: OrderByDirection
+
+  """Percentage of empty values for status"""
+  percentageEmptyStatus: OrderByDirection
+
+  """Percentage of empty values for updatedAt"""
+  percentageEmptyUpdatedAt: OrderByDirection
+
+  """Percentage of empty values for updatedBy"""
+  percentageEmptyUpdatedBy: OrderByDirection
+
+  """Percentage of non-empty values for created"""
+  percentageNotEmptyCreated: OrderByDirection
+
+  """Percentage of non-empty values for createdAt"""
+  percentageNotEmptyCreatedAt: OrderByDirection
+
+  """Percentage of non-empty values for createdBy"""
+  percentageNotEmptyCreatedBy: OrderByDirection
+
+  """Percentage of non-empty values for deletedAt"""
+  percentageNotEmptyDeletedAt: OrderByDirection
+
+  """Percentage of non-empty values for duplicates"""
+  percentageNotEmptyDuplicates: OrderByDirection
+
+  """Percentage of non-empty values for failed"""
+  percentageNotEmptyFailed: OrderByDirection
+
+  """Percentage of non-empty values for filesFound"""
+  percentageNotEmptyFilesFound: OrderByDirection
+
+  """Percentage of non-empty values for finishedAt"""
+  percentageNotEmptyFinishedAt: OrderByDirection
+
+  """Percentage of non-empty values for id"""
+  percentageNotEmptyId: OrderByDirection
+
+  """Percentage of non-empty values for name"""
+  percentageNotEmptyName: OrderByDirection
+
+  """Percentage of non-empty values for position"""
+  percentageNotEmptyPosition: OrderByDirection
+
+  """Percentage of non-empty values for report"""
+  percentageNotEmptyReport: OrderByDirection
+
+  """Percentage of non-empty values for searchVector"""
+  percentageNotEmptySearchVector: OrderByDirection
+
+  """Percentage of non-empty values for skipped"""
+  percentageNotEmptySkipped: OrderByDirection
+
+  """Percentage of non-empty values for source"""
+  percentageNotEmptySource: OrderByDirection
+
+  """Percentage of non-empty values for sourceKind"""
+  percentageNotEmptySourceKind: OrderByDirection
+
+  """Percentage of non-empty values for startedAt"""
+  percentageNotEmptyStartedAt: OrderByDirection
+
+  """Percentage of non-empty values for status"""
+  percentageNotEmptyStatus: OrderByDirection
+
+  """Percentage of non-empty values for updatedAt"""
+  percentageNotEmptyUpdatedAt: OrderByDirection
+
+  """Percentage of non-empty values for updatedBy"""
+  percentageNotEmptyUpdatedBy: OrderByDirection
+
+  """Sum of amounts contained in the field created"""
+  sumCreated: OrderByDirection
+
+  """Sum of amounts contained in the field duplicates"""
+  sumDuplicates: OrderByDirection
+
+  """Sum of amounts contained in the field failed"""
+  sumFailed: OrderByDirection
+
+  """Sum of amounts contained in the field filesFound"""
+  sumFilesFound: OrderByDirection
+
+  """Sum of amounts contained in the field skipped"""
+  sumSkipped: OrderByDirection
+
+  """Total number of records in the connection"""
+  totalCount: OrderByDirection
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunOrderByWithGroupByInput {
+  """Order by aggregate values"""
+  aggregate: MigrationRunOrderByWithGroupByAggregateInput
+
+  """Files stored as a new contract and version"""
+  created: OrderByDirection
+
+  """Creation date"""
+  createdAt: OrderByDateGranularityInput
+
+  """The creator of the record"""
+  createdBy: ActorOrderByInput
+
+  """Deletion date"""
+  deletedAt: OrderByDateGranularityInput
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: OrderByDirection
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: OrderByDirection
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: OrderByDirection
+
+  """When the run last finished"""
+  finishedAt: OrderByDateGranularityInput
+
+  """ID"""
+  id: OrderByDirection
+
+  """A name for the import, given by whoever ran it"""
+  name: OrderByDirection
+
+  """Position"""
+  position: OrderByDirection
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: OrderByDirection
+
+  """Search vector"""
+  searchVector: OrderByDirection
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: OrderByDirection
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: OrderByDirection
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: OrderByDirection
+
+  """When the run started"""
+  startedAt: OrderByDateGranularityInput
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: OrderByDirection
+
+  """Last time the record was changed"""
+  updatedAt: OrderByDateGranularityInput
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorOrderByInput
+}
+
+input MigrationRunRelationInput {
+  """Connect to a migrationRun record"""
+  connect: MigrationRunConnectInput
+
+  """Create and connect a migrationRun record"""
+  create: MigrationRunCreateInput
+
+  """Disconnect from a migrationRun record"""
+  disconnect: Boolean
+}
+
+"""
+A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+"""
+enum MigrationRunSourceKindEnum {
+  """CLM export"""
+  CLM_EXPORT
+
+  """Folder"""
+  FOLDER
+}
+
+input MigrationRunSourceKindEnumFilter {
+  containsAny: [MigrationRunSourceKindEnum]
+  eq: MigrationRunSourceKindEnum
+  gt: MigrationRunSourceKindEnum
+  gte: MigrationRunSourceKindEnum
+  in: [MigrationRunSourceKindEnum]
+  is: FilterIs
+  isEmptyArray: Boolean
+  lt: MigrationRunSourceKindEnum
+  lte: MigrationRunSourceKindEnum
+  neq: MigrationRunSourceKindEnum
+}
+
+"""
+Running until the tool finishes; a run that stopped part-way can be resumed
+"""
+enum MigrationRunStatusEnum {
+  """Finished"""
+  FINISHED
+
+  """Interrupted"""
+  INTERRUPTED
+
+  """Running"""
+  RUNNING
+}
+
+input MigrationRunStatusEnumFilter {
+  containsAny: [MigrationRunStatusEnum]
+  eq: MigrationRunStatusEnum
+  gt: MigrationRunStatusEnum
+  gte: MigrationRunStatusEnum
+  in: [MigrationRunStatusEnum]
+  is: FilterIs
+  isEmptyArray: Boolean
+  lt: MigrationRunStatusEnum
+  lte: MigrationRunStatusEnum
+  neq: MigrationRunStatusEnum
+}
+
+"""
+An import of a shared drive or an old CLM export, with every file it found accounted for. Written only by the app.
+"""
+input MigrationRunUpdateInput {
+  """Files stored as a new contract and version"""
+  created: Int
+
+  """Creation date"""
+  createdAt: DateTime
+
+  """The creator of the record"""
+  createdBy: ActorUpdateInput
+
+  """Deletion date"""
+  deletedAt: DateTime
+
+  """
+  Files with the same bytes as one already stored, linked to it rather than stored again
+  """
+  duplicates: Int
+
+  """
+  Files the tool could not import, each with its error; a resumed run tries them again
+  """
+  failed: Int
+
+  """
+  Every file the tool found under the source, before anything was skipped
+  """
+  filesFound: Int
+
+  """When the run last finished"""
+  finishedAt: DateTime
+
+  """ID"""
+  id: ID
+
+  """A name for the import, given by whoever ran it"""
+  name: String
+
+  """Position"""
+  position: Position
+
+  """
+  The reconciliation report: counts in and out, and every file not created, by name
+  """
+  report: String
+
+  """Search vector"""
+  searchVector: TSVector
+
+  """
+  Files not imported, each with its reason (not a contract format, a system file)
+  """
+  skipped: Int
+
+  """
+  The folder or export the files came from, as given to the migration tool
+  """
+  source: String
+
+  """
+  A folder of documents, or an export from another CLM (a spreadsheet of records with their files)
+  """
+  sourceKind: MigrationRunSourceKindEnum
+
+  """When the run started"""
+  startedAt: DateTime
+
+  """
+  Running until the tool finishes; a run that stopped part-way can be resumed
+  """
+  status: MigrationRunStatusEnum
+
+  """Last time the record was changed"""
+  updatedAt: DateTime
+
+  """The workspace member who last updated the record"""
+  updatedBy: ActorUpdateInput
+}
+
+input MigrationRunWhereUniqueInput {
+  """Connect by ID"""
+  id: ID
+}
+
 type Mutation {
   createAgentTurn(data: AgentTurnCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): AgentTurn
   createAgentTurns(data: [AgentTurnCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [AgentTurn!]
@@ -47335,6 +50897,10 @@ type Mutation {
   createMessageThreadTargets(data: [MessageThreadTargetCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [MessageThreadTarget!]
   createMessageThreads(data: [MessageThreadCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [MessageThread!]
   createMessages(data: [MessageCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [Message!]
+  createMigrationItem(data: MigrationItemCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): MigrationItem
+  createMigrationItems(data: [MigrationItemCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [MigrationItem!]
+  createMigrationRun(data: MigrationRunCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): MigrationRun
+  createMigrationRuns(data: [MigrationRunCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [MigrationRun!]
   createNote(data: NoteCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): Note
   createNoteTarget(data: NoteTargetCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): NoteTarget
   createNoteTargets(data: [NoteTargetCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [NoteTarget!]
@@ -47435,6 +51001,10 @@ type Mutation {
   deleteMessageThreadTargets(filter: MessageThreadTargetFilterInput!): [MessageThreadTarget!]
   deleteMessageThreads(filter: MessageThreadFilterInput!): [MessageThread!]
   deleteMessages(filter: MessageFilterInput!): [Message!]
+  deleteMigrationItem(id: UUID!): MigrationItem
+  deleteMigrationItems(filter: MigrationItemFilterInput!): [MigrationItem!]
+  deleteMigrationRun(id: UUID!): MigrationRun
+  deleteMigrationRuns(filter: MigrationRunFilterInput!): [MigrationRun!]
   deleteNote(id: UUID!): Note
   deleteNoteTarget(id: UUID!): NoteTarget
   deleteNoteTargets(filter: NoteTargetFilterInput!): [NoteTarget!]
@@ -47535,6 +51105,10 @@ type Mutation {
   destroyMessageThreadTargets(filter: MessageThreadTargetFilterInput!): [MessageThreadTarget!]
   destroyMessageThreads(filter: MessageThreadFilterInput!): [MessageThread!]
   destroyMessages(filter: MessageFilterInput!): [Message!]
+  destroyMigrationItem(id: UUID!): MigrationItem
+  destroyMigrationItems(filter: MigrationItemFilterInput!): [MigrationItem!]
+  destroyMigrationRun(id: UUID!): MigrationRun
+  destroyMigrationRuns(filter: MigrationRunFilterInput!): [MigrationRun!]
   destroyNote(id: UUID!): Note
   destroyNoteTarget(id: UUID!): NoteTarget
   destroyNoteTargets(filter: NoteTargetFilterInput!): [NoteTarget!]
@@ -47599,6 +51173,8 @@ type Mutation {
   mergeMessageThreadTargets(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): MessageThreadTarget
   mergeMessageThreads(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): MessageThread
   mergeMessages(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): Message
+  mergeMigrationItems(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): MigrationItem
+  mergeMigrationRuns(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): MigrationRun
   mergeNoteTargets(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): NoteTarget
   mergeNotes(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): Note
   mergeObligations(conflictPriorityIndex: Int!, dryRun: Boolean, ids: [UUID!]!): Obligation
@@ -47685,6 +51261,10 @@ type Mutation {
   restoreMessageThreadTargets(filter: MessageThreadTargetFilterInput!): [MessageThreadTarget!]
   restoreMessageThreads(filter: MessageThreadFilterInput!): [MessageThread!]
   restoreMessages(filter: MessageFilterInput!): [Message!]
+  restoreMigrationItem(id: UUID!): MigrationItem
+  restoreMigrationItems(filter: MigrationItemFilterInput!): [MigrationItem!]
+  restoreMigrationRun(id: UUID!): MigrationRun
+  restoreMigrationRuns(filter: MigrationRunFilterInput!): [MigrationRun!]
   restoreNote(id: UUID!): Note
   restoreNoteTarget(id: UUID!): NoteTarget
   restoreNoteTargets(filter: NoteTargetFilterInput!): [NoteTarget!]
@@ -47785,6 +51365,10 @@ type Mutation {
   updateMessageThreadTargets(data: MessageThreadTargetUpdateInput!, filter: MessageThreadTargetFilterInput!): [MessageThreadTarget!]
   updateMessageThreads(data: MessageThreadUpdateInput!, filter: MessageThreadFilterInput!): [MessageThread!]
   updateMessages(data: MessageUpdateInput!, filter: MessageFilterInput!): [Message!]
+  updateMigrationItem(data: MigrationItemUpdateInput!, id: UUID!): MigrationItem
+  updateMigrationItems(data: MigrationItemUpdateInput!, filter: MigrationItemFilterInput!): [MigrationItem!]
+  updateMigrationRun(data: MigrationRunUpdateInput!, id: UUID!): MigrationRun
+  updateMigrationRuns(data: MigrationRunUpdateInput!, filter: MigrationRunFilterInput!): [MigrationRun!]
   updateNote(data: NoteUpdateInput!, id: UUID!): Note
   updateNoteTarget(data: NoteTargetUpdateInput!, id: UUID!): NoteTarget
   updateNoteTargets(data: NoteTargetUpdateInput!, filter: NoteTargetFilterInput!): [NoteTarget!]
@@ -48652,6 +52236,18 @@ type NoteTarget {
   """NoteTargets Matter"""
   targetMatterId: ID
 
+  """NoteTargets Migration item"""
+  targetMigrationItem: MigrationItem
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """NoteTargets Migration run"""
+  targetMigrationRun: MigrationRun
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: ID
+
   """NoteTargets Obligation"""
   targetObligation: Obligation
 
@@ -48752,6 +52348,12 @@ type NoteTargetConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -48824,6 +52426,12 @@ type NoteTargetConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -48895,6 +52503,12 @@ type NoteTargetConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -48988,6 +52602,12 @@ type NoteTargetConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -49059,6 +52679,12 @@ type NoteTargetConnection {
 
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
+
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
 
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
@@ -49173,6 +52799,18 @@ input NoteTargetCreateInput {
 
   """NoteTargets Matter"""
   targetMatterId: ID
+
+  """NoteTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """NoteTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: ID
 
   """NoteTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -49313,6 +52951,18 @@ input NoteTargetFilterInput {
   """NoteTargets Matter"""
   targetMatterId: UUIDFilter
 
+  """Filter on fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemFilterInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunFilterInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: UUIDFilter
+
   """Filter on fields of the related obligation"""
   targetObligation: ObligationFilterInput
 
@@ -49406,6 +53056,12 @@ type NoteTargetGroupByConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -49478,6 +53134,12 @@ type NoteTargetGroupByConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -49549,6 +53211,12 @@ type NoteTargetGroupByConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -49643,6 +53311,12 @@ type NoteTargetGroupByConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -49715,6 +53389,12 @@ type NoteTargetGroupByConnection {
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
 
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
+
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
 
@@ -49783,6 +53463,12 @@ input NoteTargetGroupByInput {
 
   """Group by fields of the related matter"""
   targetMatter: MatterGroupByInput
+
+  """Group by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunGroupByInput
 
   """Group by fields of the related obligation"""
   targetObligation: ObligationGroupByInput
@@ -49894,6 +53580,18 @@ input NoteTargetOrderByInput {
 
   """NoteTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
@@ -50144,6 +53842,18 @@ input NoteTargetOrderByWithGroupByAggregateInput {
   """NoteTargets Matter"""
   targetMatterId: OrderByDirection
 
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
+
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
 
@@ -50272,6 +53982,18 @@ input NoteTargetOrderByWithGroupByInput {
 
   """NoteTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByWithGroupByInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByWithGroupByInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByWithGroupByInput
@@ -50412,6 +54134,18 @@ input NoteTargetUpdateInput {
 
   """NoteTargets Matter"""
   targetMatterId: ID
+
+  """NoteTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """NoteTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """NoteTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """NoteTargets Migration run"""
+  targetMigrationRunId: ID
 
   """NoteTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -54892,6 +58626,12 @@ type Query {
   messageThreadsGroupBy(filter: MessageThreadFilterInput, groupBy: [MessageThreadGroupByInput!]!, limit: Int, offsetForRecords: Int, orderBy: [MessageThreadOrderByWithGroupByInput], orderByForRecords: [MessageThreadOrderByInput], viewId: UUID): [MessageThreadGroupByConnection!]
   messages(after: String, before: String, filter: MessageFilterInput, first: Int, last: Int, offset: Int, orderBy: [MessageOrderByInput]): MessageConnection
   messagesGroupBy(filter: MessageFilterInput, groupBy: [MessageGroupByInput!]!, limit: Int, offsetForRecords: Int, orderBy: [MessageOrderByWithGroupByInput], orderByForRecords: [MessageOrderByInput], viewId: UUID): [MessageGroupByConnection!]
+  migrationItem(filter: MigrationItemFilterInput!): MigrationItem
+  migrationItems(after: String, before: String, filter: MigrationItemFilterInput, first: Int, last: Int, offset: Int, orderBy: [MigrationItemOrderByInput]): MigrationItemConnection
+  migrationItemsGroupBy(filter: MigrationItemFilterInput, groupBy: [MigrationItemGroupByInput!]!, limit: Int, offsetForRecords: Int, orderBy: [MigrationItemOrderByWithGroupByInput], orderByForRecords: [MigrationItemOrderByInput], viewId: UUID): [MigrationItemGroupByConnection!]
+  migrationRun(filter: MigrationRunFilterInput!): MigrationRun
+  migrationRuns(after: String, before: String, filter: MigrationRunFilterInput, first: Int, last: Int, offset: Int, orderBy: [MigrationRunOrderByInput]): MigrationRunConnection
+  migrationRunsGroupBy(filter: MigrationRunFilterInput, groupBy: [MigrationRunGroupByInput!]!, limit: Int, offsetForRecords: Int, orderBy: [MigrationRunOrderByWithGroupByInput], orderByForRecords: [MigrationRunOrderByInput], viewId: UUID): [MigrationRunGroupByConnection!]
   note(filter: NoteFilterInput!): Note
   noteTarget(filter: NoteTargetFilterInput!): NoteTarget
   noteTargets(after: String, before: String, filter: NoteTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [NoteTargetOrderByInput]): NoteTargetConnection
@@ -59353,6 +63093,18 @@ type TaskTarget {
   """TaskTargets Matter"""
   targetMatterId: ID
 
+  """TaskTargets Migration item"""
+  targetMigrationItem: MigrationItem
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """TaskTargets Migration run"""
+  targetMigrationRun: MigrationRun
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: ID
+
   """TaskTargets Obligation"""
   targetObligation: Obligation
 
@@ -59459,6 +63211,12 @@ type TaskTargetConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -59531,6 +63289,12 @@ type TaskTargetConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -59602,6 +63366,12 @@ type TaskTargetConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -59695,6 +63465,12 @@ type TaskTargetConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -59766,6 +63542,12 @@ type TaskTargetConnection {
 
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
+
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
 
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
@@ -59874,6 +63656,18 @@ input TaskTargetCreateInput {
 
   """TaskTargets Matter"""
   targetMatterId: ID
+
+  """TaskTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """TaskTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: ID
 
   """TaskTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -60014,6 +63808,18 @@ input TaskTargetFilterInput {
   """TaskTargets Matter"""
   targetMatterId: UUIDFilter
 
+  """Filter on fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemFilterInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunFilterInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: UUIDFilter
+
   """Filter on fields of the related obligation"""
   targetObligation: ObligationFilterInput
 
@@ -60113,6 +63919,12 @@ type TaskTargetGroupByConnection {
   """Number of empty values for targetMatter"""
   countEmptyTargetMatter: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetObligation"""
   countEmptyTargetObligation: Int
 
@@ -60185,6 +63997,12 @@ type TaskTargetGroupByConnection {
   """Number of non-empty values for targetMatter"""
   countNotEmptyTargetMatter: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetObligation"""
   countNotEmptyTargetObligation: Int
 
@@ -60256,6 +64074,12 @@ type TaskTargetGroupByConnection {
 
   """Number of unique values for targetMatter"""
   countUniqueValuesTargetMatter: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetObligation"""
   countUniqueValuesTargetObligation: Int
@@ -60350,6 +64174,12 @@ type TaskTargetGroupByConnection {
   """Percentage of empty values for targetMatter"""
   percentageEmptyTargetMatter: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetObligation"""
   percentageEmptyTargetObligation: Float
 
@@ -60422,6 +64252,12 @@ type TaskTargetGroupByConnection {
   """Percentage of non-empty values for targetMatter"""
   percentageNotEmptyTargetMatter: Float
 
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
+
   """Percentage of non-empty values for targetObligation"""
   percentageNotEmptyTargetObligation: Float
 
@@ -60487,6 +64323,12 @@ input TaskTargetGroupByInput {
 
   """Group by fields of the related matter"""
   targetMatter: MatterGroupByInput
+
+  """Group by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunGroupByInput
 
   """Group by fields of the related obligation"""
   targetObligation: ObligationGroupByInput
@@ -60595,6 +64437,18 @@ input TaskTargetOrderByInput {
 
   """TaskTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
@@ -60845,6 +64699,18 @@ input TaskTargetOrderByWithGroupByAggregateInput {
   """TaskTargets Matter"""
   targetMatterId: OrderByDirection
 
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
+
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByInput
 
@@ -60973,6 +64839,18 @@ input TaskTargetOrderByWithGroupByInput {
 
   """TaskTargets Matter"""
   targetMatterId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByWithGroupByInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByWithGroupByInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related obligation"""
   targetObligation: ObligationOrderByWithGroupByInput
@@ -61113,6 +64991,18 @@ input TaskTargetUpdateInput {
 
   """TaskTargets Matter"""
   targetMatterId: ID
+
+  """TaskTargets Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """TaskTargets Migration item"""
+  targetMigrationItemId: ID
+
+  """TaskTargets Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """TaskTargets Migration run"""
+  targetMigrationRunId: ID
 
   """TaskTargets Obligation"""
   targetObligation: ObligationRelationInput
@@ -62382,6 +66272,18 @@ type TimelineActivity {
   """Event target"""
   targetMessageListId: ID
 
+  """TimelineActivities Migration item"""
+  targetMigrationItem: MigrationItem
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: ID
+
+  """TimelineActivities Migration run"""
+  targetMigrationRun: MigrationRun
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: ID
+
   """Event target"""
   targetNote: Note
 
@@ -62534,6 +66436,12 @@ type TimelineActivityConnection {
   """Number of empty values for targetMessageList"""
   countEmptyTargetMessageList: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetNote"""
   countEmptyTargetNote: Int
 
@@ -62645,6 +66553,12 @@ type TimelineActivityConnection {
   """Number of non-empty values for targetMessageList"""
   countNotEmptyTargetMessageList: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetNote"""
   countNotEmptyTargetNote: Int
 
@@ -62755,6 +66669,12 @@ type TimelineActivityConnection {
 
   """Number of unique values for targetMessageList"""
   countUniqueValuesTargetMessageList: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetNote"""
   countUniqueValuesTargetNote: Int
@@ -62893,6 +66813,12 @@ type TimelineActivityConnection {
   """Percentage of empty values for targetMessageList"""
   percentageEmptyTargetMessageList: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetNote"""
   percentageEmptyTargetNote: Float
 
@@ -63003,6 +66929,12 @@ type TimelineActivityConnection {
 
   """Percentage of non-empty values for targetMessageList"""
   percentageNotEmptyTargetMessageList: Float
+
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
 
   """Percentage of non-empty values for targetNote"""
   percentageNotEmptyTargetNote: Float
@@ -63159,6 +67091,18 @@ input TimelineActivityCreateInput {
 
   """Event target"""
   targetMessageListId: ID
+
+  """TimelineActivities Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: ID
+
+  """TimelineActivities Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: ID
 
   """Event target"""
   targetNote: NoteRelationInput
@@ -63356,6 +67300,18 @@ input TimelineActivityFilterInput {
   """Event target"""
   targetMessageListId: UUIDFilter
 
+  """Filter on fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemFilterInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: UUIDFilter
+
+  """Filter on fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunFilterInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: UUIDFilter
+
   """Filter on fields of the related note"""
   targetNote: NoteFilterInput
 
@@ -63503,6 +67459,12 @@ type TimelineActivityGroupByConnection {
   """Number of empty values for targetMessageList"""
   countEmptyTargetMessageList: Int
 
+  """Number of empty values for targetMigrationItem"""
+  countEmptyTargetMigrationItem: Int
+
+  """Number of empty values for targetMigrationRun"""
+  countEmptyTargetMigrationRun: Int
+
   """Number of empty values for targetNote"""
   countEmptyTargetNote: Int
 
@@ -63614,6 +67576,12 @@ type TimelineActivityGroupByConnection {
   """Number of non-empty values for targetMessageList"""
   countNotEmptyTargetMessageList: Int
 
+  """Number of non-empty values for targetMigrationItem"""
+  countNotEmptyTargetMigrationItem: Int
+
+  """Number of non-empty values for targetMigrationRun"""
+  countNotEmptyTargetMigrationRun: Int
+
   """Number of non-empty values for targetNote"""
   countNotEmptyTargetNote: Int
 
@@ -63724,6 +67692,12 @@ type TimelineActivityGroupByConnection {
 
   """Number of unique values for targetMessageList"""
   countUniqueValuesTargetMessageList: Int
+
+  """Number of unique values for targetMigrationItem"""
+  countUniqueValuesTargetMigrationItem: Int
+
+  """Number of unique values for targetMigrationRun"""
+  countUniqueValuesTargetMigrationRun: Int
 
   """Number of unique values for targetNote"""
   countUniqueValuesTargetNote: Int
@@ -63863,6 +67837,12 @@ type TimelineActivityGroupByConnection {
   """Percentage of empty values for targetMessageList"""
   percentageEmptyTargetMessageList: Float
 
+  """Percentage of empty values for targetMigrationItem"""
+  percentageEmptyTargetMigrationItem: Float
+
+  """Percentage of empty values for targetMigrationRun"""
+  percentageEmptyTargetMigrationRun: Float
+
   """Percentage of empty values for targetNote"""
   percentageEmptyTargetNote: Float
 
@@ -63974,6 +67954,12 @@ type TimelineActivityGroupByConnection {
   """Percentage of non-empty values for targetMessageList"""
   percentageNotEmptyTargetMessageList: Float
 
+  """Percentage of non-empty values for targetMigrationItem"""
+  percentageNotEmptyTargetMigrationItem: Float
+
+  """Percentage of non-empty values for targetMigrationRun"""
+  percentageNotEmptyTargetMigrationRun: Float
+
   """Percentage of non-empty values for targetNote"""
   percentageNotEmptyTargetNote: Float
 
@@ -64066,6 +68052,12 @@ input TimelineActivityGroupByInput {
 
   """Group by fields of the related messageList"""
   targetMessageList: MessageListGroupByInput
+
+  """Group by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemGroupByInput
+
+  """Group by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunGroupByInput
 
   """Group by fields of the related note"""
   targetNote: NoteGroupByInput
@@ -64216,6 +68208,18 @@ input TimelineActivityOrderByInput {
 
   """Event target"""
   targetMessageListId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related note"""
   targetNote: NoteOrderByInput
@@ -64619,6 +68623,18 @@ input TimelineActivityOrderByWithGroupByAggregateInput {
   """Event target"""
   targetMessageListId: OrderByDirection
 
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: OrderByDirection
+
   """Order by fields of the related note"""
   targetNote: NoteOrderByInput
 
@@ -64798,6 +68814,18 @@ input TimelineActivityOrderByWithGroupByInput {
 
   """Event target"""
   targetMessageListId: OrderByDirection
+
+  """Order by fields of the related migrationItem"""
+  targetMigrationItem: MigrationItemOrderByWithGroupByInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: OrderByDirection
+
+  """Order by fields of the related migrationRun"""
+  targetMigrationRun: MigrationRunOrderByWithGroupByInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: OrderByDirection
 
   """Order by fields of the related note"""
   targetNote: NoteOrderByWithGroupByInput
@@ -64995,6 +69023,18 @@ input TimelineActivityUpdateInput {
 
   """Event target"""
   targetMessageListId: ID
+
+  """TimelineActivities Migration item"""
+  targetMigrationItem: MigrationItemRelationInput
+
+  """TimelineActivities Migration item"""
+  targetMigrationItemId: ID
+
+  """TimelineActivities Migration run"""
+  targetMigrationRun: MigrationRunRelationInput
+
+  """TimelineActivities Migration run"""
+  targetMigrationRunId: ID
 
   """Event target"""
   targetNote: NoteRelationInput

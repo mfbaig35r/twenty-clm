@@ -12,10 +12,13 @@ connector is not built yet. See `docs/build-plan.md` for the phases and
 
 | Path | What |
 | --- | --- |
-| `apps/twenty-clm` | The Twenty app: nine objects, roles, logic functions (routes, cron, record triggers), page layouts, front components, workflows |
+| `apps/twenty-clm` | The Twenty app: fifteen objects, roles, logic functions (routes, cron, record triggers), page layouts, front components, workflows |
+| `apps/clm-mcp` | MCP server over the app's routes, answering as the signed-in member |
+| `apps/clm-migrate` | Migration tool: imports a shared drive and accounts for every file it finds |
 | `apps/word-addin` | Office.js task pane: pull a version into Word, push it back, compare with an earlier one |
 | `services/editor-shell` | One static page that mounts OnlyOffice from a signed config, served from the document server |
 | `infra` | Local compose for MinIO and OnlyOffice, the dev API key, seed data, workspace roles, the security matrix, the fidelity harness, Playwright helpers |
+| `site` | A static page introducing the project to legal ops teams (not deployed) |
 | `docs` | Requirements (v1, v2), build plan, deployment, security overview and matrix, roles, fidelity harness, reports |
 
 ## How it fits together
@@ -114,8 +117,17 @@ repository of 256 filed contracts and has unit or integration tests behind it.
 
 Experimental, present in the repo but not part of what v1 promises: the OnlyOffice browser editor (works, but opens
 in its own tab because of the front-component sandbox, and fidelity is still being measured), the Word add-in (built,
-not yet exercised in desktop Word), semantic search over clauses (design only). Docusign is not built: only the
+not yet exercised in desktop Word), semantic search over clauses (design only), the migration tool (imports and
+reconciles a drive; reading the import, grouping its documents and reviewing at scale come next). Docusign is not built: only the
 Signature Request object exists.
+
+## Migration
+
+`apps/clm-migrate` imports a shared drive. `plan` reads the folder without sending anything: what would be
+imported, what skipped and why, which files are duplicates, which PDFs are scans. `run` imports the Word documents
+and PDFs as contracts with a version of unknown origin, and records every file found as a Migration Item with an
+outcome, so the run's reconciliation report (computed by the app from those items) accounts for each file by name.
+Runs stop cleanly and resume. See `apps/clm-migrate/README.md`.
 
 ## Agents
 

@@ -13,4 +13,6 @@ export const CLM_OBJECT = {
   documentClause: '44b5530d-0619-4707-ad86-8256f6e91015',
   documentEntity: 'b105242f-1db8-4077-a853-16831dfacf57',
   documentEvent: '26f9f85a-249f-4a80-9ab0-f0abef727824',
+  migrationRun: '4ba8f66d-dc12-4853-881f-e7185e24c9a6',
+  migrationItem: 'cee8a537-0657-40e6-af53-4b5e077ef32d',
 } as const;

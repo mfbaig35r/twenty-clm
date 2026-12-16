@@ -121,6 +121,18 @@ export default defineApplicationRole({
         canUpdateAllRecords: false,
         canCreateAllRecords: true,
       },
+      {
+        objectUniversalIdentifier: CLM_OBJECT.migrationRun,
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canCreateAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier: CLM_OBJECT.migrationItem,
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canCreateAllRecords: true,
+      },
     ],
   },
   canBeAssignedToUsers: false,

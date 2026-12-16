@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+import { writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { parseArgs } from 'node:util';
+
+import { plan, planText } from './plan.ts';
+import { runMigration } from './run.ts';
+import { survey } from './survey.ts';
+import { httpWorkspace } from './twenty.ts';
+import { walk } from './walk.ts';
+
+const USAGE = `clm-migrate: import a shared drive into Twenty CLM, accounting for every file.
+
+  clm-migrate plan <folder> [--pace <seconds>]
+      Read-only. Walks the folder, fingerprints every file, checks PDFs for a text layer, and says what a run
+      would import, skip and treat as a duplicate. Sends nothing.
+
+  clm-migrate run <folder> --name <run name> [--resume <runId>] [--limit <n>] [--pace <seconds>] [--yes]
+      Imports into TWENTY_URL with TWENTY_API_KEY (an administrator's key). Every file found becomes a Migration
+      Item: created, duplicate, skipped (with its reason) or failed (with its error). Ctrl-C stops between files;
+      --resume <runId> picks up where a run stopped and tries its failures again.
+
+  clm-migrate report <runId>
+      Prints a run's reconciliation report.
+`;
+
+const fail = (message: string): never => {
+  process.stderr.write(`${message}\n`);
+  process.exit(1);
+};
+
+const workspaceFromEnv = () => {
+  const url = process.env.TWENTY_URL;
+  const key = process.env.TWENTY_API_KEY;
+  if (!url || !key)
+    fail(
+      "Set TWENTY_URL and TWENTY_API_KEY (an administrator's key) for the workspace to import into.",
+    );
+  return {
+    url: (url as string).replace(/\/$/, ''),
+    workspace: httpWorkspace((url as string).replace(/\/$/, ''), key as string),
+  };
+};
+
+const surveyed = async (folder: string) => {
+  const root = resolve(folder);
+  const files = await walk(root).catch(() => fail(`Cannot read ${root}`));
+  process.stderr.write(`Reading ${files.length} file(s) under ${root}\n`);
+  return { root, files: await survey(files) };
+};
+
+const main = async () => {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      name: { type: 'string' },
+      resume: { type: 'string' },
+      limit: { type: 'string' },
+      pace: { type: 'string', default: '3' },
+      yes: { type: 'boolean', default: false },
+      help: { type: 'boolean', default: false },
+    },
+  });
+  const [command, target] = positionals;
+  if (values.help || !command || !target) {
+    process.stdout.write(USAGE);
+    return;
+  }
+  const paceMs = Math.max(0, Number(values.pace) * 1000);
+
+  if (command === 'plan') {
+    const { root, files } = await surveyed(target);
+    process.stdout.write(`${planText(plan(files, paceMs), root)}\n`);
+    return;
+  }
+
+  if (command === 'report') {
+    const { workspace } = workspaceFromEnv();
+    const data = await workspace.graphql<{
+      migrationRun: { report: string | null } | null;
+    }>(
+      `query ($id: UUID!) { migrationRun(filter: { id: { eq: $id } }) { report } }`,
+      { id: target },
+    );
+    process.stdout.write(
+      `${data.migrationRun?.report ?? 'No report yet: the run has not finished.'}\n`,
+    );
+    return;
+  }
+
+  if (command !== 'run') fail(USAGE);
+  if (!values.name && !values.resume)
+    fail('A run needs --name, or --resume <runId>.');
+  const { url, workspace } = workspaceFromEnv();
+  const { root, files } = await surveyed(target);
+  process.stdout.write(
+    `${planText(plan(files, paceMs), root)}\n\nTarget workspace: ${url}\n`,
+  );
+  if (!values.yes) {
+    if (!process.stdin.isTTY)
+      fail('Not a terminal: pass --yes to import without the question.');
+    const rl = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+    });
+    const answer = await rl.question(`Import into ${url}? [y/N] `);
+    rl.close();
+    if (!/^y(es)?$/i.test(answer.trim())) fail('Nothing imported.');
+  }
+
+  let stop = false;
+  process.on('SIGINT', () => {
+    if (stop) process.exit(130);
+    stop = true;
+    process.stderr.write(
+      '\nStopping after this file. Ctrl-C again to quit at once.\n',
+    );
+  });
+  const result = await runMigration(workspace, files, {
+    name: values.name ?? '',
+    source: root,
+    resumeRunId: values.resume,
+    limit: values.limit ? Number(values.limit) : undefined,
+    paceMs,
+    log: (line) => process.stdout.write(`${line}\n`),
+    shouldStop: () => stop,
+  });
+  const reportPath = resolve(`migration-report-${result.runId}.md`);
+  await writeFile(reportPath, result.report);
+  process.stdout.write(
+    `\n${result.report}\nRun ${result.runId}${result.interrupted ? ' stopped: resume with --resume ' + result.runId : ' finished'}. Report written to ${reportPath}\n`,
+  );
+};
+
+main().catch((error) =>
+  fail(error instanceof Error ? error.message : String(error)),
+);

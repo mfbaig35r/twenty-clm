@@ -357,5 +357,16 @@ export default defineObject({
       isSearchable: true,
       universalSettings: { displayedMaxRows: 8 },
     },
+    {
+      universalIdentifier: 'c4f3dee3-e126-4e26-8256-a9a8f0586837',
+      type: FieldType.RELATION,
+      name: 'migrationItems',
+      label: 'Migration items',
+      icon: 'IconFolderUp',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.migrationItem,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'fbb12faa-245a-4832-b4b1-543e025dfbd7',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });
