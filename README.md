@@ -131,7 +131,8 @@ Runs stop cleanly and resume. `read` then reads what a run created (clauses and 
 labels, parties, digest, proposals and obligations), a few files at a time, recording each file's reading state;
 importing itself never calls a model. `group` then offers copies of one document to merge (the executed copy
 suggested) and amendments to link under their agreement (a new Parent contract relation), each confirmed by a
-person. See `apps/clm-migrate/README.md`.
+person. On the run's page, Files, Copies and Values tabs show every file's fate, the same grouping decisions,
+and a sample check per field before the rest of that field is accepted in bulk. See `apps/clm-migrate/README.md`.
 
 ## Agents
 

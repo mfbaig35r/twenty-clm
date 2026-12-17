@@ -45,6 +45,17 @@ RTF and the like are skipped with a note to save them as .docx or PDF. Migrated 
 their versions have the source "Not known": whether a file is the executed copy or a draft is decided later, not
 guessed from its folder.
 
+## Reviewing a run in Twenty
+
+A Migration run's page has three tabs besides its fields. Files lists every file the run found with its outcome
+and reading state, opening on what needs attention (failures, scans waiting for OCR). Copies offers the same
+merges and links as `group`, one confirmed decision at a time. Values shows what the model read from the run's
+documents, field by field: a person checks a fixed sample of twenty (the same twenty on every load, never values
+accepted automatically); once ten of it, or all of a smaller sample, are decided and nine in ten were right, the
+rest of that field can be accepted in one go, but only values found in their clause at 90% confidence or more.
+The sample's result and the count accepted after it are written to the run's review log, and each acceptance is
+the ordinary decision with its audit event. All of it is for administrators.
+
 ## Testing against a realistic drive
 
 `node infra/make-drive-dump.mjs <out> [--stored <pdf>]` builds a drive from the public EDGAR samples (nested

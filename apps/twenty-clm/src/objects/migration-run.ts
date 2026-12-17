@@ -192,6 +192,15 @@ export default defineObject({
         'The reconciliation report: counts in and out, and every file not created, by name',
     },
     {
+      universalIdentifier: 'ee9c6f75-3557-4478-a755-f55768e9dcbe',
+      type: FieldType.TEXT,
+      name: 'reviewLog',
+      label: 'Review log',
+      icon: 'IconClipboardCheck',
+      description:
+        'Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom',
+    },
+    {
       universalIdentifier: 'fcd40ef6-c2ff-4217-8c4d-3c75b6469698',
       type: FieldType.RELATION,
       name: 'migrationItems',

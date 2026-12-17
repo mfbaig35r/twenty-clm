@@ -49309,6 +49309,11 @@ type MigrationRun {
   """
   report: String
 
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: String
+
   """Search vector"""
   searchVector: TSVector
 
@@ -49426,6 +49431,9 @@ type MigrationRunConnection {
   """Number of empty values for report"""
   countEmptyReport: Int
 
+  """Number of empty values for reviewLog"""
+  countEmptyReviewLog: Int
+
   """Number of empty values for searchVector"""
   countEmptySearchVector: Int
 
@@ -49495,6 +49503,9 @@ type MigrationRunConnection {
   """Number of non-empty values for report"""
   countNotEmptyReport: Int
 
+  """Number of non-empty values for reviewLog"""
+  countNotEmptyReviewLog: Int
+
   """Number of non-empty values for searchVector"""
   countNotEmptySearchVector: Int
 
@@ -49563,6 +49574,9 @@ type MigrationRunConnection {
 
   """Number of unique values for report"""
   countUniqueValuesReport: Int
+
+  """Number of unique values for reviewLog"""
+  countUniqueValuesReviewLog: Int
 
   """Number of unique values for searchVector"""
   countUniqueValuesSearchVector: Int
@@ -49713,6 +49727,9 @@ type MigrationRunConnection {
   """Percentage of empty values for report"""
   percentageEmptyReport: Float
 
+  """Percentage of empty values for reviewLog"""
+  percentageEmptyReviewLog: Float
+
   """Percentage of empty values for searchVector"""
   percentageEmptySearchVector: Float
 
@@ -49781,6 +49798,9 @@ type MigrationRunConnection {
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: Float
+
+  """Percentage of non-empty values for reviewLog"""
+  percentageNotEmptyReviewLog: Float
 
   """Percentage of non-empty values for searchVector"""
   percentageNotEmptySearchVector: Float
@@ -49895,6 +49915,11 @@ input MigrationRunCreateInput {
   """
   report: String
 
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: String
+
   """Search vector"""
   searchVector: TSVector
 
@@ -50000,6 +50025,11 @@ input MigrationRunFilterInput {
   The reconciliation report: counts in and out, and every file not created, by name
   """
   report: StringFilter
+
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: StringFilter
 
   """Search vector"""
   searchVector: TSVectorFilter
@@ -50107,6 +50137,9 @@ type MigrationRunGroupByConnection {
   """Number of empty values for report"""
   countEmptyReport: Int
 
+  """Number of empty values for reviewLog"""
+  countEmptyReviewLog: Int
+
   """Number of empty values for searchVector"""
   countEmptySearchVector: Int
 
@@ -50176,6 +50209,9 @@ type MigrationRunGroupByConnection {
   """Number of non-empty values for report"""
   countNotEmptyReport: Int
 
+  """Number of non-empty values for reviewLog"""
+  countNotEmptyReviewLog: Int
+
   """Number of non-empty values for searchVector"""
   countNotEmptySearchVector: Int
 
@@ -50244,6 +50280,9 @@ type MigrationRunGroupByConnection {
 
   """Number of unique values for report"""
   countUniqueValuesReport: Int
+
+  """Number of unique values for reviewLog"""
+  countUniqueValuesReviewLog: Int
 
   """Number of unique values for searchVector"""
   countUniqueValuesSearchVector: Int
@@ -50395,6 +50434,9 @@ type MigrationRunGroupByConnection {
   """Percentage of empty values for report"""
   percentageEmptyReport: Float
 
+  """Percentage of empty values for reviewLog"""
+  percentageEmptyReviewLog: Float
+
   """Percentage of empty values for searchVector"""
   percentageEmptySearchVector: Float
 
@@ -50463,6 +50505,9 @@ type MigrationRunGroupByConnection {
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: Float
+
+  """Percentage of non-empty values for reviewLog"""
+  percentageNotEmptyReviewLog: Float
 
   """Percentage of non-empty values for searchVector"""
   percentageNotEmptySearchVector: Float
@@ -50569,6 +50614,11 @@ input MigrationRunGroupByInput {
   report: Boolean
 
   """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: Boolean
+
+  """
   Files not imported, each with its reason (not a contract format, a system file)
   """
   skipped: Boolean
@@ -50658,6 +50708,11 @@ input MigrationRunOrderByInput {
   The reconciliation report: counts in and out, and every file not created, by name
   """
   report: OrderByDirection
+
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: OrderByDirection
 
   """Search vector"""
   searchVector: OrderByDirection
@@ -50763,6 +50818,9 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Number of empty values for report"""
   countEmptyReport: OrderByDirection
 
+  """Number of empty values for reviewLog"""
+  countEmptyReviewLog: OrderByDirection
+
   """Number of empty values for searchVector"""
   countEmptySearchVector: OrderByDirection
 
@@ -50832,6 +50890,9 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Number of non-empty values for report"""
   countNotEmptyReport: OrderByDirection
 
+  """Number of non-empty values for reviewLog"""
+  countNotEmptyReviewLog: OrderByDirection
+
   """Number of non-empty values for searchVector"""
   countNotEmptySearchVector: OrderByDirection
 
@@ -50900,6 +50961,9 @@ input MigrationRunOrderByWithGroupByAggregateInput {
 
   """Number of unique values for report"""
   countUniqueValuesReport: OrderByDirection
+
+  """Number of unique values for reviewLog"""
+  countUniqueValuesReviewLog: OrderByDirection
 
   """Number of unique values for searchVector"""
   countUniqueValuesSearchVector: OrderByDirection
@@ -51048,6 +51112,9 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Percentage of empty values for report"""
   percentageEmptyReport: OrderByDirection
 
+  """Percentage of empty values for reviewLog"""
+  percentageEmptyReviewLog: OrderByDirection
+
   """Percentage of empty values for searchVector"""
   percentageEmptySearchVector: OrderByDirection
 
@@ -51116,6 +51183,9 @@ input MigrationRunOrderByWithGroupByAggregateInput {
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: OrderByDirection
+
+  """Percentage of non-empty values for reviewLog"""
+  percentageNotEmptyReviewLog: OrderByDirection
 
   """Percentage of non-empty values for searchVector"""
   percentageNotEmptySearchVector: OrderByDirection
@@ -51232,6 +51302,11 @@ input MigrationRunOrderByWithGroupByInput {
   The reconciliation report: counts in and out, and every file not created, by name
   """
   report: OrderByDirection
+
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: OrderByDirection
 
   """Search vector"""
   searchVector: OrderByDirection
@@ -51388,6 +51463,11 @@ input MigrationRunUpdateInput {
   The reconciliation report: counts in and out, and every file not created, by name
   """
   report: String
+
+  """
+  Each bulk acceptance after a sample check: the field, how many of the sample were right, how many were accepted after it, and by whom
+  """
+  reviewLog: String
 
   """Search vector"""
   searchVector: TSVector
