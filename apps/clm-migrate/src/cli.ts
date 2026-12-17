@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 
+import { parseCsv } from './export/csv.ts';
+import { type Mapping, proposeMapping, TARGETS } from './export/mapping.ts';
+import { readExportRows } from './export/rows.ts';
+import { runExport } from './export/run-export.ts';
 import { acceptSuggested, type Decision, reviewGroups } from './group.ts';
 import { plan, planText } from './plan.ts';
 import { readCountsText, readPreview, readRun } from './read.ts';
@@ -22,6 +26,14 @@ const USAGE = `clm-migrate: import a shared drive into Twenty CLM, accounting fo
       Imports into TWENTY_URL with TWENTY_API_KEY (an administrator's key). Every file found becomes a Migration
       Item: created, duplicate, skipped (with its reason) or failed (with its error). Ctrl-C stops between files;
       --resume <runId> picks up where a run stopped and tries its failures again.
+
+  clm-migrate plan <folder> --export <file.csv> [--mapping <mapping.json>]
+  clm-migrate run <folder> --export <file.csv> --mapping <mapping.json> --name <run name> [...]
+      An export from another CLM: a spreadsheet of contracts (saved as CSV) and the folder of their files. plan
+      proposes which column fills which field and writes it to <file.csv>.mapping.json for you to check and edit;
+      it then reports rows with values it cannot read, files the rows name that the folder lacks, and files no
+      row names. run needs the mapping file: one contract per row with the export's values set on it, its file
+      as the version, the folder's other files imported as files.
 
   clm-migrate read <runId> [--per-call <n>] [--retry-failed] [--reread] [--pace <seconds>] [--yes]
       Reads the files a run created, a few per call: clauses and facts, and with a model configured in the
@@ -77,6 +89,8 @@ const main = async () => {
       'retry-failed': { type: 'boolean', default: false },
       reread: { type: 'boolean', default: false },
       'accept-suggested': { type: 'boolean', default: false },
+      export: { type: 'string' },
+      mapping: { type: 'string' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -86,6 +100,122 @@ const main = async () => {
     return;
   }
   const paceMs = Math.max(0, Number(values.pace) * 1000);
+
+  if ((command === 'plan' || command === 'run') && values.export) {
+    const csvPath = resolve(values.export);
+    const table = parseCsv(
+      await readFile(csvPath, 'utf8').catch(() =>
+        fail(`Cannot read ${csvPath}`),
+      ),
+    );
+    const [header = [], ...rows] = table;
+    const mappingPath = values.mapping
+      ? resolve(values.mapping)
+      : `${csvPath}.mapping.json`;
+    let mapping: Mapping;
+    if (values.mapping) {
+      mapping = JSON.parse(await readFile(mappingPath, 'utf8')) as Mapping;
+      const unknown = Object.values(mapping).filter(
+        (t) => t !== null && !(TARGETS as readonly string[]).includes(t),
+      );
+      if (unknown.length)
+        fail(
+          `Unknown fields in the mapping: ${unknown.join(', ')}. Use one of: ${TARGETS.join(', ')}, or null.`,
+        );
+    } else {
+      if (command === 'run')
+        fail(
+          'A run from an export needs --mapping: run plan first, check the mapping it writes, then pass it.',
+        );
+      mapping = proposeMapping(header);
+      await writeFile(mappingPath, `${JSON.stringify(mapping, null, 2)}\n`);
+    }
+    const { root, files } = await surveyed(target);
+    const read = readExportRows(
+      header,
+      rows,
+      mapping,
+      files.map((f) => f.relativePath),
+    );
+    const named = new Set(
+      read.map((r) => r.filePath).filter((p): p is string => !!p),
+    );
+    const unreferenced = files.filter((f) => !named.has(f.relativePath));
+    const lines = [
+      `Export: ${csvPath} (${read.length} rows)`,
+      `Files: ${root} (${files.length})`,
+      'Mapping (column -> field):',
+      ...header.map(
+        (h) => `  ${h} -> ${mapping[h] ?? '(kept in the summary)'}`,
+      ),
+      `Rows with their file: ${read.filter((r) => r.filePath).length}`,
+      `Rows whose file is not in the folder: ${read.filter((r) => r.missingFile).length}`,
+      ...read
+        .filter((r) => r.missingFile)
+        .slice(0, 10)
+        .map((r) => `  row ${r.rowNumber}: ${r.missingFile}`),
+      `Rows with no file named: ${read.filter((r) => !r.filePath && !r.missingFile).length}`,
+      `Rows with values that cannot be read: ${read.filter((r) => r.problems.length).length}`,
+      ...read
+        .filter((r) => r.problems.length)
+        .slice(0, 10)
+        .map((r) => `  row ${r.rowNumber}: ${r.problems.join('; ')}`),
+      `Files no row names (imported as files): ${unreferenced.length}`,
+      ...(values.mapping
+        ? []
+        : [
+            `Proposed mapping written to ${mappingPath}: check it, edit it, and pass it to run with --mapping.`,
+          ]),
+    ];
+    process.stdout.write(`${lines.join('\n')}\n`);
+    if (command === 'plan') return;
+    if (!values.name && !values.resume)
+      fail('A run needs --name, or --resume <runId>.');
+    const { url, workspace } = workspaceFromEnv();
+    process.stdout.write(`\nTarget workspace: ${url}\n`);
+    if (!values.yes) {
+      if (!process.stdin.isTTY)
+        fail('Not a terminal: pass --yes to import without the question.');
+      const rl = createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      const answer = await rl.question(
+        `Import ${read.length} rows and ${unreferenced.length} other files into ${url}? [y/N] `,
+      );
+      rl.close();
+      if (!/^y(es)?$/i.test(answer.trim())) fail('Nothing imported.');
+    }
+    let stop = false;
+    process.on('SIGINT', () => {
+      if (stop) process.exit(130);
+      stop = true;
+      process.stderr.write(
+        '\nStopping after this row. Ctrl-C again to quit at once.\n',
+      );
+    });
+    const result = await runExport(
+      workspace,
+      read,
+      new Map(files.map((f) => [f.relativePath, f])),
+      unreferenced,
+      {
+        name: values.name ?? '',
+        source: `${csvPath} + ${root}`,
+        resumeRunId: values.resume,
+        limit: values.limit ? Number(values.limit) : undefined,
+        paceMs,
+        log: (line) => process.stdout.write(`${line}\n`),
+        shouldStop: () => stop,
+      },
+    );
+    const reportPath = resolve(`migration-report-${result.runId}.md`);
+    await writeFile(reportPath, result.report);
+    process.stdout.write(
+      `\n${result.report}\nRun ${result.runId}${result.interrupted ? ' stopped: resume with --resume ' + result.runId : ' finished'}. Report written to ${reportPath}\n`,
+    );
+    return;
+  }
 
   if (command === 'plan') {
     const { root, files } = await surveyed(target);

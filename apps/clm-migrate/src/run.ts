@@ -36,7 +36,7 @@ const SETTLED = new Set(['CREATED', 'DUPLICATE', 'SKIPPED']);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Stored versions with any of these hashes, so a file already in the workspace is linked, not stored again. */
-const storedVersionsBySha = async (
+export const storedVersionsBySha = async (
   workspace: Workspace,
   shas: readonly string[],
 ): Promise<Map<string, StoredVersion>> => {
@@ -55,7 +55,7 @@ const storedVersionsBySha = async (
 };
 
 /** Paths a run has already settled, read from its items. */
-const settledPaths = async (
+export const settledPaths = async (
   workspace: Workspace,
   runId: string,
 ): Promise<Set<string>> => {
@@ -210,11 +210,16 @@ export const runMigration = async (
   };
 };
 
-/** One file in: a contract named from the file, the upload, and the version of unknown origin. */
-const importFile = async (
+/**
+ * One file in: a contract named from the file (or from `contract`, what an export recorded for it), the upload, and
+ * the version of unknown origin. A failure after the contract was made removes it again.
+ */
+export const importFile = async (
   workspace: Workspace,
   file: SurveyedFile,
   runName: string,
+  fields: Record<string, unknown> = {},
+  summary?: string,
 ): Promise<{ contractId: string; documentVersionId: string }> => {
   const contract = await workspace.graphql<{ createContract: { id: string } }>(
     `mutation ($data: ContractCreateInput!) { createContract(data: $data) { id } }`,
@@ -222,7 +227,10 @@ const importFile = async (
       data: {
         name: contractTitle(file.relativePath),
         status: null,
-        summary: `Migrated from ${file.relativePath} by the migration run "${runName}". Status, type and parties are not known until the document is read.`,
+        summary:
+          summary ??
+          `Migrated from ${file.relativePath} by the migration run "${runName}". Status, type and parties are not known until the document is read.`,
+        ...fields,
       },
     },
   );

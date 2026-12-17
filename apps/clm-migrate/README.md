@@ -45,6 +45,31 @@ RTF and the like are skipped with a note to save them as .docx or PDF. Migrated 
 their versions have the source "Not known": whether a file is the executed copy or a draft is decided later, not
 guessed from its folder.
 
+## An export from another CLM
+
+An export is a spreadsheet of contracts (saved as CSV) and a folder of their files.
+
+```sh
+yarn dev plan /path/to/files --export contracts.csv            # proposes a mapping, writes contracts.csv.mapping.json
+yarn dev run /path/to/files --export contracts.csv --mapping contracts.csv.mapping.json --name "Old CLM"
+```
+
+`plan` proposes which column fills which field from the header names (id, name, counterparty, type, status,
+effective and end dates, value and currency, notice period, auto-renew, governing law, the file) and writes the
+mapping for a person to check and edit; `run` will not start without one. Values are set on the contract as the
+export recorded them (it is a system of record): dates as exports write them (ISO, US month-first, written out,
+Excel serial days), amounts with their currency, notice periods in days, weeks or months, yes or no, types and
+statuses mapped to ours. A value that cannot be read is left out and named in the contract's summary and on the
+row's item; columns with no field are kept in the summary as written. A row's counterparty becomes the company of
+that name (the one there is, or a new one; with several of that name, none is set and the row says so). A row's
+file is found by its path, or by its name when only one file has it; a row whose file is already stored is a
+duplicate. Files no row names are imported as files. Every row and every loose file is a Migration Item.
+
+`node infra/make-clm-export.mjs <out> [--stored <pdf>]` builds a test export with `expected-export.json`. On 17
+December, against the test instance: 8 rows created (one with its file missing, one with no file, one with six
+values it could not read, each named), one row whose file was already stored recorded as a duplicate, the loose
+Word file imported and two junk files skipped; values, counterparties and summaries as the export said.
+
 ## Reviewing a run in Twenty
 
 A Migration run's page has three tabs besides its fields. Files lists every file the run found with its outcome

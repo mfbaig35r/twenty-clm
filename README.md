@@ -123,7 +123,8 @@ Signature Request object exists.
 
 ## Migration
 
-`apps/clm-migrate` imports a shared drive. `plan` reads the folder without sending anything: what would be
+`apps/clm-migrate` imports a shared drive, or an export from another CLM (a spreadsheet of contracts and their
+files, mapped column by column with a mapping a person checks). `plan` reads the folder without sending anything: what would be
 imported, what skipped and why, which files are duplicates, which PDFs are scans. `run` imports the Word documents
 and PDFs as contracts with a version of unknown origin, and records every file found as a Migration Item with an
 outcome, so the run's reconciliation report (computed by the app from those items) accounts for each file by name.
