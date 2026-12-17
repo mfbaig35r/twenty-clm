@@ -9,6 +9,7 @@ import { type Mapping, proposeMapping, TARGETS } from './export/mapping.ts';
 import { readExportRows } from './export/rows.ts';
 import { runExport } from './export/run-export.ts';
 import { acceptSuggested, type Decision, reviewGroups } from './group.ts';
+import { ocrRunScans, ocrToolsMissing } from './ocr.ts';
 import { plan, planText } from './plan.ts';
 import { readCountsText, readPreview, readRun } from './read.ts';
 import { runMigration } from './run.ts';
@@ -46,6 +47,11 @@ const USAGE = `clm-migrate: import a shared drive into Twenty CLM, accounting fo
       (the copy that reads as executed suggested, its drafts kept as earlier versions), and amendments or
       statements of work to link under the agreement they name. Asks about each. --accept-suggested applies only
       merges with an executed copy and links found by title and date, without asking.
+
+  clm-migrate ocr <runId> [--lang <tesseract language, default eng>]
+      Reads the run's scans with OCR on this machine (pdftoppm and tesseract) from their stored copies, and sends
+      the text back: the stored files are not changed, the text is marked as from OCR, and the files wait to be
+      read again (clm-migrate read).
 
   clm-migrate report <runId>
       Prints a run's reconciliation report.
@@ -91,6 +97,7 @@ const main = async () => {
       'accept-suggested': { type: 'boolean', default: false },
       export: { type: 'string' },
       mapping: { type: 'string' },
+      lang: { type: 'string', default: 'eng' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -348,6 +355,24 @@ const main = async () => {
     });
     process.stdout.write(
       `\nMerged: ${result.merged} · linked: ${result.linked} · left for later: ${result.left}\n`,
+    );
+    return;
+  }
+
+  if (command === 'ocr') {
+    const missing = await ocrToolsMissing();
+    if (missing) fail(missing);
+    const { url, workspace } = workspaceFromEnv();
+    process.stdout.write(
+      `Run ${target} in ${url}: reading its scans with OCR\n`,
+    );
+    const result = await ocrRunScans(workspace, target, {
+      language: values.lang,
+      log: (line) => process.stdout.write(`${line}\n`),
+    });
+    process.stdout.write(
+      `\nRead by OCR: ${result.done} · no text found: ${result.empty} · failed: ${result.failed}\n` +
+        (result.done ? `Now read them: clm-migrate read ${target}\n` : ''),
     );
     return;
   }

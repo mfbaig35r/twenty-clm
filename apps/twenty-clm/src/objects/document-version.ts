@@ -153,6 +153,16 @@ export default defineObject({
       universalSettings: { displayedMaxRows: 4 },
     },
     {
+      universalIdentifier: '49291251-0ba6-4675-8712-7a4a9e9e15bb',
+      type: FieldType.BOOLEAN,
+      name: 'textFromOcr',
+      label: 'Text from OCR',
+      icon: 'IconScan',
+      description:
+        'The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.',
+      defaultValue: false,
+    },
+    {
       universalIdentifier: '9cff8577-9fdb-4cb4-9345-bdd2ec2ba21d',
       type: FieldType.TEXT,
       name: 'extractedText',

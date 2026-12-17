@@ -118,13 +118,15 @@ repository of 256 filed contracts and has unit or integration tests behind it.
 Experimental, present in the repo but not part of what v1 promises: the OnlyOffice browser editor (works, but opens
 in its own tab because of the front-component sandbox, and fidelity is still being measured), the Word add-in (built,
 not yet exercised in desktop Word), semantic search over clauses (design only), the migration tool (imports and
-reconciles a drive; reading the import, grouping its documents and reviewing at scale come next). Docusign is not built: only the
+reconciles a drive or another CLM's export, reads it, groups copies and families, review in Twenty, OCR for
+scans; exercised on synthetic drives and exports, not yet on a customer's). Docusign is not built: only the
 Signature Request object exists.
 
 ## Migration
 
 `apps/clm-migrate` imports a shared drive, or an export from another CLM (a spreadsheet of contracts and their
-files, mapped column by column with a mapping a person checks). `plan` reads the folder without sending anything: what would be
+files, mapped column by column with a mapping a person checks); `ocr` reads a run's scans locally with tesseract
+without changing the stored file. `plan` reads the folder without sending anything: what would be
 imported, what skipped and why, which files are duplicates, which PDFs are scans. `run` imports the Word documents
 and PDFs as contracts with a version of unknown origin, and records every file found as a Migration Item with an
 outcome, so the run's reconciliation report (computed by the app from those items) accounts for each file by name.

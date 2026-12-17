@@ -24035,6 +24035,11 @@ type DocumentVersion {
   """DocumentVersions tied to the Task Target"""
   taskTargets(after: String, before: String, filter: TaskTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [TaskTargetOrderByInput]): TaskTargetConnection
 
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: Boolean
+
   """DocumentVersions tied to the Timeline Activity"""
   timelineActivities(after: String, before: String, filter: TimelineActivityFilterInput, first: Int, last: Int, offset: Int, orderBy: [TimelineActivityOrderByInput]): TimelineActivityConnection
 
@@ -24162,6 +24167,9 @@ type DocumentVersionConnection {
   """Number of empty values for storageKey"""
   countEmptyStorageKey: Int
 
+  """Number of empty values for textFromOcr"""
+  countEmptyTextFromOcr: Int
+
   """Number of empty values for updatedAt"""
   countEmptyUpdatedAt: Int
 
@@ -24173,6 +24181,9 @@ type DocumentVersionConnection {
 
   """Count of false values in the field isLocked"""
   countFalseIsLocked: Int
+
+  """Count of false values in the field textFromOcr"""
+  countFalseTextFromOcr: Int
 
   """Number of non-empty values for authoringSurface"""
   countNotEmptyAuthoringSurface: Int
@@ -24234,6 +24245,9 @@ type DocumentVersionConnection {
   """Number of non-empty values for storageKey"""
   countNotEmptyStorageKey: Int
 
+  """Number of non-empty values for textFromOcr"""
+  countNotEmptyTextFromOcr: Int
+
   """Number of non-empty values for updatedAt"""
   countNotEmptyUpdatedAt: Int
 
@@ -24245,6 +24259,9 @@ type DocumentVersionConnection {
 
   """Count of true values in the field isLocked"""
   countTrueIsLocked: Int
+
+  """Count of true values in the field textFromOcr"""
+  countTrueTextFromOcr: Int
 
   """Number of unique values for authoringSurface"""
   countUniqueValuesAuthoringSurface: Int
@@ -24305,6 +24322,9 @@ type DocumentVersionConnection {
 
   """Number of unique values for storageKey"""
   countUniqueValuesStorageKey: Int
+
+  """Number of unique values for textFromOcr"""
+  countUniqueValuesTextFromOcr: Int
 
   """Number of unique values for updatedAt"""
   countUniqueValuesUpdatedAt: Int
@@ -24419,6 +24439,9 @@ type DocumentVersionConnection {
   """Percentage of empty values for storageKey"""
   percentageEmptyStorageKey: Float
 
+  """Percentage of empty values for textFromOcr"""
+  percentageEmptyTextFromOcr: Float
+
   """Percentage of empty values for updatedAt"""
   percentageEmptyUpdatedAt: Float
 
@@ -24487,6 +24510,9 @@ type DocumentVersionConnection {
 
   """Percentage of non-empty values for storageKey"""
   percentageNotEmptyStorageKey: Float
+
+  """Percentage of non-empty values for textFromOcr"""
+  percentageNotEmptyTextFromOcr: Float
 
   """Percentage of non-empty values for updatedAt"""
   percentageNotEmptyUpdatedAt: Float
@@ -24579,6 +24605,11 @@ input DocumentVersionCreateInput {
 
   """Object key in the versioned bucket"""
   storageKey: String
+
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: Boolean
 
   """Last time the record was changed"""
   updatedAt: DateTime
@@ -24701,6 +24732,11 @@ input DocumentVersionFilterInput {
   """Object key in the versioned bucket"""
   storageKey: StringFilter
 
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: BooleanFilter
+
   """Last time the record was changed"""
   updatedAt: DateTimeFilter
 
@@ -24789,6 +24825,9 @@ type DocumentVersionGroupByConnection {
   """Number of empty values for storageKey"""
   countEmptyStorageKey: Int
 
+  """Number of empty values for textFromOcr"""
+  countEmptyTextFromOcr: Int
+
   """Number of empty values for updatedAt"""
   countEmptyUpdatedAt: Int
 
@@ -24800,6 +24839,9 @@ type DocumentVersionGroupByConnection {
 
   """Count of false values in the field isLocked"""
   countFalseIsLocked: Int
+
+  """Count of false values in the field textFromOcr"""
+  countFalseTextFromOcr: Int
 
   """Number of non-empty values for authoringSurface"""
   countNotEmptyAuthoringSurface: Int
@@ -24861,6 +24903,9 @@ type DocumentVersionGroupByConnection {
   """Number of non-empty values for storageKey"""
   countNotEmptyStorageKey: Int
 
+  """Number of non-empty values for textFromOcr"""
+  countNotEmptyTextFromOcr: Int
+
   """Number of non-empty values for updatedAt"""
   countNotEmptyUpdatedAt: Int
 
@@ -24872,6 +24917,9 @@ type DocumentVersionGroupByConnection {
 
   """Count of true values in the field isLocked"""
   countTrueIsLocked: Int
+
+  """Count of true values in the field textFromOcr"""
+  countTrueTextFromOcr: Int
 
   """Number of unique values for authoringSurface"""
   countUniqueValuesAuthoringSurface: Int
@@ -24932,6 +24980,9 @@ type DocumentVersionGroupByConnection {
 
   """Number of unique values for storageKey"""
   countUniqueValuesStorageKey: Int
+
+  """Number of unique values for textFromOcr"""
+  countUniqueValuesTextFromOcr: Int
 
   """Number of unique values for updatedAt"""
   countUniqueValuesUpdatedAt: Int
@@ -25047,6 +25098,9 @@ type DocumentVersionGroupByConnection {
   """Percentage of empty values for storageKey"""
   percentageEmptyStorageKey: Float
 
+  """Percentage of empty values for textFromOcr"""
+  percentageEmptyTextFromOcr: Float
+
   """Percentage of empty values for updatedAt"""
   percentageEmptyUpdatedAt: Float
 
@@ -25115,6 +25169,9 @@ type DocumentVersionGroupByConnection {
 
   """Percentage of non-empty values for storageKey"""
   percentageNotEmptyStorageKey: Float
+
+  """Percentage of non-empty values for textFromOcr"""
+  percentageNotEmptyTextFromOcr: Float
 
   """Percentage of non-empty values for updatedAt"""
   percentageNotEmptyUpdatedAt: Float
@@ -25189,6 +25246,11 @@ input DocumentVersionGroupByInput {
 
   """Object key in the versioned bucket"""
   storageKey: Boolean
+
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: Boolean
 
   """Last time the record was changed"""
   updatedAt: GroupByDateGranularityInput
@@ -25267,6 +25329,11 @@ input DocumentVersionOrderByInput {
 
   """Object key in the versioned bucket"""
   storageKey: OrderByDirection
+
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: OrderByDirection
 
   """Last time the record was changed"""
   updatedAt: OrderByDirection
@@ -25358,6 +25425,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
   """Number of empty values for storageKey"""
   countEmptyStorageKey: OrderByDirection
 
+  """Number of empty values for textFromOcr"""
+  countEmptyTextFromOcr: OrderByDirection
+
   """Number of empty values for updatedAt"""
   countEmptyUpdatedAt: OrderByDirection
 
@@ -25369,6 +25439,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
 
   """Count of false values in the field isLocked"""
   countFalseIsLocked: OrderByDirection
+
+  """Count of false values in the field textFromOcr"""
+  countFalseTextFromOcr: OrderByDirection
 
   """Number of non-empty values for authoringSurface"""
   countNotEmptyAuthoringSurface: OrderByDirection
@@ -25430,6 +25503,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
   """Number of non-empty values for storageKey"""
   countNotEmptyStorageKey: OrderByDirection
 
+  """Number of non-empty values for textFromOcr"""
+  countNotEmptyTextFromOcr: OrderByDirection
+
   """Number of non-empty values for updatedAt"""
   countNotEmptyUpdatedAt: OrderByDirection
 
@@ -25441,6 +25517,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
 
   """Count of true values in the field isLocked"""
   countTrueIsLocked: OrderByDirection
+
+  """Count of true values in the field textFromOcr"""
+  countTrueTextFromOcr: OrderByDirection
 
   """Number of unique values for authoringSurface"""
   countUniqueValuesAuthoringSurface: OrderByDirection
@@ -25501,6 +25580,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
 
   """Number of unique values for storageKey"""
   countUniqueValuesStorageKey: OrderByDirection
+
+  """Number of unique values for textFromOcr"""
+  countUniqueValuesTextFromOcr: OrderByDirection
 
   """Number of unique values for updatedAt"""
   countUniqueValuesUpdatedAt: OrderByDirection
@@ -25621,6 +25703,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
   """Percentage of empty values for storageKey"""
   percentageEmptyStorageKey: OrderByDirection
 
+  """Percentage of empty values for textFromOcr"""
+  percentageEmptyTextFromOcr: OrderByDirection
+
   """Percentage of empty values for updatedAt"""
   percentageEmptyUpdatedAt: OrderByDirection
 
@@ -25689,6 +25774,9 @@ input DocumentVersionOrderByWithGroupByAggregateInput {
 
   """Percentage of non-empty values for storageKey"""
   percentageNotEmptyStorageKey: OrderByDirection
+
+  """Percentage of non-empty values for textFromOcr"""
+  percentageNotEmptyTextFromOcr: OrderByDirection
 
   """Percentage of non-empty values for updatedAt"""
   percentageNotEmptyUpdatedAt: OrderByDirection
@@ -25787,6 +25875,11 @@ input DocumentVersionOrderByWithGroupByInput {
 
   """Object key in the versioned bucket"""
   storageKey: OrderByDirection
+
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: OrderByDirection
 
   """Last time the record was changed"""
   updatedAt: OrderByDateGranularityInput
@@ -25907,6 +26000,11 @@ input DocumentVersionUpdateInput {
 
   """Object key in the versioned bucket"""
   storageKey: String
+
+  """
+  The file is a scan; its text, clauses and facts were read by OCR and may hold recognition errors. The stored file itself is unchanged.
+  """
+  textFromOcr: Boolean
 
   """Last time the record was changed"""
   updatedAt: DateTime

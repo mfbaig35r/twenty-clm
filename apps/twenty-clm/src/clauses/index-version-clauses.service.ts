@@ -4,7 +4,9 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { subjectFromHeading } from 'src/clauses/clause-subject.util';
 import { extractEntities } from 'src/clauses/extract-entities.util';
 import { runModelSteps } from 'src/clauses/run-model-steps.service';
+import { paragraphsFromText } from 'src/clauses/paragraphs-from-text.util';
 import { segmentDocument } from 'src/clauses/segment-document.util';
+import { segmentParagraphs } from 'src/clauses/segment-paragraphs.util';
 import { segmentableFile } from 'src/clauses/segmentable-file.util';
 import { createS3Client } from 'src/s3-client/create-s3-client';
 import { notFoundAs } from 'src/utils/not-found-as.util';
@@ -123,8 +125,13 @@ export const indexVersionClauses = async (
   force = false,
   client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
   loadBytes: LoadVersionBytes = loadVersionBytesFromStorage,
-  /** 'unless-migrated': the automatic run on a version's creation leaves a migrated file's model steps to the migration. */
-  withModel: true | 'unless-migrated' = true,
+  /**
+   * 'unless-migrated': the automatic run on a version's creation leaves a migrated file's model steps to the
+   * migration. false: clauses and rule facts only (the OCR route, whose model steps wait for the migration's read).
+   */
+  withModel: boolean | 'unless-migrated' = true,
+  /** A scan's text from OCR: the clauses are cut from it instead of from the stored file. */
+  ocrText?: string,
 ): Promise<IndexResult> => {
   const { documentVersion: version } = await client
     .query({
@@ -169,7 +176,8 @@ export const indexVersionClauses = async (
     };
   };
   const kind = segmentableFile(version.fileType, version.fileName);
-  if (!kind) return skipAsSeen('not a Word document or PDF');
+  if (!kind && ocrText === undefined)
+    return skipAsSeen('not a Word document or PDF');
 
   const existing = await client.query({
     documentClauses: {
@@ -196,10 +204,13 @@ export const indexVersionClauses = async (
   // Indexed and forced, or left half-done by an earlier run (rows but no count): clear and cut again.
   if (state !== 'fresh') await deleteVersionRows(client, documentVersionId);
 
-  const segmentation = await segmentDocument(
-    await loadBytes({ storageKey, isLocked: version.isLocked }),
-    kind,
-  );
+  const segmentation =
+    ocrText !== undefined
+      ? segmentParagraphs(paragraphsFromText(ocrText))
+      : await segmentDocument(
+          await loadBytes({ storageKey, isLocked: version.isLocked }),
+          kind ?? 'pdf',
+        );
   // A PDF with no text layer is a scan: nothing to cut until it has been through OCR.
   if (!segmentation.plainText.trim())
     return skipAsSeen('no text layer (a scan needs OCR)');
@@ -334,7 +345,9 @@ export const indexVersionClauses = async (
   // With a model configured, and unless the version came in through a migration and this is the automatic run on
   // its creation (a migration reads its files at its own pace, after asking), the model steps follow the cut.
   const { model, modelTyped } =
-    withModel === 'unless-migrated' && version.authoringSurface === 'MIGRATION'
+    withModel === false ||
+    (withModel === 'unless-migrated' &&
+      version.authoringSurface === 'MIGRATION')
       ? { model: undefined, modelTyped: undefined }
       : await runModelSteps(documentVersionId, contractId, client);
   return {

@@ -91,6 +91,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
             contractId: true,
             reading: true,
             readStatus: true,
+            documentVersion: { textFromOcr: true },
           },
         },
       },
@@ -140,6 +141,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
                 }))
               : ({ status: 'off' } as const);
           state = readState(index, obligations, node.reading ?? null);
+          if (node.documentVersion?.textFromOcr)
+            state = {
+              ...state,
+              readNote: `${state.readNote.replace('(cut on import)', '(cut from the OCR text)')} (text from OCR)`,
+            };
         } catch (error) {
           state = {
             readStatus: 'FAILED',

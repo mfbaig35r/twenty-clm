@@ -45,6 +45,17 @@ RTF and the like are skipped with a note to save them as .docx or PDF. Migrated 
 their versions have the source "Not known": whether a file is the executed copy or a draft is decided later, not
 guessed from its folder.
 
+## Scans
+
+A PDF with no text layer is imported as it is and reads as needing OCR. `ocr <runId>` reads the run's scans on
+the machine running the tool (pdftoppm renders each page at 300 dpi, tesseract reads it; `--lang` for another
+language) from their stored copies, and sends the text back. The stored file is not changed: the text becomes the
+version's extracted text, marked Text from OCR, its clauses and facts are cut from it, and the file waits to be
+read again (`read`), whose note says the text came from OCR. Needs `brew install poppler tesseract` (Linux:
+`apt install poppler-utils tesseract-ocr`); the tool says so when they are missing. On 17 December a scanned
+filing on the test instance came back as 8 clauses, its definitions numbered as in the original, in about four
+seconds.
+
 ## An export from another CLM
 
 An export is a spreadsheet of contracts (saved as CSV) and a folder of their files.
