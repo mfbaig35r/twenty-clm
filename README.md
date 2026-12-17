@@ -129,7 +129,9 @@ and PDFs as contracts with a version of unknown origin, and records every file f
 outcome, so the run's reconciliation report (computed by the app from those items) accounts for each file by name.
 Runs stop cleanly and resume. `read` then reads what a run created (clauses and facts, and with a model the
 labels, parties, digest, proposals and obligations), a few files at a time, recording each file's reading state;
-importing itself never calls a model. See `apps/clm-migrate/README.md`.
+importing itself never calls a model. `group` then offers copies of one document to merge (the executed copy
+suggested) and amendments to link under their agreement (a new Parent contract relation), each confirmed by a
+person. See `apps/clm-migrate/README.md`.
 
 ## Agents
 

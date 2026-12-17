@@ -150,5 +150,19 @@ export default defineView({
       isVisible: true,
       size: 200,
     },
+    {
+      universalIdentifier: '3b4a1bb4-98cc-4d7d-9d3e-8eacbdfdefd6',
+      fieldMetadataUniversalIdentifier: '8c1d3696-a44d-4357-b93f-fe55d1edee9e',
+      position: 20,
+      isVisible: true,
+      size: 200,
+    },
+    {
+      universalIdentifier: 'fd432340-e19d-4713-8b73-ba2a663423d8',
+      fieldMetadataUniversalIdentifier: 'ec9507c7-708b-495c-982f-a48c9669de27',
+      position: 21,
+      isVisible: true,
+      size: 200,
+    },
   ],
 });

@@ -170,6 +170,18 @@ export default defineObject({
           position: 20,
           color: 'turquoise',
         },
+        {
+          value: 'CONTRACTS_MERGED',
+          label: 'Contracts merged',
+          position: 21,
+          color: 'purple',
+        },
+        {
+          value: 'CONTRACT_LINKED',
+          label: 'Contract linked',
+          position: 22,
+          color: 'purple',
+        },
       ],
     },
     {

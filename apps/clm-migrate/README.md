@@ -28,6 +28,13 @@ TWENTY_URL=https://crm.example.com TWENTY_API_KEY=... \
   first how many files wait and whether a model will be used (that spends tokens on the workspace's key), and asks.
   Each file's state lands on its item: read, clauses only (no model), needs OCR (a scan) or failed, with a note.
   `--retry-failed` reads failures again; `--reread` reads again, with the model, files read before one was set up.
+- `group <runId>` offers what a person should decide about a run's files, one at a time. Merges: files whose text
+  is nearly the same (five-word shingles, Jaccard at least 0.8), with the copy that reads as executed suggested (a
+  conformed /s/ signature, words of execution, a PDF; against it a draft marking or blank signature lines). A merge
+  makes them one contract, drafts as earlier versions and the executed copy as the latest, marked Signed; the
+  emptied contracts go to the trash. Links: amendments and statements of work, under the agreement their opening
+  names, found by title and date. `--accept-suggested` applies only merges with an executed copy and title-and-date
+  links, without asking; everything else waits for a person.
 - `report <runId>` prints a run's reconciliation report; `run` also writes it to `migration-report-<runId>.md`.
 
 Importing never calls a model. A new version is cut into clauses as soon as it is stored, but for a migrated file
@@ -45,4 +52,8 @@ folders, Word and PDF copies, exact duplicates, a scan, a damaged and an empty P
 spreadsheets and images) with `expected.json`, the outcome each file should get. Run it against the test instance
 (:2021), never dev. On 16 December: 35 files, 23 created, 3 duplicates (one of them a file already stored), 9
 skipped, every item matching `expected.json`; a second run of the same drive found 26 duplicates and created
-nothing; a run stopped after 3 of 6 files resumed and finished with 6, none twice.
+nothing; a run stopped after 3 of 6 files resumed and finished with 6, none twice. The dump also holds one
+agreement's family (`expected-groups.json`): on 17 December `group --accept-suggested` merged the signed MSA with its
+Word draft (two versions, the PDF latest and Signed, the draft's contract in the trash) and linked the amendment and
+the statement of work under it, not under the older MSA of the same title; two EDGAR filings that only matched a
+title were left for a person.

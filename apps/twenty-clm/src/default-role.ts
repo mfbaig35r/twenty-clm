@@ -30,6 +30,8 @@ export default defineApplicationRole({
         canReadAllRecords: true,
         canUpdateAllRecords: true,
         canCreateAllRecords: true,
+        // A migrated duplicate merged into its kept contract goes to the trash, never destroyed.
+        canSoftDeleteAllRecords: true,
       },
       {
         objectUniversalIdentifier: CLM_OBJECT.documentVersion,

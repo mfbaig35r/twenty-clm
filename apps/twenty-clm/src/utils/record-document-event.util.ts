@@ -28,7 +28,9 @@ export type DocumentEventType =
   | 'MODEL_CALL'
   | 'COUNTERPARTY_MERGED'
   | 'CLAUSES_RECUT'
-  | 'COUNTERPARTY_LINKED';
+  | 'COUNTERPARTY_LINKED'
+  | 'CONTRACTS_MERGED'
+  | 'CONTRACT_LINKED';
 
 export type RecordDocumentEventInput = {
   eventType: DocumentEventType;
@@ -120,7 +122,9 @@ const appendDocumentEvent = async (
       __args: {
         data: {
           name: input.name,
-          eventType: input.eventType,
+          // The generated client lags an apply that adds an event type, and the apply refuses code that does not
+          // typecheck against it (docs/upstream-asks.md, ask 7): the union above is the source of truth.
+          eventType: input.eventType as never,
           occurredAt: chained.occurredAt,
           actor: chained.actor,
           detail: chained.detail,

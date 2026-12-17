@@ -16188,6 +16188,11 @@ type Contract {
   """Contracts tied to the Attachment"""
   attachments(after: String, before: String, filter: AttachmentFilterInput, first: Int, last: Int, offset: Int, orderBy: [AttachmentOrderByInput]): AttachmentConnection
   autoRenew: Boolean
+
+  """
+  Amendments, statements of work and orders that name this agreement as their parent
+  """
+  childContracts(after: String, before: String, filter: ContractFilterInput, first: Int, last: Int, offset: Int, orderBy: [ContractOrderByInput]): ContractConnection
   contractType: ContractContractTypeEnum
   counterparty: Company
   counterpartyContact: Person
@@ -16232,6 +16237,16 @@ type Contract {
   obligations(after: String, before: String, filter: ObligationFilterInput, first: Int, last: Int, offset: Int, orderBy: [ObligationOrderByInput]): ObligationConnection
   owner: WorkspaceMember
   ownerId: ID
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContract: Contract
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: ID
 
   """Position"""
   position: Position!
@@ -16697,6 +16712,16 @@ input ContractCreateInput {
   owner: WorkspaceMemberRelationInput
   ownerId: ID
 
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContract: ContractRelationInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: ID
+
   """Position"""
   position: Position
 
@@ -16770,6 +16795,14 @@ input ContractFilterInput {
   """Filter on fields of the related workspaceMember"""
   owner: WorkspaceMemberFilterInput
   ownerId: UUIDFilter
+
+  """Filter on fields of the related contract"""
+  parentContract: ContractFilterInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: UUIDFilter
 
   """Position"""
   position: FloatFilter
@@ -17181,6 +17214,9 @@ input ContractGroupByInput {
 
   """Group by fields of the related workspaceMember"""
   owner: WorkspaceMemberGroupByInput
+
+  """Group by fields of the related contract"""
+  parentContract: ContractGroupByInput
   status: Boolean
   summary: Boolean
 
@@ -17239,6 +17275,14 @@ input ContractOrderByInput {
   """Order by fields of the related workspaceMember"""
   owner: WorkspaceMemberOrderByInput
   ownerId: OrderByDirection
+
+  """Order by fields of the related contract"""
+  parentContract: ContractOrderByInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: OrderByDirection
 
   """Position"""
   position: OrderByDirection
@@ -17503,6 +17547,14 @@ input ContractOrderByWithGroupByAggregateInput {
   owner: WorkspaceMemberOrderByInput
   ownerId: OrderByDirection
 
+  """Order by fields of the related contract"""
+  parentContract: ContractOrderByInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: OrderByDirection
+
   """Percentage of empty values for autoRenew"""
   percentageEmptyAutoRenew: OrderByDirection
 
@@ -17678,6 +17730,14 @@ input ContractOrderByWithGroupByInput {
   owner: WorkspaceMemberOrderByWithGroupByInput
   ownerId: OrderByDirection
 
+  """Order by fields of the related contract"""
+  parentContract: ContractOrderByWithGroupByInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: OrderByDirection
+
   """Position"""
   position: OrderByDirection
 
@@ -17796,6 +17856,16 @@ input ContractUpdateInput {
   noticePeriodDays: Int
   owner: WorkspaceMemberRelationInput
   ownerId: ID
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContract: ContractRelationInput
+
+  """
+  The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.
+  """
+  parentContractId: ID
 
   """Position"""
   position: Position
@@ -22945,6 +23015,12 @@ enum DocumentEventEventTypeEnum {
 
   """Clauses re-cut"""
   CLAUSES_RECUT
+
+  """Contracts merged"""
+  CONTRACTS_MERGED
+
+  """Contract linked"""
+  CONTRACT_LINKED
 
   """Counterparty linked"""
   COUNTERPARTY_LINKED

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 
+import { acceptSuggested, type Decision, reviewGroups } from './group.ts';
 import { plan, planText } from './plan.ts';
 import { readCountsText, readPreview, readRun } from './read.ts';
 import { runMigration } from './run.ts';
@@ -27,6 +28,12 @@ const USAGE = `clm-migrate: import a shared drive into Twenty CLM, accounting fo
       workspace, labels, parties, digest, field proposals and obligations. Says first how many files wait and
       whether a model will be used (that spends tokens on the workspace's key), and asks. --retry-failed reads
       failures again; --reread reads again files read before a model was configured.
+
+  clm-migrate group <runId> [--accept-suggested]
+      Offers what a person should decide about a run's files: copies of one document to merge into one contract
+      (the copy that reads as executed suggested, its drafts kept as earlier versions), and amendments or
+      statements of work to link under the agreement they name. Asks about each. --accept-suggested applies only
+      merges with an executed copy and links found by title and date, without asking.
 
   clm-migrate report <runId>
       Prints a run's reconciliation report.
@@ -69,6 +76,7 @@ const main = async () => {
       'per-call': { type: 'string', default: '2' },
       'retry-failed': { type: 'boolean', default: false },
       reread: { type: 'boolean', default: false },
+      'accept-suggested': { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
   });
@@ -128,6 +136,85 @@ const main = async () => {
       shouldStop: () => stop,
     });
     process.stdout.write(`\n${readCountsText(result.counts)}\n`);
+    return;
+  }
+
+  if (command === 'group') {
+    const { url, workspace } = workspaceFromEnv();
+    process.stdout.write(`Run ${target} in ${url}\n`);
+    const ask = async (question: string): Promise<string> => {
+      const rl = createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      const answer = await rl.question(question);
+      rl.close();
+      return answer.trim().toLowerCase();
+    };
+    const pick = (answer: string, ids: string[]): Decision => {
+      const n = Number(answer);
+      return Number.isInteger(n) && n >= 1 && n <= ids.length
+        ? { apply: true, keepContractId: ids[n - 1] }
+        : { apply: /^y(es)?$/.test(answer) };
+    };
+    const interactive = !values['accept-suggested'];
+    if (interactive && !process.stdin.isTTY)
+      fail(
+        'Not a terminal: pass --accept-suggested to apply only the clear proposals.',
+      );
+    const result = await reviewGroups(workspace, target, {
+      ...(interactive
+        ? {
+            decideMerge: async (m) => {
+              process.stdout.write(
+                `\nThese ${m.contracts.length} files are ${Math.round(m.similarity * 100)}% the same text:\n`,
+              );
+              m.contracts.forEach((c, i) =>
+                process.stdout.write(
+                  `  ${i + 1}. ${c.file}${c.signals.length ? `  (${c.signals.join(', ')})` : ''}\n`,
+                ),
+              );
+              const suggested = m.contracts.findIndex(
+                (c) => c.contractId === m.keepContractId,
+              );
+              return pick(
+                await ask(
+                  suggested >= 0
+                    ? `Merge into one contract, keeping ${suggested + 1} as the signed copy? [y/n, or the number of another copy to keep] `
+                    : 'No copy reads as signed. Merge, keeping which? [number, or n] ',
+                ),
+                m.contracts.map((c) => c.contractId),
+              );
+            },
+            decideLink: async (l) => {
+              const named = `${l.reference.title}${l.reference.date ? ` dated ${l.reference.date}` : ''}`;
+              if (l.parentId) {
+                process.stdout.write(
+                  `\n${l.childFile} names the ${named}: ${l.parentFile}\n`,
+                );
+                return pick(await ask('Link it under that agreement? [y/n] '), [
+                  l.parentId,
+                ]);
+              }
+              process.stdout.write(
+                `\n${l.childFile} names the ${named}; ${l.match}.\n`,
+              );
+              if (!l.candidates.length) return { apply: false };
+              l.candidateFiles.forEach((f, i) =>
+                process.stdout.write(`  ${i + 1}. ${f}\n`),
+              );
+              return pick(
+                await ask('Link it under which? [number, or n] '),
+                l.candidates,
+              );
+            },
+          }
+        : acceptSuggested),
+      log: (line) => process.stdout.write(`${line}\n`),
+    });
+    process.stdout.write(
+      `\nMerged: ${result.merged} · linked: ${result.linked} · left for later: ${result.left}\n`,
+    );
     return;
   }
 

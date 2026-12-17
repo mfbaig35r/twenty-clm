@@ -368,5 +368,35 @@ export default defineObject({
         'fbb12faa-245a-4832-b4b1-543e025dfbd7',
       universalSettings: { relationType: RelationType.ONE_TO_MANY },
     },
+    {
+      universalIdentifier: '8c1d3696-a44d-4357-b93f-fe55d1edee9e',
+      type: FieldType.RELATION,
+      name: 'parentContract',
+      label: 'Parent contract',
+      icon: 'IconHierarchy',
+      description:
+        'The agreement this one amends or works under: an amendment, a statement of work, an order form. Set when a person confirms it.',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
+      relationTargetFieldMetadataUniversalIdentifier:
+        'ec9507c7-708b-495c-982f-a48c9669de27',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        onDelete: OnDeleteAction.SET_NULL,
+        joinColumnName: 'parentContractId',
+      },
+    },
+    {
+      universalIdentifier: 'ec9507c7-708b-495c-982f-a48c9669de27',
+      type: FieldType.RELATION,
+      name: 'childContracts',
+      label: 'Amendments and related',
+      icon: 'IconHierarchy2',
+      description:
+        'Amendments, statements of work and orders that name this agreement as their parent',
+      relationTargetObjectMetadataUniversalIdentifier: CLM_OBJECT.contract,
+      relationTargetFieldMetadataUniversalIdentifier:
+        '8c1d3696-a44d-4357-b93f-fe55d1edee9e',
+      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+    },
   ],
 });
