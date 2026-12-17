@@ -1,3 +1,5 @@
+import { Agent } from 'undici';
+
 /** What the run needs from a workspace; the HTTP client implements it, the tests fake it. */
 export type Workspace = {
   route: <T>(path: string, body: unknown) => Promise<T>;
@@ -20,6 +22,13 @@ export class WorkspaceError extends Error {
 const PERMANENT =
   /permission|validation|not found|required|forbidden|invalid|cannot/i;
 
+// Node's fetch gives up on a response after five minutes without headers. A read call may take up to the function's
+// fifteen minutes (a long document through every model step), so the tool waits longer than the route can run.
+const PATIENT = new Agent({
+  headersTimeout: 20 * 60_000,
+  bodyTimeout: 20 * 60_000,
+});
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -34,7 +43,10 @@ export const httpWorkspace = (
 ): Workspace => {
   const send = async (url: string, init: RequestInit): Promise<Response> => {
     for (let attempt = 0; ; attempt += 1) {
-      const response = await fetch(url, init);
+      const response = await fetch(url, {
+        ...init,
+        dispatcher: PATIENT,
+      } as RequestInit);
       const busy =
         response.status === 429 ||
         (response.status >= 500 &&
