@@ -193,8 +193,11 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     counts.pending +
     (input.retryFailed ? counts.failed : 0) +
     (input.reread ? counts.clausesOnly : 0);
+  // Without our own entities named, no counterparty can be told apart from us, and none is proposed.
+  const ourEntitiesSet = (process.env.OUR_ENTITIES ?? '').trim().length > 0;
   return {
     model: modelOn ? 'on' : 'off',
+    ourEntitiesSet,
     processed: results.length,
     remaining,
     counts,

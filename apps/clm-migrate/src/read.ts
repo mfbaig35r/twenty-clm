@@ -10,6 +10,8 @@ export type ReadCounts = {
 
 export type ReadResponse = {
   model: 'on' | 'off';
+  /** False when the workspace has not named its own entities: no counterparty will be proposed. */
+  ourEntitiesSet?: boolean;
   processed: number;
   remaining: number;
   counts: ReadCounts;

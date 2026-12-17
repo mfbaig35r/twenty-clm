@@ -106,6 +106,10 @@ const main = async () => {
           ? "A model is configured: each file's clauses go to the provider, on the workspace's key.\n"
           : 'No model is configured: clauses and facts from the rules only. Read again with --reread once one is.\n'),
     );
+    if (preview.model === 'on' && preview.ourEntitiesSet === false)
+      process.stdout.write(
+        'Warning: the workspace has not named its own legal entities (Setup > Our legal entities), so no\ncounterparty will be proposed: every party could be us. Name them first, or read again with --reread after.\n',
+      );
     if (preview.remaining === 0) return;
     if (!values.yes) {
       if (!process.stdin.isTTY)
