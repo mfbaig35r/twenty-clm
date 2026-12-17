@@ -47623,6 +47623,16 @@ type MigrationItem {
   position: Position!
 
   """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: String
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: MigrationItemReadStatusEnum
+
+  """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
   """
   reading: MigrationItemReadingEnum
@@ -47690,6 +47700,12 @@ type MigrationItemConnection {
   """Number of empty values for position"""
   countEmptyPosition: Int
 
+  """Number of empty values for readNote"""
+  countEmptyReadNote: Int
+
+  """Number of empty values for readStatus"""
+  countEmptyReadStatus: Int
+
   """Number of empty values for reading"""
   countEmptyReading: Int
 
@@ -47735,6 +47751,12 @@ type MigrationItemConnection {
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
 
+  """Number of non-empty values for readNote"""
+  countNotEmptyReadNote: Int
+
+  """Number of non-empty values for readStatus"""
+  countNotEmptyReadStatus: Int
+
   """Number of non-empty values for reading"""
   countNotEmptyReading: Int
 
@@ -47779,6 +47801,12 @@ type MigrationItemConnection {
 
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
+
+  """Number of unique values for readNote"""
+  countUniqueValuesReadNote: Int
+
+  """Number of unique values for readStatus"""
+  countUniqueValuesReadStatus: Int
 
   """Number of unique values for reading"""
   countUniqueValuesReading: Int
@@ -47851,6 +47879,12 @@ type MigrationItemConnection {
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
 
+  """Percentage of empty values for readNote"""
+  percentageEmptyReadNote: Float
+
+  """Percentage of empty values for readStatus"""
+  percentageEmptyReadStatus: Float
+
   """Percentage of empty values for reading"""
   percentageEmptyReading: Float
 
@@ -47895,6 +47929,12 @@ type MigrationItemConnection {
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for readNote"""
+  percentageNotEmptyReadNote: Float
+
+  """Percentage of non-empty values for readStatus"""
+  percentageNotEmptyReadStatus: Float
 
   """Percentage of non-empty values for reading"""
   percentageNotEmptyReading: Float
@@ -47969,6 +48009,16 @@ input MigrationItemCreateInput {
 
   """Position"""
   position: Position
+
+  """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: String
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: MigrationItemReadStatusEnum
 
   """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
@@ -48055,6 +48105,16 @@ input MigrationItemFilterInput {
   position: FloatFilter
 
   """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: StringFilter
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: MigrationItemReadStatusEnumFilter
+
+  """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
   """
   reading: MigrationItemReadingEnumFilter
@@ -48111,6 +48171,12 @@ type MigrationItemGroupByConnection {
   """Number of empty values for position"""
   countEmptyPosition: Int
 
+  """Number of empty values for readNote"""
+  countEmptyReadNote: Int
+
+  """Number of empty values for readStatus"""
+  countEmptyReadStatus: Int
+
   """Number of empty values for reading"""
   countEmptyReading: Int
 
@@ -48156,6 +48222,12 @@ type MigrationItemGroupByConnection {
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
 
+  """Number of non-empty values for readNote"""
+  countNotEmptyReadNote: Int
+
+  """Number of non-empty values for readStatus"""
+  countNotEmptyReadStatus: Int
+
   """Number of non-empty values for reading"""
   countNotEmptyReading: Int
 
@@ -48200,6 +48272,12 @@ type MigrationItemGroupByConnection {
 
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
+
+  """Number of unique values for readNote"""
+  countUniqueValuesReadNote: Int
+
+  """Number of unique values for readStatus"""
+  countUniqueValuesReadStatus: Int
 
   """Number of unique values for reading"""
   countUniqueValuesReading: Int
@@ -48273,6 +48351,12 @@ type MigrationItemGroupByConnection {
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
 
+  """Percentage of empty values for readNote"""
+  percentageEmptyReadNote: Float
+
+  """Percentage of empty values for readStatus"""
+  percentageEmptyReadStatus: Float
+
   """Percentage of empty values for reading"""
   percentageEmptyReading: Float
 
@@ -48317,6 +48401,12 @@ type MigrationItemGroupByConnection {
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for readNote"""
+  percentageNotEmptyReadNote: Float
+
+  """Percentage of non-empty values for readStatus"""
+  percentageNotEmptyReadStatus: Float
 
   """Percentage of non-empty values for reading"""
   percentageNotEmptyReading: Float
@@ -48373,6 +48463,16 @@ input MigrationItemGroupByInput {
 
   """What became of the file"""
   outcome: Boolean
+
+  """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: Boolean
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: Boolean
 
   """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
@@ -48444,6 +48544,16 @@ input MigrationItemOrderByInput {
   position: OrderByDirection
 
   """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: OrderByDirection
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: OrderByDirection
+
+  """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
   """
   reading: OrderByDirection
@@ -48504,6 +48614,12 @@ input MigrationItemOrderByWithGroupByAggregateInput {
   """Number of empty values for position"""
   countEmptyPosition: OrderByDirection
 
+  """Number of empty values for readNote"""
+  countEmptyReadNote: OrderByDirection
+
+  """Number of empty values for readStatus"""
+  countEmptyReadStatus: OrderByDirection
+
   """Number of empty values for reading"""
   countEmptyReading: OrderByDirection
 
@@ -48549,6 +48665,12 @@ input MigrationItemOrderByWithGroupByAggregateInput {
   """Number of non-empty values for position"""
   countNotEmptyPosition: OrderByDirection
 
+  """Number of non-empty values for readNote"""
+  countNotEmptyReadNote: OrderByDirection
+
+  """Number of non-empty values for readStatus"""
+  countNotEmptyReadStatus: OrderByDirection
+
   """Number of non-empty values for reading"""
   countNotEmptyReading: OrderByDirection
 
@@ -48593,6 +48715,12 @@ input MigrationItemOrderByWithGroupByAggregateInput {
 
   """Number of unique values for position"""
   countUniqueValuesPosition: OrderByDirection
+
+  """Number of unique values for readNote"""
+  countUniqueValuesReadNote: OrderByDirection
+
+  """Number of unique values for readStatus"""
+  countUniqueValuesReadStatus: OrderByDirection
 
   """Number of unique values for reading"""
   countUniqueValuesReading: OrderByDirection
@@ -48675,6 +48803,12 @@ input MigrationItemOrderByWithGroupByAggregateInput {
   """Percentage of empty values for position"""
   percentageEmptyPosition: OrderByDirection
 
+  """Percentage of empty values for readNote"""
+  percentageEmptyReadNote: OrderByDirection
+
+  """Percentage of empty values for readStatus"""
+  percentageEmptyReadStatus: OrderByDirection
+
   """Percentage of empty values for reading"""
   percentageEmptyReading: OrderByDirection
 
@@ -48719,6 +48853,12 @@ input MigrationItemOrderByWithGroupByAggregateInput {
 
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: OrderByDirection
+
+  """Percentage of non-empty values for readNote"""
+  percentageNotEmptyReadNote: OrderByDirection
+
+  """Percentage of non-empty values for readStatus"""
+  percentageNotEmptyReadStatus: OrderByDirection
 
   """Percentage of non-empty values for reading"""
   percentageNotEmptyReading: OrderByDirection
@@ -48798,6 +48938,16 @@ input MigrationItemOrderByWithGroupByInput {
   position: OrderByDirection
 
   """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: OrderByDirection
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: OrderByDirection
+
+  """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
   """
   reading: OrderByDirection
@@ -48849,6 +48999,39 @@ input MigrationItemOutcomeEnumFilter {
   lt: MigrationItemOutcomeEnum
   lte: MigrationItemOutcomeEnum
   neq: MigrationItemOutcomeEnum
+}
+
+"""
+For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+"""
+enum MigrationItemReadStatusEnum {
+  """Clauses only"""
+  CLAUSES_ONLY
+
+  """Reading failed"""
+  FAILED
+
+  """Needs OCR"""
+  NEEDS_OCR
+
+  """Waiting"""
+  PENDING
+
+  """Read"""
+  READ
+}
+
+input MigrationItemReadStatusEnumFilter {
+  containsAny: [MigrationItemReadStatusEnum]
+  eq: MigrationItemReadStatusEnum
+  gt: MigrationItemReadStatusEnum
+  gte: MigrationItemReadStatusEnum
+  in: [MigrationItemReadStatusEnum]
+  is: FilterIs
+  isEmptyArray: Boolean
+  lt: MigrationItemReadStatusEnum
+  lte: MigrationItemReadStatusEnum
+  neq: MigrationItemReadStatusEnum
 }
 
 """
@@ -48939,6 +49122,16 @@ input MigrationItemUpdateInput {
   position: Position
 
   """
+  What reading found or why it stopped: clause and fact counts, a failed model step, the error
+  """
+  readNote: String
+
+  """
+  For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)
+  """
+  readStatus: MigrationItemReadStatusEnum
+
+  """
   How the file can be read: a Word document, a PDF with a text layer, a scan that needs OCR, or not at all
   """
   reading: MigrationItemReadingEnum
@@ -49016,11 +49209,24 @@ type MigrationRun {
   """A name for the import, given by whoever ran it"""
   name: String
 
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: Int
+
   """MigrationRuns tied to the Note Target"""
   noteTargets(after: String, before: String, filter: NoteTargetFilterInput, first: Int, last: Int, offset: Int, orderBy: [NoteTargetOrderByInput]): NoteTargetConnection
 
   """Position"""
   position: Position!
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: Int
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: Int
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -49087,6 +49293,15 @@ type MigrationRunConnection {
   """Average amount contained in the field filesFound"""
   avgFilesFound: Float
 
+  """Average amount contained in the field needsOcr"""
+  avgNeedsOcr: Float
+
+  """Average amount contained in the field readDone"""
+  avgReadDone: Float
+
+  """Average amount contained in the field readFailed"""
+  avgReadFailed: Float
+
   """Average amount contained in the field skipped"""
   avgSkipped: Float
 
@@ -49120,8 +49335,17 @@ type MigrationRunConnection {
   """Number of empty values for name"""
   countEmptyName: Int
 
+  """Number of empty values for needsOcr"""
+  countEmptyNeedsOcr: Int
+
   """Number of empty values for position"""
   countEmptyPosition: Int
+
+  """Number of empty values for readDone"""
+  countEmptyReadDone: Int
+
+  """Number of empty values for readFailed"""
+  countEmptyReadFailed: Int
 
   """Number of empty values for report"""
   countEmptyReport: Int
@@ -49180,8 +49404,17 @@ type MigrationRunConnection {
   """Number of non-empty values for name"""
   countNotEmptyName: Int
 
+  """Number of non-empty values for needsOcr"""
+  countNotEmptyNeedsOcr: Int
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
+
+  """Number of non-empty values for readDone"""
+  countNotEmptyReadDone: Int
+
+  """Number of non-empty values for readFailed"""
+  countNotEmptyReadFailed: Int
 
   """Number of non-empty values for report"""
   countNotEmptyReport: Int
@@ -49240,8 +49473,17 @@ type MigrationRunConnection {
   """Number of unique values for name"""
   countUniqueValuesName: Int
 
+  """Number of unique values for needsOcr"""
+  countUniqueValuesNeedsOcr: Int
+
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
+
+  """Number of unique values for readDone"""
+  countUniqueValuesReadDone: Int
+
+  """Number of unique values for readFailed"""
+  countUniqueValuesReadFailed: Int
 
   """Number of unique values for report"""
   countUniqueValuesReport: Int
@@ -49292,6 +49534,15 @@ type MigrationRunConnection {
   """Latest date contained in the field finishedAt"""
   maxFinishedAt: DateTime
 
+  """Maximum amount contained in the field needsOcr"""
+  maxNeedsOcr: Float
+
+  """Maximum amount contained in the field readDone"""
+  maxReadDone: Float
+
+  """Maximum amount contained in the field readFailed"""
+  maxReadFailed: Float
+
   """Maximum amount contained in the field skipped"""
   maxSkipped: Float
 
@@ -49321,6 +49572,15 @@ type MigrationRunConnection {
 
   """Earliest date contained in the field finishedAt"""
   minFinishedAt: DateTime
+
+  """Minimum amount contained in the field needsOcr"""
+  minNeedsOcr: Float
+
+  """Minimum amount contained in the field readDone"""
+  minReadDone: Float
+
+  """Minimum amount contained in the field readFailed"""
+  minReadFailed: Float
 
   """Minimum amount contained in the field skipped"""
   minSkipped: Float
@@ -49362,8 +49622,17 @@ type MigrationRunConnection {
   """Percentage of empty values for name"""
   percentageEmptyName: Float
 
+  """Percentage of empty values for needsOcr"""
+  percentageEmptyNeedsOcr: Float
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
+
+  """Percentage of empty values for readDone"""
+  percentageEmptyReadDone: Float
+
+  """Percentage of empty values for readFailed"""
+  percentageEmptyReadFailed: Float
 
   """Percentage of empty values for report"""
   percentageEmptyReport: Float
@@ -49422,8 +49691,17 @@ type MigrationRunConnection {
   """Percentage of non-empty values for name"""
   percentageNotEmptyName: Float
 
+  """Percentage of non-empty values for needsOcr"""
+  percentageNotEmptyNeedsOcr: Float
+
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for readDone"""
+  percentageNotEmptyReadDone: Float
+
+  """Percentage of non-empty values for readFailed"""
+  percentageNotEmptyReadFailed: Float
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: Float
@@ -49463,6 +49741,15 @@ type MigrationRunConnection {
 
   """Sum of amounts contained in the field filesFound"""
   sumFilesFound: Float
+
+  """Sum of amounts contained in the field needsOcr"""
+  sumNeedsOcr: Float
+
+  """Sum of amounts contained in the field readDone"""
+  sumReadDone: Float
+
+  """Sum of amounts contained in the field readFailed"""
+  sumReadFailed: Float
 
   """Sum of amounts contained in the field skipped"""
   sumSkipped: Float
@@ -49511,8 +49798,21 @@ input MigrationRunCreateInput {
   """A name for the import, given by whoever ran it"""
   name: String
 
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: Int
+
   """Position"""
   position: Position
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: Int
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: Int
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -49601,11 +49901,24 @@ input MigrationRunFilterInput {
 
   """A name for the import, given by whoever ran it"""
   name: StringFilter
+
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: IntFilter
   not: MigrationRunFilterInput
   or: [MigrationRunFilterInput]
 
   """Position"""
   position: FloatFilter
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: IntFilter
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: IntFilter
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -49661,6 +49974,15 @@ type MigrationRunGroupByConnection {
   """Average amount contained in the field filesFound"""
   avgFilesFound: Float
 
+  """Average amount contained in the field needsOcr"""
+  avgNeedsOcr: Float
+
+  """Average amount contained in the field readDone"""
+  avgReadDone: Float
+
+  """Average amount contained in the field readFailed"""
+  avgReadFailed: Float
+
   """Average amount contained in the field skipped"""
   avgSkipped: Float
 
@@ -49694,8 +50016,17 @@ type MigrationRunGroupByConnection {
   """Number of empty values for name"""
   countEmptyName: Int
 
+  """Number of empty values for needsOcr"""
+  countEmptyNeedsOcr: Int
+
   """Number of empty values for position"""
   countEmptyPosition: Int
+
+  """Number of empty values for readDone"""
+  countEmptyReadDone: Int
+
+  """Number of empty values for readFailed"""
+  countEmptyReadFailed: Int
 
   """Number of empty values for report"""
   countEmptyReport: Int
@@ -49754,8 +50085,17 @@ type MigrationRunGroupByConnection {
   """Number of non-empty values for name"""
   countNotEmptyName: Int
 
+  """Number of non-empty values for needsOcr"""
+  countNotEmptyNeedsOcr: Int
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: Int
+
+  """Number of non-empty values for readDone"""
+  countNotEmptyReadDone: Int
+
+  """Number of non-empty values for readFailed"""
+  countNotEmptyReadFailed: Int
 
   """Number of non-empty values for report"""
   countNotEmptyReport: Int
@@ -49814,8 +50154,17 @@ type MigrationRunGroupByConnection {
   """Number of unique values for name"""
   countUniqueValuesName: Int
 
+  """Number of unique values for needsOcr"""
+  countUniqueValuesNeedsOcr: Int
+
   """Number of unique values for position"""
   countUniqueValuesPosition: Int
+
+  """Number of unique values for readDone"""
+  countUniqueValuesReadDone: Int
+
+  """Number of unique values for readFailed"""
+  countUniqueValuesReadFailed: Int
 
   """Number of unique values for report"""
   countUniqueValuesReport: Int
@@ -49867,6 +50216,15 @@ type MigrationRunGroupByConnection {
   """Latest date contained in the field finishedAt"""
   maxFinishedAt: DateTime
 
+  """Maximum amount contained in the field needsOcr"""
+  maxNeedsOcr: Float
+
+  """Maximum amount contained in the field readDone"""
+  maxReadDone: Float
+
+  """Maximum amount contained in the field readFailed"""
+  maxReadFailed: Float
+
   """Maximum amount contained in the field skipped"""
   maxSkipped: Float
 
@@ -49896,6 +50254,15 @@ type MigrationRunGroupByConnection {
 
   """Earliest date contained in the field finishedAt"""
   minFinishedAt: DateTime
+
+  """Minimum amount contained in the field needsOcr"""
+  minNeedsOcr: Float
+
+  """Minimum amount contained in the field readDone"""
+  minReadDone: Float
+
+  """Minimum amount contained in the field readFailed"""
+  minReadFailed: Float
 
   """Minimum amount contained in the field skipped"""
   minSkipped: Float
@@ -49937,8 +50304,17 @@ type MigrationRunGroupByConnection {
   """Percentage of empty values for name"""
   percentageEmptyName: Float
 
+  """Percentage of empty values for needsOcr"""
+  percentageEmptyNeedsOcr: Float
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: Float
+
+  """Percentage of empty values for readDone"""
+  percentageEmptyReadDone: Float
+
+  """Percentage of empty values for readFailed"""
+  percentageEmptyReadFailed: Float
 
   """Percentage of empty values for report"""
   percentageEmptyReport: Float
@@ -49997,8 +50373,17 @@ type MigrationRunGroupByConnection {
   """Percentage of non-empty values for name"""
   percentageNotEmptyName: Float
 
+  """Percentage of non-empty values for needsOcr"""
+  percentageNotEmptyNeedsOcr: Float
+
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: Float
+
+  """Percentage of non-empty values for readDone"""
+  percentageNotEmptyReadDone: Float
+
+  """Percentage of non-empty values for readFailed"""
+  percentageNotEmptyReadFailed: Float
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: Float
@@ -50038,6 +50423,15 @@ type MigrationRunGroupByConnection {
 
   """Sum of amounts contained in the field filesFound"""
   sumFilesFound: Float
+
+  """Sum of amounts contained in the field needsOcr"""
+  sumNeedsOcr: Float
+
+  """Sum of amounts contained in the field readDone"""
+  sumReadDone: Float
+
+  """Sum of amounts contained in the field readFailed"""
+  sumReadFailed: Float
 
   """Sum of amounts contained in the field skipped"""
   sumSkipped: Float
@@ -50079,6 +50473,19 @@ input MigrationRunGroupByInput {
 
   """A name for the import, given by whoever ran it"""
   name: Boolean
+
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: Boolean
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: Boolean
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: Boolean
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -50155,8 +50562,21 @@ input MigrationRunOrderByInput {
   """A name for the import, given by whoever ran it"""
   name: OrderByDirection
 
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: OrderByDirection
+
   """Position"""
   position: OrderByDirection
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: OrderByDirection
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: OrderByDirection
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -50210,6 +50630,15 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Average amount contained in the field filesFound"""
   avgFilesFound: OrderByDirection
 
+  """Average amount contained in the field needsOcr"""
+  avgNeedsOcr: OrderByDirection
+
+  """Average amount contained in the field readDone"""
+  avgReadDone: OrderByDirection
+
+  """Average amount contained in the field readFailed"""
+  avgReadFailed: OrderByDirection
+
   """Average amount contained in the field skipped"""
   avgSkipped: OrderByDirection
 
@@ -50243,8 +50672,17 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Number of empty values for name"""
   countEmptyName: OrderByDirection
 
+  """Number of empty values for needsOcr"""
+  countEmptyNeedsOcr: OrderByDirection
+
   """Number of empty values for position"""
   countEmptyPosition: OrderByDirection
+
+  """Number of empty values for readDone"""
+  countEmptyReadDone: OrderByDirection
+
+  """Number of empty values for readFailed"""
+  countEmptyReadFailed: OrderByDirection
 
   """Number of empty values for report"""
   countEmptyReport: OrderByDirection
@@ -50303,8 +50741,17 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Number of non-empty values for name"""
   countNotEmptyName: OrderByDirection
 
+  """Number of non-empty values for needsOcr"""
+  countNotEmptyNeedsOcr: OrderByDirection
+
   """Number of non-empty values for position"""
   countNotEmptyPosition: OrderByDirection
+
+  """Number of non-empty values for readDone"""
+  countNotEmptyReadDone: OrderByDirection
+
+  """Number of non-empty values for readFailed"""
+  countNotEmptyReadFailed: OrderByDirection
 
   """Number of non-empty values for report"""
   countNotEmptyReport: OrderByDirection
@@ -50363,8 +50810,17 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Number of unique values for name"""
   countUniqueValuesName: OrderByDirection
 
+  """Number of unique values for needsOcr"""
+  countUniqueValuesNeedsOcr: OrderByDirection
+
   """Number of unique values for position"""
   countUniqueValuesPosition: OrderByDirection
+
+  """Number of unique values for readDone"""
+  countUniqueValuesReadDone: OrderByDirection
+
+  """Number of unique values for readFailed"""
+  countUniqueValuesReadFailed: OrderByDirection
 
   """Number of unique values for report"""
   countUniqueValuesReport: OrderByDirection
@@ -50414,6 +50870,15 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Latest date contained in the field finishedAt"""
   maxFinishedAt: OrderByDirection
 
+  """Maximum amount contained in the field needsOcr"""
+  maxNeedsOcr: OrderByDirection
+
+  """Maximum amount contained in the field readDone"""
+  maxReadDone: OrderByDirection
+
+  """Maximum amount contained in the field readFailed"""
+  maxReadFailed: OrderByDirection
+
   """Maximum amount contained in the field skipped"""
   maxSkipped: OrderByDirection
 
@@ -50443,6 +50908,15 @@ input MigrationRunOrderByWithGroupByAggregateInput {
 
   """Earliest date contained in the field finishedAt"""
   minFinishedAt: OrderByDirection
+
+  """Minimum amount contained in the field needsOcr"""
+  minNeedsOcr: OrderByDirection
+
+  """Minimum amount contained in the field readDone"""
+  minReadDone: OrderByDirection
+
+  """Minimum amount contained in the field readFailed"""
+  minReadFailed: OrderByDirection
 
   """Minimum amount contained in the field skipped"""
   minSkipped: OrderByDirection
@@ -50483,8 +50957,17 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Percentage of empty values for name"""
   percentageEmptyName: OrderByDirection
 
+  """Percentage of empty values for needsOcr"""
+  percentageEmptyNeedsOcr: OrderByDirection
+
   """Percentage of empty values for position"""
   percentageEmptyPosition: OrderByDirection
+
+  """Percentage of empty values for readDone"""
+  percentageEmptyReadDone: OrderByDirection
+
+  """Percentage of empty values for readFailed"""
+  percentageEmptyReadFailed: OrderByDirection
 
   """Percentage of empty values for report"""
   percentageEmptyReport: OrderByDirection
@@ -50543,8 +51026,17 @@ input MigrationRunOrderByWithGroupByAggregateInput {
   """Percentage of non-empty values for name"""
   percentageNotEmptyName: OrderByDirection
 
+  """Percentage of non-empty values for needsOcr"""
+  percentageNotEmptyNeedsOcr: OrderByDirection
+
   """Percentage of non-empty values for position"""
   percentageNotEmptyPosition: OrderByDirection
+
+  """Percentage of non-empty values for readDone"""
+  percentageNotEmptyReadDone: OrderByDirection
+
+  """Percentage of non-empty values for readFailed"""
+  percentageNotEmptyReadFailed: OrderByDirection
 
   """Percentage of non-empty values for report"""
   percentageNotEmptyReport: OrderByDirection
@@ -50584,6 +51076,15 @@ input MigrationRunOrderByWithGroupByAggregateInput {
 
   """Sum of amounts contained in the field filesFound"""
   sumFilesFound: OrderByDirection
+
+  """Sum of amounts contained in the field needsOcr"""
+  sumNeedsOcr: OrderByDirection
+
+  """Sum of amounts contained in the field readDone"""
+  sumReadDone: OrderByDirection
+
+  """Sum of amounts contained in the field readFailed"""
+  sumReadFailed: OrderByDirection
 
   """Sum of amounts contained in the field skipped"""
   sumSkipped: OrderByDirection
@@ -50635,8 +51136,21 @@ input MigrationRunOrderByWithGroupByInput {
   """A name for the import, given by whoever ran it"""
   name: OrderByDirection
 
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: OrderByDirection
+
   """Position"""
   position: OrderByDirection
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: OrderByDirection
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: OrderByDirection
 
   """
   The reconciliation report: counts in and out, and every file not created, by name
@@ -50778,8 +51292,21 @@ input MigrationRunUpdateInput {
   """A name for the import, given by whoever ran it"""
   name: String
 
+  """Created files that are scans: stored, but nothing read until OCR"""
+  needsOcr: Int
+
   """Position"""
   position: Position
+
+  """
+  Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations
+  """
+  readDone: Int
+
+  """
+  Created files whose reading failed; read the run again with retry to try them
+  """
+  readFailed: Int
 
   """
   The reconciliation report: counts in and out, and every file not created, by name

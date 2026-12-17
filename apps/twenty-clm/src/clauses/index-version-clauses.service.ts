@@ -2,20 +2,16 @@ import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { subjectFromHeading } from 'src/clauses/clause-subject.util';
-import { digestVersion } from 'src/clauses/digest-version.service';
 import { extractEntities } from 'src/clauses/extract-entities.util';
-import { resolveVersionParties } from 'src/clauses/resolve-version-parties.service';
+import { runModelSteps } from 'src/clauses/run-model-steps.service';
 import { segmentDocument } from 'src/clauses/segment-document.util';
 import { segmentableFile } from 'src/clauses/segmentable-file.util';
-import { typeVersionClausesWithModel } from 'src/clauses/type-version-clauses.service';
-import { ModelConfigurationError } from 'src/model/model-configuration-error';
 import { createS3Client } from 'src/s3-client/create-s3-client';
-import { errorMessage } from 'src/utils/error-message.util';
 import { notFoundAs } from 'src/utils/not-found-as.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
 import { readObjectBytes } from 'src/utils/read-object-bytes.util';
 import { readStorageConfig } from 'src/utils/read-storage-config.util';
-import { recordDocumentEvent } from 'src/utils/record-document-event.util';
+import { type ModelPipeline } from 'src/types/model-pipeline';
 
 const BATCH = 60;
 
@@ -29,12 +25,6 @@ export const indexState = (
 ): 'fresh' | 'partial' | 'indexed' => {
   if (clauseCount !== null && clauseCount !== undefined) return 'indexed';
   return hasClauseRows ? 'partial' : 'fresh';
-};
-
-export type ModelStep = 'labels' | 'parties' | 'digest';
-export type ModelPipeline = {
-  status: 'done' | 'failed' | 'off';
-  failed: ModelStep[];
 };
 
 export type IndexResult = {
@@ -133,6 +123,8 @@ export const indexVersionClauses = async (
   force = false,
   client: CoreApiClient = new CoreApiClient({ runAs: 'application' }),
   loadBytes: LoadVersionBytes = loadVersionBytesFromStorage,
+  /** 'unless-migrated': the automatic run on a version's creation leaves a migrated file's model steps to the migration. */
+  withModel: true | 'unless-migrated' = true,
 ): Promise<IndexResult> => {
   const { documentVersion: version } = await client
     .query({
@@ -146,6 +138,7 @@ export const indexVersionClauses = async (
         isLocked: true,
         clauseCount: true,
         matterId: true,
+        authoringSurface: true,
       },
     })
     .catch((error) => notFoundAs(error, { documentVersion: null }));
@@ -338,78 +331,12 @@ export const indexVersionClauses = async (
     },
   });
 
-  // With a model configured, type what the rules left as Other, resolve the parties and write the digest. Each
-  // step fails on its own and is recorded as a failed model call, so a version whose digest failed can be told
-  // apart from one that was never attempted. A model outage never fails the indexing itself.
-  let modelTyped: number | undefined;
-  const model: ModelPipeline = { status: 'off', failed: [] };
-  const steps: [ModelStep, () => Promise<void>][] = [
-    [
-      'labels',
-      async () => {
-        const typed = await typeVersionClausesWithModel(
-          documentVersionId,
-          undefined,
-          client,
-        );
-        if (typed.status === 'off') return;
-        model.status = 'done';
-        if (typed.status === 'done') modelTyped = typed.typed + typed.subjects;
-      },
-    ],
-    [
-      'parties',
-      async () =>
-        void (await resolveVersionParties(
-          documentVersionId,
-          undefined,
-          client,
-        )),
-    ],
-    [
-      'digest',
-      async () =>
-        void (await digestVersion(
-          documentVersionId,
-          undefined,
-          undefined,
-          client,
-        )),
-    ],
-  ];
-  for (const [step, run] of steps) {
-    if (step !== 'labels' && model.status === 'off') break;
-    try {
-      await run();
-    } catch (error) {
-      model.status = 'failed';
-      model.failed.push(step);
-      await recordDocumentEvent(
-        {
-          eventType: 'MODEL_CALL',
-          name: `Model pass failed · ${step}`,
-          actor: 'Twenty CLM',
-          contractId,
-          documentVersionId,
-          detail: {
-            purpose: step,
-            provider: 'pipeline',
-            model: '',
-            ms: 0,
-            ok: false,
-            error: errorMessage(error).slice(0, 200),
-            promptChars: 0,
-            replyChars: 0,
-            inputTokens: null,
-            outputTokens: null,
-          },
-        },
-        client,
-      ).catch(() => undefined);
-      // A provider named without a key fails every step the same way; one event says it.
-      if (error instanceof ModelConfigurationError) break;
-    }
-  }
+  // With a model configured, and unless the version came in through a migration and this is the automatic run on
+  // its creation (a migration reads its files at its own pace, after asking), the model steps follow the cut.
+  const { model, modelTyped } =
+    withModel === 'unless-migrated' && version.authoringSurface === 'MIGRATION'
+      ? { model: undefined, modelTyped: undefined }
+      : await runModelSteps(documentVersionId, contractId, client);
   return {
     documentVersionId,
     clauses: segmentation.clauses.length,
@@ -417,6 +344,6 @@ export const indexVersionClauses = async (
     coverage: segmentation.coverage,
     fallback: segmentation.fallback,
     ...(modelTyped === undefined ? {} : { modelTyped }),
-    ...(model.status === 'off' ? {} : { model }),
+    ...(model ? { model } : {}),
   };
 };

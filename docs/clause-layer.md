@@ -103,7 +103,8 @@ repository is a later step and is identity resolution, not model judgement.
 
 ## Surfaces
 
-- Automatic on every stored .docx or PDF version; `POST /s/clauses/index` (`{documentVersionId, force?}`) to run or re-run
+- Automatic on every stored .docx or PDF version (for a version that came in through a migration, the automatic run
+  stops at clauses and rule facts; the migration's own read runs the model steps, paced, after asking); `POST /s/clauses/index` (`{documentVersionId, force?}`) to run or re-run
   one; `POST /s/clauses/backfill` (`{limit?, force?, after?}`) walks versions without clauses a few at a time and,
   with `force`, re-cuts everything in creation order using the returned `cursor`.
 - Tools for agents: `find_clauses` (text query, optional contract, clause type, limit), `get_clause`,

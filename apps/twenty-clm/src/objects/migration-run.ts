@@ -137,6 +137,36 @@ export default defineObject({
       universalSettings: { dataType: NumberDataType.INT },
     },
     {
+      universalIdentifier: 'd410595a-ca56-4362-8651-39adad5e2257',
+      type: FieldType.NUMBER,
+      name: 'readDone',
+      label: 'Read',
+      icon: 'IconBook',
+      description:
+        'Created files read in full: clauses, facts and, with a model configured, parties, digest, proposals and obligations',
+      universalSettings: { dataType: NumberDataType.INT },
+    },
+    {
+      universalIdentifier: 'ad37b3a3-2b75-4feb-8e5c-400b3b2ab2c8',
+      type: FieldType.NUMBER,
+      name: 'needsOcr',
+      label: 'Need OCR',
+      icon: 'IconBook',
+      description:
+        'Created files that are scans: stored, but nothing read until OCR',
+      universalSettings: { dataType: NumberDataType.INT },
+    },
+    {
+      universalIdentifier: '05b9a85c-ff06-492f-a2aa-2872a5f47020',
+      type: FieldType.NUMBER,
+      name: 'readFailed',
+      label: 'Reading failed',
+      icon: 'IconBook',
+      description:
+        'Created files whose reading failed; read the run again with retry to try them',
+      universalSettings: { dataType: NumberDataType.INT },
+    },
+    {
       universalIdentifier: '72decbf9-e164-4227-93cf-af6b27491658',
       type: FieldType.DATE_TIME,
       name: 'startedAt',

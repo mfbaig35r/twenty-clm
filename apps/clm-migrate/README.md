@@ -23,7 +23,15 @@ TWENTY_URL=https://crm.example.com TWENTY_API_KEY=... \
   already settled are left alone, failures are tried again. `--limit <n>` stops after n files, for a trial.
 - `--pace <seconds>` (default 3) waits after each new contract, so the import stays inside the app's budget of
   500 requests a minute. A 429, or a 5xx that does not name a permanent cause, waits a minute and retries twice.
+- `read <runId>` reads what a run created, two files per call by default (`--per-call`): clauses and facts, and
+  with a model configured in the workspace, clause labels, parties, digest, field proposals and obligations. It says
+  first how many files wait and whether a model will be used (that spends tokens on the workspace's key), and asks.
+  Each file's state lands on its item: read, clauses only (no model), needs OCR (a scan) or failed, with a note.
+  `--retry-failed` reads failures again; `--reread` reads again, with the model, files read before one was set up.
 - `report <runId>` prints a run's reconciliation report; `run` also writes it to `migration-report-<runId>.md`.
+
+Importing never calls a model. A new version is cut into clauses as soon as it is stored, but for a migrated file
+that automatic run stops at the clauses; the model steps wait for `read`, which is paced and asks first.
 
 Only Word documents (.docx) and PDFs are imported: they are what the clause layer reads. Old Word files (.doc),
 RTF and the like are skipped with a note to save them as .docx or PDF. Migrated contracts have no status, and

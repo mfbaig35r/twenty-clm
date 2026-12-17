@@ -127,7 +127,9 @@ Signature Request object exists.
 imported, what skipped and why, which files are duplicates, which PDFs are scans. `run` imports the Word documents
 and PDFs as contracts with a version of unknown origin, and records every file found as a Migration Item with an
 outcome, so the run's reconciliation report (computed by the app from those items) accounts for each file by name.
-Runs stop cleanly and resume. See `apps/clm-migrate/README.md`.
+Runs stop cleanly and resume. `read` then reads what a run created (clauses and facts, and with a model the
+labels, parties, digest, proposals and obligations), a few files at a time, recording each file's reading state;
+importing itself never calls a model. See `apps/clm-migrate/README.md`.
 
 ## Agents
 

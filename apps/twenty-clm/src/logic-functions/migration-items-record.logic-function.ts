@@ -84,6 +84,8 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     reason: i.reason ?? null,
     contractId: i.contractId ?? null,
     documentVersionId: i.documentVersionId ?? null,
+    // A created file waits to be read (POST /s/migration/runs/read).
+    ...(i.outcome === 'CREATED' ? { readStatus: 'PENDING' as const } : {}),
   });
   const fresh = items.filter((i) => !idByName.has(i.name as string));
   if (fresh.length)

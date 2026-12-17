@@ -5,6 +5,7 @@ import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 
 import { plan, planText } from './plan.ts';
+import { readCountsText, readPreview, readRun } from './read.ts';
 import { runMigration } from './run.ts';
 import { survey } from './survey.ts';
 import { httpWorkspace } from './twenty.ts';
@@ -20,6 +21,12 @@ const USAGE = `clm-migrate: import a shared drive into Twenty CLM, accounting fo
       Imports into TWENTY_URL with TWENTY_API_KEY (an administrator's key). Every file found becomes a Migration
       Item: created, duplicate, skipped (with its reason) or failed (with its error). Ctrl-C stops between files;
       --resume <runId> picks up where a run stopped and tries its failures again.
+
+  clm-migrate read <runId> [--per-call <n>] [--retry-failed] [--reread] [--pace <seconds>] [--yes]
+      Reads the files a run created, a few per call: clauses and facts, and with a model configured in the
+      workspace, labels, parties, digest, field proposals and obligations. Says first how many files wait and
+      whether a model will be used (that spends tokens on the workspace's key), and asks. --retry-failed reads
+      failures again; --reread reads again files read before a model was configured.
 
   clm-migrate report <runId>
       Prints a run's reconciliation report.
@@ -59,6 +66,9 @@ const main = async () => {
       limit: { type: 'string' },
       pace: { type: 'string', default: '3' },
       yes: { type: 'boolean', default: false },
+      'per-call': { type: 'string', default: '2' },
+      'retry-failed': { type: 'boolean', default: false },
+      reread: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
   });
@@ -72,6 +82,52 @@ const main = async () => {
   if (command === 'plan') {
     const { root, files } = await surveyed(target);
     process.stdout.write(`${planText(plan(files, paceMs), root)}\n`);
+    return;
+  }
+
+  if (command === 'read') {
+    const { url, workspace } = workspaceFromEnv();
+    const options = {
+      retryFailed: values['retry-failed'],
+      reread: values.reread,
+    };
+    const preview = await readPreview(workspace, target, options);
+    process.stdout.write(
+      `Run ${target} in ${url}\n${readCountsText(preview.counts)}\nTo read now: ${preview.remaining}\n` +
+        (preview.model === 'on'
+          ? "A model is configured: each file's clauses go to the provider, on the workspace's key.\n"
+          : 'No model is configured: clauses and facts from the rules only. Read again with --reread once one is.\n'),
+    );
+    if (preview.remaining === 0) return;
+    if (!values.yes) {
+      if (!process.stdin.isTTY)
+        fail('Not a terminal: pass --yes to read without the question.');
+      const rl = createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      const answer = await rl.question(
+        `Read ${preview.remaining} file(s)? [y/N] `,
+      );
+      rl.close();
+      if (!/^y(es)?$/i.test(answer.trim())) fail('Nothing read.');
+    }
+    let stop = false;
+    process.on('SIGINT', () => {
+      if (stop) process.exit(130);
+      stop = true;
+      process.stderr.write(
+        '\nStopping after this call. Ctrl-C again to quit at once.\n',
+      );
+    });
+    const result = await readRun(workspace, target, {
+      ...options,
+      perCall: Number(values['per-call']),
+      paceMs,
+      log: (line) => process.stdout.write(`${line}\n`),
+      shouldStop: () => stop,
+    });
+    process.stdout.write(`\n${readCountsText(result.counts)}\n`);
     return;
   }
 

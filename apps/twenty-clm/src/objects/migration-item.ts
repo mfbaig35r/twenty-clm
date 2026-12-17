@@ -128,6 +128,41 @@ export default defineObject({
         'Why the file was skipped, which file it duplicates, or the error',
     },
     {
+      universalIdentifier: '7cba6625-b067-4746-a24a-278526b9f841',
+      type: FieldType.SELECT,
+      name: 'readStatus',
+      label: 'Reading',
+      icon: 'IconBook',
+      description:
+        'For a created file: waiting to be read, read (clauses, parties, digest, proposals, obligations), clauses only (no model configured), needs OCR (a scan), or failed (see the note)',
+      options: [
+        { value: 'PENDING', label: 'Waiting', position: 0, color: 'gray' },
+        { value: 'READ', label: 'Read', position: 1, color: 'green' },
+        {
+          value: 'CLAUSES_ONLY',
+          label: 'Clauses only',
+          position: 2,
+          color: 'sky',
+        },
+        {
+          value: 'NEEDS_OCR',
+          label: 'Needs OCR',
+          position: 3,
+          color: 'orange',
+        },
+        { value: 'FAILED', label: 'Reading failed', position: 4, color: 'red' },
+      ],
+    },
+    {
+      universalIdentifier: 'a2bc2b18-6a11-4ca1-bf0f-5c54e0293c11',
+      type: FieldType.TEXT,
+      name: 'readNote',
+      label: 'Reading note',
+      icon: 'IconNote',
+      description:
+        'What reading found or why it stopped: clause and fact counts, a failed model step, the error',
+    },
+    {
       universalIdentifier: 'fbb12faa-245a-4832-b4b1-543e025dfbd7',
       type: FieldType.RELATION,
       name: 'contract',

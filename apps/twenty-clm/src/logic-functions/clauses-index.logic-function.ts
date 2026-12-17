@@ -41,9 +41,13 @@ const handler = async (event: unknown, context?: RunContext) => {
     }
   }
   try {
+    // On creation a migrated file gets its clauses only; the migration's own read runs the model steps.
     return await indexVersionClauses(
       input.documentVersionId,
       input.force === true,
+      undefined,
+      undefined,
+      fromEvent ? 'unless-migrated' : true,
     );
   } catch (error) {
     if (errorMessage(error) === 'Document version not found')
