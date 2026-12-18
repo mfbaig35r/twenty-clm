@@ -427,7 +427,7 @@ const ContractExtractionsPanel = () => {
         <Callout
           status="info"
           title="Extraction is switched off"
-          description="Set AI_PROVIDER to stub (built-in heuristics, nothing leaves the server) or anthropic (with AI_API_KEY) under Settings > Apps > Twenty CLM > Variables."
+          description="An administrator chooses a provider under Settings > Apps > Twenty CLM > Setup, AI extraction: Built-in heuristics (nothing leaves the server), or Anthropic or OpenAI with an API key."
           fullWidth
         />
       )}
