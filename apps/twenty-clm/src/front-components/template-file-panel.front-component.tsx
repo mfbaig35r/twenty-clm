@@ -21,6 +21,7 @@ import { PanelState } from 'src/front-components/ui/panel-state';
 import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { formatBytes } from 'src/front-components/utils/format-bytes.util';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type TemplateFile = {
   storageKey: string | null;
@@ -128,7 +129,7 @@ const TemplateFilePanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not upload the template file',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

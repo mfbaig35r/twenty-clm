@@ -22,6 +22,7 @@ import { PanelState } from 'src/front-components/ui/panel-state';
 import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { type FieldReview } from 'src/types/field-review';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type Review = {
   contracts: number;
@@ -58,7 +59,7 @@ const MigrationValuesPanel = () => {
   const fail = (e: unknown) =>
     enqueueSnackbar({
       message: 'That did not go through',
-      detailedMessage: (e as Error).message,
+      detailedMessage: routeErrorMessage(e),
       variant: 'error',
     });
 

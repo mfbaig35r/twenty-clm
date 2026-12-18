@@ -25,6 +25,7 @@ import { SelectField } from 'src/front-components/ui/select-field';
 import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { formatDateTime } from 'src/front-components/utils/format-date-time.util';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type ApprovalRow = {
   id: string;
@@ -140,7 +141,7 @@ const ContractApprovalsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not request approval',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
@@ -166,7 +167,7 @@ const ContractApprovalsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not record the decision',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

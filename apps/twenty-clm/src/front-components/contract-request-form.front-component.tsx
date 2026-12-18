@@ -14,6 +14,7 @@ import { DateField } from 'src/front-components/ui/date-field';
 import { FormField } from 'src/front-components/ui/form-field';
 import { PanelRoot } from 'src/front-components/ui/panel-root';
 import { SelectField } from 'src/front-components/ui/select-field';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type ContractType =
   | 'NDA'
@@ -143,7 +144,7 @@ const ContractRequestForm = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not submit the request',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

@@ -109,6 +109,9 @@ export const decideProposal = async (
         proposal.contractId,
         field,
         proposal.proposedValue ?? '',
+        // A person accepting a counterparty the workspace does not have yet means: add it. Names that read as a
+        // person or a placeholder are still refused; duplicates surface on the Counterparties page.
+        { createCompany: true },
       ),
     );
     if ('error' in result) return result;

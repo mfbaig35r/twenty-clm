@@ -23,6 +23,7 @@ import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { SelectField } from 'src/front-components/ui/select-field';
 import { useIsNarrow } from 'src/front-components/ui/use-is-narrow';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type ProposalRow = {
   id: string;
@@ -60,6 +61,7 @@ const LABEL: Record<string, string> = {
   autoRenew: 'Auto-renews',
   governingLaw: 'Governing law',
   value: 'Value',
+  status: 'Status',
 };
 const confidenceColor = (c: number | null): 'green' | 'yellow' | 'gray' =>
   c === null ? 'gray' : c >= 0.7 ? 'green' : c >= 0.5 ? 'yellow' : 'gray';
@@ -263,7 +265,7 @@ const ContractExtractionsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not write the digest',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
@@ -290,7 +292,7 @@ const ContractExtractionsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not record the decision',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

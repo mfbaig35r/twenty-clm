@@ -20,6 +20,7 @@ import { PanelRoot } from 'src/front-components/ui/panel-root';
 import { PanelState } from 'src/front-components/ui/panel-state';
 import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type Merge = {
   contracts: {
@@ -83,7 +84,7 @@ const MigrationCopiesPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'That did not go through',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

@@ -27,6 +27,7 @@ import { PanelState } from 'src/front-components/ui/panel-state';
 import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { formatDate } from 'src/front-components/utils/format-date.util';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type MergeResult = {
   contractsRepointed: number;
@@ -226,7 +227,7 @@ const CounterpartyConsolidation = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not merge the records',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

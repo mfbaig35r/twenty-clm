@@ -34,6 +34,7 @@ import { RefreshButton } from 'src/front-components/ui/refresh-button';
 import { useRefresh } from 'src/front-components/ui/use-refresh';
 import { formatDate } from 'src/front-components/utils/format-date.util';
 import { PAGE, PAGE_INFO, pageAll } from 'src/utils/page-all.util';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type Obligation = {
   id: string;
@@ -361,7 +362,7 @@ const ContractObligationsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not record the decision',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
@@ -391,7 +392,7 @@ const ContractObligationsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not record the decisions',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
@@ -420,7 +421,7 @@ const ContractObligationsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not record the decision',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
@@ -442,7 +443,7 @@ const ContractObligationsPanel = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: 'Could not update the obligation',
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {

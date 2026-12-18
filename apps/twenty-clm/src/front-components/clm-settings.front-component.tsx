@@ -19,6 +19,7 @@ import {
 import { FORM_MAX_WIDTH } from 'src/front-components/ui/layout-constants';
 import { FormField } from 'src/front-components/ui/form-field';
 import { SelectField } from 'src/front-components/ui/select-field';
+import { routeErrorMessage } from 'src/front-components/utils/route-error-message.util';
 
 type Kind = 'text' | 'secret' | 'number' | 'select';
 type Setting = {
@@ -314,7 +315,7 @@ const ClmSettings = () => {
     } catch (e) {
       await enqueueSnackbar({
         message: `Could not save ${group.title.toLowerCase()}`,
-        detailedMessage: (e as Error).message,
+        detailedMessage: routeErrorMessage(e),
         variant: 'error',
       });
     } finally {
