@@ -31,3 +31,15 @@ describe('coerceProposedValue', () => {
     });
   });
 });
+
+describe('coerceProposedValue for a status', () => {
+  it('takes our statuses in any case or spacing, and refuses others', () => {
+    expect(coerceProposedValue('status', 'expired')).toEqual({
+      patch: { status: 'EXPIRED' },
+    });
+    expect(coerceProposedValue('status', 'Out for signature')).toEqual({
+      patch: { status: 'OUT_FOR_SIGNATURE' },
+    });
+    expect(coerceProposedValue('status', 'On hold')).toHaveProperty('error');
+  });
+});

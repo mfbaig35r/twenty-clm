@@ -23,7 +23,29 @@ export const EXTRACTABLE_FIELDS = [
 ] as const;
 export type ExtractableField = (typeof EXTRACTABLE_FIELDS)[number];
 
-export const FIELD_LABEL: Record<ExtractableField, string> = {
+/** Contract statuses, as the Status select holds them. */
+export const CONTRACT_STATUSES = [
+  'REQUESTED',
+  'DRAFT',
+  'IN_NEGOTIATION',
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'OUT_FOR_SIGNATURE',
+  'SIGNED',
+  'ACTIVE',
+  'EXPIRING',
+  'RENEWED',
+  'TERMINATED',
+  'EXPIRED',
+] as const;
+
+/**
+ * Fields a proposal may carry: what a model may propose (EXTRACTABLE_FIELDS, which the prompts list) plus what only
+ * the rules suggest. Status is suggested from dates and signatures, never asked of a model.
+ */
+export type ProposableField = ExtractableField | 'status';
+
+export const FIELD_LABEL: Record<ProposableField, string> = {
   name: 'Title',
   contractType: 'Type',
   counterpartyName: 'Counterparty',
@@ -33,6 +55,7 @@ export const FIELD_LABEL: Record<ExtractableField, string> = {
   autoRenew: 'Auto-renews',
   governingLaw: 'Governing law',
   value: 'Value',
+  status: 'Status',
 };
 
 export type Proposal = {
@@ -53,3 +76,6 @@ export type ExtractionProvider = {
 
 export const isExtractableField = (field: string): field is ExtractableField =>
   (EXTRACTABLE_FIELDS as readonly string[]).includes(field);
+
+export const isProposableField = (field: string): field is ProposableField =>
+  field === 'status' || isExtractableField(field);

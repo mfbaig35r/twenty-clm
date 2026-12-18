@@ -37,6 +37,14 @@ TWENTY_URL=https://crm.example.com TWENTY_API_KEY=... \
   links, without asking; everything else waits for a person.
 - `report <runId>` prints a run's reconciliation report; `run` also writes it to `migration-report-<runId>.md`.
 
+Without a model, `read` still proposes what the rules can read from the clauses: the effective date the opening
+gives the agreement (never the date of another agreement it names), the governing law, and, once the workspace's
+own legal entities are set, the counterparty. With or without a model it suggests a status from the latest
+version: Draft when marked as one, Expired when the end date has passed, Active when signed (a conformed /s/
+signature, an Execution Version marking, or the version stored as the signed copy). All of these are proposals,
+for empty fields only; a migrated contract has no type or status until one is accepted. `POST
+/s/migration/runs/propose` adds them to a run read before they existed.
+
 Importing never calls a model. A new version is cut into clauses as soon as it is stored, but for a migrated file
 that automatic run stops at the clauses; the model steps wait for `read`, which is paced and asks first.
 

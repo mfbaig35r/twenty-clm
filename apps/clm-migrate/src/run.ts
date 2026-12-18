@@ -226,7 +226,9 @@ export const importFile = async (
     {
       data: {
         name: contractTitle(file.relativePath),
+        // Neither the status nor the type is known until the document is read; the field defaults would claim one.
         status: null,
+        contractType: null,
         summary:
           summary ??
           `Migrated from ${file.relativePath} by the migration run "${runName}". Status, type and parties are not known until the document is read.`,

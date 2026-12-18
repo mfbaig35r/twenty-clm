@@ -189,7 +189,7 @@ export const runExport = async (
           createContract: { id: string };
         }>(
           `mutation ($data: ContractCreateInput!) { createContract(data: $data) { id } }`,
-          { data: { status: null, ...fields, summary } },
+          { data: { status: null, contractType: null, ...fields, summary } },
         );
         created = {
           contractId: made.createContract.id,

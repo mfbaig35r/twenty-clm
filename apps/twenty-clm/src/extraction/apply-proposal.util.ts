@@ -6,7 +6,7 @@ import {
   isPlaceholderName,
   looksLikePerson,
 } from 'src/extraction/counterparty-sanity.util';
-import { type ExtractableField } from 'src/extraction/types';
+import { type ProposableField } from 'src/extraction/types';
 import { escapeLike } from 'src/utils/escape-like.util';
 import { normaliseText } from 'src/utils/normalise-text.util';
 
@@ -24,7 +24,7 @@ const nameKey = (s: string) => normaliseText(s.replace(/[.,]/g, ''));
 export const applyProposal = async (
   client: CoreApiClient,
   contractId: string,
-  field: ExtractableField,
+  field: ProposableField,
   value: string,
   options: { createCompany?: boolean; role?: string; strict?: boolean } = {},
 ): Promise<ApplyResult> => {

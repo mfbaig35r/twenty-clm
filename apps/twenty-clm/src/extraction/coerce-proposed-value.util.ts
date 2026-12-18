@@ -1,5 +1,9 @@
 import { parseDate } from 'src/utils/parse-date.util';
-import { CONTRACT_TYPES, type ExtractableField } from 'src/extraction/types';
+import {
+  CONTRACT_STATUSES,
+  CONTRACT_TYPES,
+  type ProposableField,
+} from 'src/extraction/types';
 
 export type ContractPatch = Partial<{
   name: string;
@@ -9,12 +13,13 @@ export type ContractPatch = Partial<{
   noticePeriodDays: number;
   autoRenew: boolean;
   governingLaw: string;
+  status: string;
   value: { amountMicros: number; currencyCode: string };
 }>;
 
 /** Turns a proposal's display value into the contract field's shape, or explains why it cannot. */
 export const coerceProposedValue = (
-  field: Exclude<ExtractableField, 'counterpartyName'>,
+  field: Exclude<ProposableField, 'counterpartyName'>,
   value: string,
 ): { patch: ContractPatch } | { error: string } => {
   const v = value.trim();
@@ -46,6 +51,15 @@ export const coerceProposedValue = (
       if (/^(true|yes)$/i.test(v)) return { patch: { autoRenew: true } };
       if (/^(false|no)$/i.test(v)) return { patch: { autoRenew: false } };
       return { error: `"${v}" is not yes or no` };
+    }
+    case 'status': {
+      const s = v
+        .toUpperCase()
+        .replace(/[^A-Z]+/g, '_')
+        .replace(/^_|_$/g, '');
+      return (CONTRACT_STATUSES as readonly string[]).includes(s)
+        ? { patch: { status: s } }
+        : { error: `"${v}" is not one of ${CONTRACT_STATUSES.join(', ')}` };
     }
     case 'governingLaw':
       return v ? { patch: { governingLaw: v } } : { error: 'empty' };

@@ -4,6 +4,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { indexVersionClauses } from 'src/clauses/index-version-clauses.service';
 import { proposeVersionObligations } from 'src/clauses/propose-version-obligations.service';
+import { proposeFromRules } from 'src/clauses/propose-from-rules.service';
 import { runModelSteps } from 'src/clauses/run-model-steps.service';
 import { readCounts } from 'src/migration/read-counts.util';
 import { readState } from 'src/migration/read-state.util';
@@ -63,6 +64,22 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
     ...(input.reread ? ['CLAUSES_ONLY' as const] : []),
   ];
 
+  // An export row with no document has nothing to read: it carries no reading state (rows recorded before that rule
+  // may have been marked failed or waiting).
+  if (!input.dryRun)
+    await client.mutation({
+      updateMigrationItems: {
+        __args: {
+          filter: {
+            migrationRunId: { eq: runId },
+            documentVersionId: { is: 'NULL' },
+            readStatus: { is: 'NOT_NULL' },
+          },
+          data: { readStatus: null, readNote: null },
+        },
+        id: true,
+      },
+    });
   const results: {
     file: string;
     readStatus: ReadState['readStatus'];
@@ -75,6 +92,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
           filter: {
             migrationRunId: { eq: runId },
             outcome: { eq: 'CREATED' },
+            documentVersionId: { is: 'NOT_NULL' },
             or: [
               { readStatus: { is: 'NULL' } },
               { readStatus: { in: ['PENDING', ...again] } },
@@ -141,6 +159,21 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
                 }))
               : ({ status: 'off' } as const);
           state = readState(index, obligations, node.reading ?? null);
+          // The rules fill in what they can: everything they read without a model, a status suggestion with one.
+          if (indexed) {
+            const ruled = await proposeFromRules(
+              client,
+              node.documentVersionId,
+              {
+                fields: modelOn ? 'status' : 'all',
+              },
+            ).catch(() => 0);
+            if (ruled)
+              state = {
+                ...state,
+                readNote: `${state.readNote}; ${ruled} value${ruled === 1 ? '' : 's'} proposed from the rules`,
+              };
+          }
           if (node.documentVersion?.textFromOcr)
             state = {
               ...state,
@@ -169,6 +202,7 @@ const handler = async (event: RoutePayload, context?: RunContext) => {
               filter: {
                 migrationRunId: { eq: runId },
                 outcome: { eq: 'CREATED' },
+                documentVersionId: { is: 'NOT_NULL' },
               },
               first: PAGE,
               after,
