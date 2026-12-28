@@ -216,3 +216,13 @@ def test_a_paraphrased_quote_is_found_through_its_cited_clause() -> None:
     )
     assert dated is not None
     assert paragraphs[2].text[dated["start"] : dated["end"]] == "December\u00a030, 2025"
+
+
+def test_a_contract_with_no_counterparty_can_be_final(tmp_path: Path) -> None:
+    """The counterparty is optional: Twenty's extraction does not always propose it."""
+    without = tuple(p for p in fixtures.CLEAN if p.field != "counterpartyName")
+    document = _verdict(fixtures.contract(*without), fixtures.agreement(), tmp_path)[
+        "documents"
+    ][0]
+    assert document["status"] == "final_eligible"
+    assert "counterparty_name" not in {c["claim"] for c in document["certificates"]}
