@@ -129,6 +129,8 @@ def test_what_is_left_out_and_why(tmp_path: Path) -> None:
     verdict: dict[str, Any] = result.verdict
     goals = [g["reason"] for g in verdict["documents"][0]["goals"]]
     assert any("governing_law" in reason for reason in goals)
+    codes = {f["code"] for f in verdict["documents"][0]["failures"]}
+    assert "core.rule.invalid" not in codes
 
 
 @pytest.mark.parametrize(
