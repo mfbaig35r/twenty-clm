@@ -1,6 +1,6 @@
 """What the adapter reads from Twenty CLM, through its REST API with an API key or a
 member's token: a contract's latest document version and its file, its extraction
-proposals in every status, and who decided each one.
+proposals in every status with the clause each cites, and who decided each one.
 
 Reads only. Fetching the file asks the app for a presigned link, and the app records
 that request in the contract's audit log as ``VERSION_DOWNLOADED``.
@@ -35,6 +35,8 @@ class Proposal:
     quote: str
     status: str
     version_id: str | None
+    #: The text of the clause the proposal cites, or empty.
+    clause: str
     #: The deciding member's email, when a member decided it.
     decided_by: str | None
     decided_at: str | None
@@ -106,6 +108,7 @@ class Twenty:
             if detail.get("actorMemberId"):
                 deciders[detail["proposalId"]] = detail["actorMemberId"]
         emails: dict[str, str] = {}
+        clauses: dict[str, str] = {}
         proposals = []
         for p in self._records("extractionProposals", of_contract):
             member = deciders.get(p["id"])
@@ -113,6 +116,14 @@ class Twenty:
                 emails[member] = self._json("GET", f"/rest/workspaceMembers/{member}")[
                     "data"
                 ]["workspaceMember"]["userEmail"]
+            cited = p.get("documentClauseId")
+            if cited and cited not in clauses:
+                clauses[cited] = str(
+                    self._json("GET", f"/rest/documentClauses/{cited}")["data"][
+                        "documentClause"
+                    ].get("text")
+                    or ""
+                )
             proposals.append(
                 Proposal(
                     id=p["id"],
@@ -121,6 +132,7 @@ class Twenty:
                     quote=str(p.get("quote") or ""),
                     status=p["status"],
                     version_id=p.get("documentVersionId"),
+                    clause=clauses.get(cited, "") if cited else "",
                     decided_by=None if member is None else emails[member],
                     decided_at=p.get("decidedAt"),
                 )

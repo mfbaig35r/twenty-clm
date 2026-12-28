@@ -26,6 +26,7 @@ PROPOSALS = [
         "quote": "governed by the laws of the State of Delaware",
         "status": "ACCEPTED",
         "documentVersionId": "v-2",
+        "documentClauseId": "cl-12",
         "decidedAt": "2026-01-10T09:30:00.000Z",
     },
     {
@@ -79,6 +80,8 @@ class Fake:
             }
         elif path == "/rest/documentEvents":
             answer = {"data": {"documentEvents": EVENTS[1:]}}
+        elif path == "/rest/documentClauses/cl-12":
+            answer = {"data": {"documentClause": {"text": "Governing Law. Delaware."}}}
         elif path == "/rest/workspaceMembers/m-1":
             answer = {"data": {"workspaceMember": {"userEmail": "pat@example.com"}}}
         elif path == "/s/storage/sign-download":
@@ -100,7 +103,13 @@ def test_a_contract_its_latest_version_and_who_decided_what() -> None:
         "Delaware",
         "ACCEPTED",
     )
-    assert (notice.decided_by, notice.value, notice.quote) == (None, "", "")
+    assert law.clause == "Governing Law. Delaware."
+    assert (notice.decided_by, notice.value, notice.quote, notice.clause) == (
+        None,
+        "",
+        "",
+        "",
+    )
     assert all(h["authorization"] == "Bearer key" for _, _, h in fake.calls)
     assert any("starting_after=e-1" in url for _, url, _ in fake.calls)
 

@@ -3,9 +3,11 @@
 The kernel locates a claim by a path to a paragraph of the document it reads and a
 span in that paragraph's text. Twenty CLM's proposals carry the quote they came from,
 cut from Twenty's own extracted text, so the quote is found again in the paragraphs
-the kernel's reader gives, and the value's shown text inside it. Where the contract
-shows the value differently from how the kernel renders it, the claim is placed on the
-quote and the kernel reports the difference.
+the kernel's reader gives, and the value's shown text inside it, whatever the whitespace. A
+quote a model paraphrased is not in the contract; then the value is looked for in the
+paragraphs of the clause the proposal cites. Where the contract shows the value
+differently from how the kernel renders it, the claim is placed on the quote (or the
+clause) and the kernel reports the difference.
 """
 
 from __future__ import annotations
@@ -79,22 +81,53 @@ def _normal(line: str) -> tuple[str, list[int]]:
     return "".join(out), where
 
 
-def find(paragraphs: list[Paragraph], quote: str, value: str) -> dict[str, Any] | None:
-    """A span on ``value`` inside the first paragraph holding ``quote``; on the quote
-    when the value is not shown there; None when no paragraph holds the quote."""
-    needle = SPACE.sub(" ", quote).strip()
-    if not needle:
+def _within(
+    paragraph: Paragraph, needle: str, start: int, end: int
+) -> tuple[int, int] | None:
+    """Where ``needle`` is between ``start`` and ``end``, whatever the whitespace."""
+    flat, where = _normal(paragraph.text)
+    target = SPACE.sub(" ", needle).strip()
+    if not target:
         return None
+    lo = next((i for i, w in enumerate(where) if w >= start), len(where))
+    at = flat.find(target, lo)
+    if at < 0 or where[at + len(target) - 1] >= end:
+        return None
+    return where[at], where[at + len(target) - 1] + 1
+
+
+def _span(paragraph: Paragraph, start: int, end: int) -> dict[str, Any]:
+    return {"path": list(paragraph.path), "start": start, "end": end}
+
+
+#: A paragraph this long, wholly inside the cited clause's text, is part of the clause.
+CLAUSE_LINE = 20
+
+
+def find(
+    paragraphs: list[Paragraph], quote: str, value: str, clause: str = ""
+) -> dict[str, Any] | None:
+    """Where the contract shows ``value``, as the kernel reads it.
+
+    First inside the first paragraph holding ``quote``; on the quote itself when the
+    value is not shown there. When no paragraph holds the quote (a quote a model
+    paraphrased), inside the paragraphs of the cited ``clause``; on the clause's first
+    paragraph when the value is not shown there. None when neither is found."""
     for paragraph in paragraphs:
-        flat, where = _normal(paragraph.text)
-        at = flat.find(needle)
-        if at < 0:
-            continue
-        start = where[at]
-        last = at + len(needle) - 1
-        end = where[last] + 1
-        inside = paragraph.text.find(value, start, end) if value else -1
-        if inside >= 0:
-            start, end = inside, inside + len(value)
-        return {"path": list(paragraph.path), "start": start, "end": end}
+        found = _within(paragraph, quote, 0, len(paragraph.text))
+        if found is not None:
+            inside = _within(paragraph, value, *found)
+            return _span(paragraph, *(inside or found))
+    whole = SPACE.sub(" ", clause).strip()
+    members = [
+        p
+        for p in paragraphs
+        if len(line := SPACE.sub(" ", p.text).strip()) >= CLAUSE_LINE and line in whole
+    ]
+    for paragraph in members:
+        inside = _within(paragraph, value, 0, len(paragraph.text))
+        if inside is not None:
+            return _span(paragraph, *inside)
+    if members:
+        return _span(members[0], 0, len(members[0].text))
     return None

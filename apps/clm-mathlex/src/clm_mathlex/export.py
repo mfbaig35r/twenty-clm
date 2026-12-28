@@ -124,7 +124,7 @@ def export(
         if value is None:
             report.unreadable.append(f"{name} ({p.id}): {p.value!r}")
             continue
-        at = locate.find(paragraphs, p.quote, locate.shown(kind, str(value)))
+        at = locate.find(paragraphs, p.quote, locate.shown(kind, str(value)), p.clause)
         if at is None:
             report.unlocated.append(f"{name} ({p.id})")
             continue

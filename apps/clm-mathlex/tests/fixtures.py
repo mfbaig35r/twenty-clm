@@ -70,6 +70,7 @@ def proposal(
     status: str = "ACCEPTED",
     version_id: str = VERSION.id,
     decided_by: str | None = "reviewer@example.com",
+    clause: str = "",
 ) -> Proposal:
     decided = status != "PROPOSED"
     return Proposal(
@@ -78,6 +79,7 @@ def proposal(
         value=value,
         quote=quote,
         status=status,
+        clause=clause,
         version_id=version_id,
         decided_by=decided_by if decided else None,
         decided_at="2026-01-10T09:30:00.000Z" if decided else None,

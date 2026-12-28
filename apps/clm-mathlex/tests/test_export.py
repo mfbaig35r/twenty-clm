@@ -183,3 +183,36 @@ def test_the_command_line_checks_an_export(
     assert main(["check", str(tmp_path), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["rehearsal"] is True
     assert main(["check", str(tmp_path / "missing")]) == 1
+
+
+def test_a_paraphrased_quote_is_found_through_its_cited_clause() -> None:
+    """A model's quote that is not in the contract: the value is looked for in the
+    paragraphs of the clause the proposal cites, whatever their spacing."""
+    paragraphs = locate.read(
+        fixtures.docx(
+            [
+                "Choice of Law.",
+                "This Agreement shall be construed in accordance with the laws of "
+                "the State of Delaware.",
+                "Made effective on December\u00a030, 2025.",
+            ]
+        ),
+        "a.docx",
+    )
+    clause = (
+        "Choice of Law.\nThis Agreement shall be construed in accordance with the "
+        "laws of the State of Delaware."
+    )
+    at = locate.find(paragraphs, "governed by Delaware law", "Delaware", clause)
+    assert at is not None
+    assert at["path"] == ["body", "p", 1]
+    assert paragraphs[1].text[at["start"] : at["end"]] == "Delaware"
+    at = locate.find(paragraphs, "governed by Texas law", "Texas", clause)
+    assert at is not None
+    assert (at["start"], at["end"]) == (0, len(paragraphs[1].text))
+    assert locate.find(paragraphs, "governed by Delaware law", "Delaware") is None
+    dated = locate.find(
+        paragraphs, "effective on December 30, 2025.", "December 30, 2025"
+    )
+    assert dated is not None
+    assert paragraphs[2].text[dated["start"] : dated["end"]] == "December\u00a030, 2025"
