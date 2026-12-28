@@ -37,3 +37,9 @@ infra/mcp-eval/variant-*-test*.mcp.json
 
 # Raw captures for the site; the page uses the crops in site/assets/img
 site/assets/screens/
+# Python (apps/clm-mathlex)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

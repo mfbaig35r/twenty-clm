@@ -1,0 +1,34 @@
+{
+  "statement": "1",
+  "authority": {
+    "kind": "rehearsal",
+    "id": "twenty-clm",
+    "name": "Twenty CLM, vouching for its own members' decisions on extracted contract facts (rehearsal)"
+  },
+  "version": "0.1.0",
+  "issued_at": "2026-12-23T00:00:00Z",
+  "identity": {
+    "provider": "the Twenty workspace the contract is in: its sign-in, whatever that workspace configures",
+    "how": "A sign-off names the workspace member Twenty CLM's audit log records as having accepted the fact, by the email on that member's account. Nothing here checks that the account is the person."
+  },
+  "roles": {
+    "approvers": "Every library package in the bundle is approved by this rehearsal authority itself, so nothing it approves is reviewed.",
+    "signers": "Any member Twenty lets update the contract may accept a fact. Each acceptance signs as approver: Twenty CLM keeps no role the adapter can read, and the role is not checked.",
+    "withdrawal": "A member's acceptance stands until the fact is decided again in Twenty; the next export carries the new decision."
+  },
+  "roster": "The sign-offs written for facts a member accepted, the package approvals, and one assumption the export makes itself: that the file is the contract's latest version in Twenty CLM when exported. Nothing else; a fact no member has decided is left out.",
+  "disputes": "None: a rehearsal has nothing to dispute. Decide the fact again in Twenty.",
+  "evidence": {
+    "kept": "Twenty CLM's hash-chained document event log: who decided each proposal, when, and the value before and after.",
+    "retention": "As long as the Twenty workspace keeps its event log."
+  },
+  "liability": {
+    "for": "Nothing.",
+    "not_for": "Anything: this authority exists to show Mathlex checking Twenty CLM's facts, and every root it issues is a rehearsal."
+  },
+  "does_not_warrant": [
+    "That a member is who their account says.",
+    "That a member had any authority to accept a fact.",
+    "Anything about a contract or a library package: every root it issues is a rehearsal and can never make a real final."
+  ]
+}
