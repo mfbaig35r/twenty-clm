@@ -50,7 +50,8 @@ differently) and its goals.
   is Open.
 - `src/clm_mathlex/library/` holds byte-for-byte copies of the Mathlex library
   packages `core` 2.0.0 and `example.clm-contract` 0.1.0 (`PROVENANCE.md` there).
-- The kernel is the public `mathlex-kernel`, pinned by commit in `pyproject.toml`.
+- The kernel is the public `mathlex-kernel`, pinned by its release tag in
+  `pyproject.toml` (Mathlex ADR 0019).
 
 ## Tests
 
