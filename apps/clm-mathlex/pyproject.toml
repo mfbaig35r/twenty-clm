@@ -18,8 +18,8 @@ build-backend = "hatchling.build"
 packages = ["src/clm_mathlex"]
 
 [tool.uv.sources]
-# The public Mathlex kernel (Apache-2.0), pinned by commit: main after ADR 0017.
-mathlex-kernel = { git = "https://github.com/mfbaig35r/mathlex", rev = "d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1", subdirectory = "kernel" }
+# The public Mathlex kernel (Apache-2.0), pinned by its release tag (Mathlex ADR 0019).
+mathlex-kernel = { git = "https://github.com/mfbaig35r/mathlex", tag = "v0.3.0", subdirectory = "kernel" }
 
 [dependency-groups]
 dev = ["mypy>=1.14", "pytest>=8.3", "ruff>=0.9"]

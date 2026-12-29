@@ -86,7 +86,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mathlex-kernel", git = "https://github.com/mfbaig35r/mathlex?subdirectory=kernel&rev=d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1" }]
+requires-dist = [{ name = "mathlex-kernel", git = "https://github.com/mfbaig35r/mathlex?subdirectory=kernel&tag=v0.3.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -204,8 +204,8 @@ wheels = [
 
 [[package]]
 name = "mathlex-kernel"
-version = "0.2.0"
-source = { git = "https://github.com/mfbaig35r/mathlex?subdirectory=kernel&rev=d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1#d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1" }
+version = "0.3.0"
+source = { git = "https://github.com/mfbaig35r/mathlex?subdirectory=kernel&tag=v0.3.0#426afc00c03a8dc52b7cf15facf212bc78961a12" }
 
 [[package]]
 name = "mypy"
