@@ -49,7 +49,8 @@ differently) and its goals.
   source the kernel compares. A claim whose value the contract shows differently
   is Open.
 - `src/clm_mathlex/library/` holds byte-for-byte copies of the Mathlex library
-  packages `core` 2.0.0 and `example.clm-contract` 0.1.0 (`PROVENANCE.md` there).
+  packages `core` 2.0.0 and `example.clm-contract` 0.1.0 and 0.2.0 (`PROVENANCE.md`
+  there); the adapter checks against 0.2.0.
 - The kernel is the public `mathlex-kernel`, pinned by its release tag in
   `pyproject.toml` (Mathlex ADR 0019).
 

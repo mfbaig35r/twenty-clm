@@ -24,8 +24,8 @@ from mathlex_kernel.core import canonical
 from clm_mathlex import library, locate
 from clm_mathlex.twenty import Contract, Proposal
 
-PACKAGES = (("core", "2.0.0"), ("example.clm-contract", "0.1.0"))
-TYPE = "example.clm-contract.contract@0.1.0"
+PACKAGES = (("core", "2.0.0"), ("example.clm-contract", "0.2.0"))
+TYPE = "example.clm-contract.contract@0.2.0"
 DOCUMENT = "contract"
 AUTHORITY = "twenty-clm"
 REHEARSAL = "twenty-clm-rehearsal"

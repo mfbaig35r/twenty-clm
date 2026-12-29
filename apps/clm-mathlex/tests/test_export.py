@@ -228,3 +228,14 @@ def test_a_contract_with_no_counterparty_can_be_final(tmp_path: Path) -> None:
     ][0]
     assert document["status"] == "final_eligible"
     assert "counterparty_name" not in {c["claim"] for c in document["certificates"]}
+
+
+def test_an_end_date_before_the_effective_date(tmp_path: Path) -> None:
+    """example.clm-contract 0.2.0's untiered rule, which Mathlex ADR 0018 allows."""
+    paragraphs = [*fixtures.AGREEMENT, "Term. This Agreement ends on {end}."]
+    document = fixtures.docx(
+        [p.format(law="Delaware", end="June 30, 2025") for p in paragraphs]
+    )
+    early = fixtures.proposal("endDate", "2025-06-30", "ends on June 30, 2025")
+    verdict = _verdict(fixtures.contract(*fixtures.CLEAN, early), document, tmp_path)
+    assert _rules(verdict["documents"][0]) == ["end-not-before-effective"]
